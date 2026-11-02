@@ -319,9 +319,10 @@ por uma aba própria:
 
 ## `tests/test_simulador.py` e `tests/test_pi_treinamento.py`
 
-Suíte completa com **102 casos de teste** (86 funções de teste; três delas
-parametrizadas — PDP, `n_vasos` e o catálogo de 10 cenários de falha — elevam o
-total executado para 102) cobrindo a física, a termodinâmica, todos os
-algoritmos de IA da Parte II, a geração de tags PI, o classificador
+Suíte completa com **110 casos de teste** (94 funções de teste — 77 em
+`test_simulador.py`, 9 em `test_pi_treinamento.py`, 8 em `test_fadiga.py`;
+três delas parametrizadas — PDP, `n_vasos` e o catálogo de 10 cenários de
+falha) cobrindo a física, a termodinâmica, todos os algoritmos de IA da
+Parte II, a fadiga/RUL por Miner + EHI, a geração de tags PI, o classificador
 multi-mecanismo, a arena de treinamento e a supervisão de frota. Rodar com
 `pytest tests/`.

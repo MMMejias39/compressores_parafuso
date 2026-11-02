@@ -57,8 +57,8 @@ mais duas implementações de referência:
 | **Volume 0** `Volume_0_Notacoes_e_Calculo.tex` | 42 p., 36 eq., 18 exercícios — backlog 8/8 |
 | **Volume I** `Volume_I_Fundamentos.tex` | 87 p., 158 eq., ~50 figuras vetoriais |
 | **Volume II** `compressores.tex` | 204 p., 228 eq., 28 figuras, 59 mecanismos de falha |
-| **App Python** `aplicativo/` | Streamlit, 5 abas, 86 funções de teste / 102 casos |
-| **App Rust** `compressor2/` | Axum + `sim_core`, 26 testes, WCAG 2.1 AA |
+| **App Python** `aplicativo/` | Streamlit, 5 abas, 94 funções de teste / 110 casos |
+| **App Rust** `compressor2/` | Axum + `sim_core`, 31 testes, WCAG 2.1 AA |
 
 *(Volume II: "183 p., 227 eq." era status congelado desde 13/09/2026 — ver
 `CONTEXTO.md`, "Correção do bloqueio de compilação + skill redacao-tecnica",
@@ -75,5 +75,7 @@ skill `redacao-tecnica` (`.agents/skills/redacao-tecnica/SKILL.md`), criada
 em 26/09/2026 — carregar antes de escrever ou revisar prosa de qualquer
 volume, em vez de reler o `CONTEXTO.md` inteiro em busca da regra.
 
-**Antes de rodar o app Python:** o `aplicativo/venv/` não existe na árvore —
-recriar com `python3 -m venv venv && venv/bin/pip install -r requirements.txt`.
+**Antes de rodar o app Python:** o `aplicativo/venv/` existe e está
+operacional (verificado em 02/11/2026 — 110/110 testes verdes). Se um dia
+faltar, recriar com
+`python3 -m venv venv && venv/bin/pip install -r requirements.txt`.

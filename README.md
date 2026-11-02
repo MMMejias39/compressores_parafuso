@@ -74,7 +74,7 @@ O simulador modela o trem contínuo de ar comprimido para instalações offshore
 # Navegar até o diretório do projeto Rust
 cd compressor2
 
-# Executar a suíte de 26 testes unitários
+# Executar a suíte de 31 testes unitários
 cargo test --workspace
 
 # Iniciar o servidor web

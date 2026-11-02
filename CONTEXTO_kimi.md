@@ -34,7 +34,7 @@ implementações de referência que a acompanham:
    mais o Modo Treinamento ativado pela barra lateral.
 5. **O aplicativo Rust 2.0** (`compressor2/`): reimplementação de alta
    performance (workspace Cargo, `sim_core` + servidor Axum/Tokio com SPA),
-   criada em 27/08/2026. 26 testes unitários, conformidade WCAG 2.1 AA
+   criada em 27/08/2026. 31 testes unitários, conformidade WCAG 2.1 AA
    auditada.
 
 Objetivo declarado: menor consumo energético, menor CO2eq e manutenção preditiva
@@ -140,10 +140,14 @@ redação genérica, são convenção de organização de arquivo):
 ### App Python (`aplicativo/`)
 
 - Ambiente: `python3 -m venv venv`, `venv/bin/pip install -r requirements.txt`,
-  `venv/bin/streamlit run app.py`. **O `venv/` não existe na árvore atual** —
-  precisa ser recriado antes de rodar ou testar.
-- Testes: `venv/bin/pytest tests/` — 86 funções de teste, 102 casos executados
-  (três parametrizadas: PDP, `n_vasos`, catálogo de 10 cenários de falha).
+  `venv/bin/streamlit run app.py`. O `venv/` existe na árvore atual e está
+  operacional (recriado em sessão posterior a 13/09/2026; verificado em
+  02/11/2026, suíte 110/110 verde). Se um dia faltar, recriar com os dois
+  primeiros comandos acima.
+- Testes: `venv/bin/pytest tests/` — 94 funções de teste, 110 casos executados
+  (77 em `test_simulador.py`, 9 em `test_pi_treinamento.py`, 8 em
+  `test_fadiga.py`; três parametrizadas: PDP, `n_vasos`, catálogo de 10
+  cenários de falha).
 - `torch` vem do índice padrão do PyPI (build com CUDA embutido);
   `compressor_sim/torch_device.py` decide GPU/CPU em tempo de execução.
 - Cada função do núcleo cita a equação do livro que implementa. Parâmetros
@@ -156,7 +160,7 @@ redação genérica, são convenção de organização de arquivo):
 
 ### App Rust (`compressor2/`)
 
-- `cargo test --workspace` (26 testes) e `cargo run --bin compressor2`
+- `cargo test --workspace` (31 testes) e `cargo run --bin compressor2`
   (servidor em `localhost:8080`).
 - Física espelhada do Python: `sistema.rs` e `sistema.py` devem concordar.
 
@@ -227,11 +231,11 @@ redação genérica, são convenção de organização de arquivo):
   status no próprio arquivo.
 
 ### Apps
-- **Python**: 5 abas, 86 funções de teste / 102 casos, Parte II completa (EKF,
+- **Python**: 5 abas, 94 funções de teste / 110 casos, Parte II completa (EKF,
   VAE, PIML, MPC, PSO) mais três caminhos de identificação de $K$ (EKF
   aumentado, PIML inverso, Levenberg-Marquardt). Painel de Falhas cobre 10 dos
-  59 mecanismos. **`venv/` ausente na árvore atual.**
-- **Rust 2.0**: 26 testes, 7 nós termodinâmicos, telemetria PI, supervisório de
+  59 mecanismos. `venv/` presente e operacional (110/110 verde em 02/11/2026).
+- **Rust 2.0**: 31 testes, 7 nós termodinâmicos, telemetria PI, supervisório de
   frota, ASME VIII Div. 1, WCAG 2.1 AA.
 - Pendências do app: 49 mecanismos de falha restantes, treino multi-mecanismo,
   sensores portáteis, $\zeta_{valv}$, supervisório com estado persistente.

@@ -131,8 +131,8 @@ mede nada de verdade.**
 ### 4.4 Ordem de execução de um item de código
 
 1. Baseline primeiro: rodar `venv/bin/pytest tests/ -q` **antes** de mexer
-   (102 casos esperados; se o `venv/` não existe, recriar — ele nunca está na
-   árvore).
+   (110 casos esperados; se o `venv/` não existir, recriar com
+   `python3 -m venv venv && venv/bin/pip install -r requirements.txt`).
 2. Implementar com o diff mínimo e focado.
 3. Suíte 100% verde.
 4. Verificação de UI (§4.3).

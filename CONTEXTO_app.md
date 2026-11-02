@@ -1662,6 +1662,12 @@ próprio arquivo explica a troca do build CPU-only pelo build padrão do PyPI, e
 16/08/2026) — a nota "torch fica de fora da instalação automática", em entradas
 antigas deste arquivo, não vale mais.
 
+*(Atualizado em 02/11/2026: o `venv/` foi recriado em sessão posterior e está
+operacional — `venv/bin/pytest tests/ -q` → **110 passed** em ~11 s, 94
+funções de teste (77 + 9 + 8 de `test_fadiga.py`). O lado Rust tem 31
+`#[test]`. O parágrafo acima e o "86 funções, 102 casos" desta seção descrevem
+13/09/2026.)*
+
 **Catálogo de falhas:** `cenarios_falha.py::CATALOGO_CENARIOS` tem **10**
 cenários, contra os **59** mecanismos da Tabela 28.2 do livro (contagem
 verificada; entradas antigas deste arquivo dizem "56 mecanismos" e o livro

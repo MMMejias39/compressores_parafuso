@@ -3840,7 +3840,10 @@ a próxima expansão. O Cap. 10 (Síntese, 138 linhas) é curto por natureza.
 recriado (`python3 -m venv venv && venv/bin/pip install -r requirements.txt`)
 antes de rodar ou testar o app Python; streamlit/torch/scipy também não estão
 no Python do sistema. O lado Rust está operacional (`cargo` instalado, 26
-`#[test]` declarados).
+`#[test]` declarados). *(Atualizado em 02/11/2026: o `venv/` foi recriado em
+sessão posterior e está operacional — suíte verde, 94 funções / 110 casos; o
+lado Rust tem 31 `#[test]`. O parágrafo acima descreve o estado de
+13/09/2026.)*
 
 **Dois ajustes aplicados nesta mesma sessão, a pedido do autor:**
 1. As quatro aspas retas do Cap. 29 corrigidas (acima). Recompilado em 3
