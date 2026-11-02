@@ -17,8 +17,7 @@ ver `GUIA_CODIGO.md`.
    o que foi verificado) — nunca reescrever entradas antigas.
 6. Se a mudança também afetar o livro (nova equação, correção), replicar
    lá **também** — ver "Sincronia entre livro e app" abaixo.
-7. Nunca commitar sem pedido explícito do autor (regra permanente do
-   projeto inteiro, livro e app).
+7. **Commits periódicos, mediante aprovação do autor na hora** (regra de 01/11/2026): propor o commit quando um bloco de trabalho verificado fechar; commitar após o 'sim' do autor. Mensagens em PT-BR, estilo conventional (feat:/fix:/docs:/chore:). **Push só com pedido explícito.**
 
 ## Como adicionar uma equação nova do livro
 

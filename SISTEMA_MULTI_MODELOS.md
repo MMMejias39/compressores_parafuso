@@ -71,7 +71,7 @@ item a item. As pendências que restam estão em `dicas_ollama.md` (itens 2–5 
 7) e na entrada de reverificação ao fim do `CONTEXTO.md`.
 
 **Regras de redação técnica** (equação, figura, tabela, aspas, exercício):
-skill `redacao-tecnica` (`.claude/skills/redacao-tecnica/SKILL.md`), criada
+skill `redacao-tecnica` (`.agents/skills/redacao-tecnica/SKILL.md`), criada
 em 26/09/2026 — carregar antes de escrever ou revisar prosa de qualquer
 volume, em vez de reler o `CONTEXTO.md` inteiro em busca da regra.
 

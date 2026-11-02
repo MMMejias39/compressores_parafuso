@@ -2,10 +2,10 @@
 
 **Objetivo:** especializar, para este repositório, a metodologia genérica de
 backlog — princípios gerais, template de item e anti-padrões viraram a skill
-`gestao-backlog` (`.claude/skills/gestao-backlog/SKILL.md`; carregue-a antes
+`gestao-backlog` (`.agents/skills/gestao-backlog/SKILL.md`; carregue-a antes
 de escrever ou revisar qualquer item). A calibração de achado de revisor
 externo (Copilot/Kimi/Gemini/Manus) virou a skill `calibracao-revisor-externo`
-(`.claude/skills/calibracao-revisor-externo/SKILL.md`). Este arquivo traz só o
+(`.agents/skills/calibracao-revisor-externo/SKILL.md`). Este arquivo traz só o
 que é específico deste projeto: as varreduras do livro (`.tex`), as quatro
 fontes de backlog de código, e os exemplos aplicados aos dois domínios. A
 implementação em si já tem convenção em `CONTEXTO.md`, `CONTEXTO_kimi.md` e
@@ -138,7 +138,7 @@ mede nada de verdade.**
 4. Verificação de UI (§4.3).
 5. Entrada nova no `CONTEXTO_app.md` (nunca reescrever entradas antigas).
 6. Sincronia com o livro: **app primeiro, livro depois**, registrando a ordem.
-7. **Nada de commit sem pedido explícito do autor.**
+7. **Commits periódicos, mediante aprovação do autor na hora** (regra de 01/11/2026): propor o commit quando um bloco de trabalho verificado fechar; commitar após o 'sim' do autor. Mensagens em PT-BR, estilo conventional (feat:/fix:/docs:/chore:). **Push só com pedido explícito.**
 
 ### 4.5 Fechamento de um item de código
 
@@ -213,4 +213,4 @@ skill `redacao-tecnica`, §7.
 ---
 
 *Gerado a partir da leitura dos 23 `.md` do repositório e de checagens diretas
-no `.tex` e no código. Nada commitado — regra permanente.*
+no `.tex` e no código. **Commits periódicos, mediante aprovação do autor na hora** (regra de 01/11/2026): propor o commit quando um bloco de trabalho verificado fechar; commitar após o 'sim' do autor. Mensagens em PT-BR, estilo conventional (feat:/fix:/docs:/chore:). **Push só com pedido explícito.***

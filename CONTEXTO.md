@@ -163,7 +163,7 @@ também em "Pendências conhecidas" para não se perderem:
 **A partir de 26/09/2026, as regras de redação (numeração e citação de
 equações/figuras/tabelas, aspas, estrutura de capítulo, veracidade de
 referências, critério de elaboração de exercícios) foram extraídas para a
-skill `redacao-tecnica`** (`.claude/skills/redacao-tecnica/SKILL.md`) — para
+skill `redacao-tecnica`** (`.agents/skills/redacao-tecnica/SKILL.md`) — para
 não manter duas cópias que podem divergir com o tempo, carregue essa skill
 antes de escrever ou revisar prosa/equações em qualquer volume. Esta seção
 guarda só as decisões estruturais específicas deste projeto que não são
@@ -4228,7 +4228,7 @@ Figuras seguem 28, sem mudança. Edição Completa regenerada e recompilada:
 como irmãos de nível máximo, fechando o bug original relatado pelo autor em
 16/09/2026.
 
-**Skill nova**: `.claude/skills/redacao-tecnica/SKILL.md` reúne as regras de
+**Skill nova**: `.agents/skills/redacao-tecnica/SKILL.md` reúne as regras de
 redação dos volumes — numeração/citação de equação, figura e tabela, aspas,
 estrutura de capítulo, veracidade de referências, critério de elaboração de
 exercícios — para ser carregada por qualquer sessão (Claude ou Kimi) antes de
@@ -4317,15 +4317,15 @@ Pedido do autor: reler os `.md` do repositório e considerar, além da skill
 futuros — não amarradas a compressores/rotordinâmica. Três candidatas foram
 levantadas e aprovadas pelo autor:
 
-- **`gestao-backlog`** (`.claude/skills/gestao-backlog/SKILL.md`): a
+- **`gestao-backlog`** (`.agents/skills/gestao-backlog/SKILL.md`): a
   metodologia genérica de `dicas_backlog.md` §1 (princípios), §2 (template de
   item com par Gap/Verificação), §5 (anti-padrões) e §6 (rotina de fim de
   sessão) — sem as partes específicas de LaTeX/compressores.
-- **`calibracao-revisor-externo`** (`.claude/skills/calibracao-revisor-externo/SKILL.md`):
+- **`calibracao-revisor-externo`** (`.agents/skills/calibracao-revisor-externo/SKILL.md`):
   o antigo item 7 de `dicas_backlog.md` §1 — como tratar achado de revisor
   externo (Copilot/Kimi/Gemini/Manus, ou qualquer outro) como hipótese a
   verificar na fonte, não como escopo fechado.
-- **`qa-compilacao-latex`** (`.claude/skills/qa-compilacao-latex/SKILL.md`): a
+- **`qa-compilacao-latex`** (`.agents/skills/qa-compilacao-latex/SKILL.md`): a
   antiga seção 7 de `redacao-tecnica` — compilar 3×, ler o log Latin-1 com
   `grep -a`, manter baseline de overfull hbox, inspecionar visualmente com
   `pdftoppm`, varreduras de regressão — generalizada para qualquer projeto
@@ -4336,8 +4336,82 @@ levantadas e aprovadas pelo autor:
 26–27/09/2026): `dicas_backlog.md` teve §1, §2, §5 e §6 substituídas por
 ponteiros para as duas skills novas, mantendo só o que é específico deste
 projeto (§3 varreduras do livro, §4 backlog de código, §7 exemplos
-aplicados). A seção 7 de `redacao-tecnica` (`.claude/skills/redacao-tecnica/SKILL.md`)
+aplicados). A seção 7 de `redacao-tecnica` (`.agents/skills/redacao-tecnica/SKILL.md`)
 também foi enxugada para ponteiro + baseline/varreduras específicos desta
 coleção, com o checklist genérico movido para `qa-compilacao-latex`.
 
 **Nada commitado** — regra permanente, aguardando revisão do autor.
+
+## CAD do par de rotores de parafuso + freecad-mcp (01/11/2026)
+
+Sessão de CAD (Kimi): o autor relatou que uma tentativa anterior (outra IA,
+sessão de 31/10) de desenhar os rotores do compressor no FreeCAD ficou com
+cara de broca (hélice aberta pontiaguda, sem núcleo/fechamentos). Trabalho
+feito nesta sessão:
+
+**Ferramentas criadas.** `tools/freecad-mcp/` — MCP server próprio para o
+FreeCAD (addon socket dentro do FreeCAD, porta 9877; `freecad-mechanical`
+na 9878), registrado no `.mcp.json`, espelhando a arquitetura do
+blender-mcp. Armadilhas descobertas: o snap strict não lê $HOME (staging em
+`~/snap/freecad/common/freecad-mcp/io/`); o addon processa uma conexão por
+vez (exec pendurado bloqueia a fila e exportações velhas podem sobrescrever
+arquivos novos); `Part.makeLoft(..., ruled=False)` colapsa ~35% da seção;
+`Shape.fuse(a,b)` posicional trata o 2º sólido como tolerância.
+
+**Geometria corrigida com base bibliográfica** (pedido explícito do autor
+após apontar que os cortes mostravam sobreposição dos lóbulos — ele estava
+certo): os perfis circulares "bolha" interferiam 10,6 mm nos flancos /
+29.606 mm³ no volume 3D. Reconstruído: macho com **land de ponta + flancos
+radiais retos + arco de raiz** (proporções de máquina real SRM 4:6 — artigo
+IOP: ponta 0,637·C, raiz 0,367·C, wrap 300°/200°); fêmea gerada por
+**envelope conjugado** do macho (Stosic/City University; "um rotor é o
+negativo do outro", Cap. 3). Verificação: penetração 2D = 0, folga mínima
+~0,32 mm no canto land/flanco (efeito físico normal), interferência 3D = 0.
+
+**Códigos versionados em `cad/pecas/`**: `gerar_par_rotores.py` (construtor
+paramétrico com flags para C, lóbulos, raios, wrap/Vi, L, folga — para
+ajustes de taxa de compressão e estágios LP/HP), `render_par_rotores.py`
+(render Blender headless) e `README.md` (relação parâmetro↔compressão +
+fontes). Figura do corte transversal `corte_par_macho_femea_v2.{png,pdf}`
+atualizada com o perfil novo.
+
+**Skill nova**: `.agents/skills/cad-rotores-parafuso/SKILL.md` — geometria
+correta, verificação obrigatória (2D + 3D + seção + render + frames de
+animação) e as 8 armadilhas medidas. Diretrizes novas fixadas em
+`CONTEXTO_kimi.md` §4: manter histórico/aprendizado em `.md` de contextos
+especialistas; certeza < 100% ⇒ procurar skill, e sem skill buscar Web/
+artigos técnicos antes de construir.
+
+**Nada commitado** — regra permanente, aguardando revisão do autor.
+
+## Apêndice A do Volume II — geração do perfil de rotor por envelope conjugado (01/11/2026)
+
+Pedido do autor: registrar na enciclopédia a explicação do algoritmo de
+Douglas-Peucker (surgida da sessão de CAD dos rotores) e citá-la onde o
+perfil do rotor aparece nos primeiros capítulos do Volume II.
+
+**Implementado:** nova seção letrada "Capítulo A — Geração Computacional do
+Perfil de Rotor por Envelope Conjugado" entre o fim do Cap. 29 e o Índice de
+Símbolos (`\appendix` + `\thesection` em letras; 3 subseções, equações A.1–A.3
+com autocitação, Diretriz Técnica Final, figura A.1 = seção transversal do par
+gerado no FreeCAD desta mesma sessão, `figuras/fig_A_1_corte_rotores.pdf`).
+Citações ao apêndice inseridas no Cap. 2 (após a Figura 2.2) e no Cap. 3 (após
+a Figura 3.1). Dois `\bibitem` novos, verificados contra fonte real antes de
+escrever: `stosic` (Springer 2005, ISBN 3-540-24275-9, DOI 10.1007/b137216) e
+`douglaspeucker` (Cartographica 10(2):112–122, 1973 — sem DOI registrado por
+discrepância entre fontes sobre o sufixo). Entrada nova no Glossário de
+Anglicismos: *tip land*. Notação do apêndice com notas de colisão explícitas
+($\mathbf{p},\mathbf{q}$ ≠ pressão; $\alpha$ ≠ taxa de falsos alarmes;
+$\varepsilon_{\text{tol}}$ ≠ efetividade de trocador).
+
+**Verificação:** `compressores.tex` recompilado 3× — **207 páginas** (era
+204), 0 erros, 0 refs indefinidas, 0 labels duplicados, **36 overfulls, máx.
+2,01 pt** — baseline exato. Inspeção visual (`pdftoppm`) das páginas 182–184
+(anexo inteiro) e 15–16 (citação no Cap. 2). Edição Completa regenerada e
+recompilada 3×: **326 páginas** (era 321), 0 erros, 38 overfulls (baseline),
+outline verificado com `mutool` — anexo aparece como irmão de nível correto
+dentro do Volume II. O script de nomenclatura não precisou de alteração
+(anexo sem símbolos novos no Índice — tabelas por capítulo inalteradas).
+
+**Commit pendente** — regra de 01/11/2026: proposto ao autor, aguardando
+aprovação na hora.

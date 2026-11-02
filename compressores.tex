@@ -261,7 +261,7 @@ Este é, portanto, um livro para ser lido de duas formas. Como referência técn
 	\end{figure}
 
 	\subsection{\textbf{Princípio de Funcionamento do Compressor de Parafuso}}
-	Antes de qualquer equacionamento, é necessário compreender o princípio físico que gera a compressão: dois rotores helicoidais — o macho, com lóbulos convexos, e a fêmea, com cavidades côncavas — giram engrenados dentro de uma carcaça cilíndrica dupla \cite{hanlon}. A relação de lóbulos mais comum é $4{:}6$ (quatro lóbulos no macho para seis cavidades na fêmea), um perfil assimétrico desenvolvido para minimizar as áreas de vedação e o vazamento interno \cite{lysholm}. A Figura~\ref{fig:2-2} mostra o perfil real desse engrenamento assimétrico (aqui numa relação $5{:}6$, mesmo princípio geométrico) — repare como o contorno de um rotor é o negativo do outro, mantendo contato de vedação contínuo ao longo de toda a rotação.
+	Antes de qualquer equacionamento, é necessário compreender o princípio físico que gera a compressão: dois rotores helicoidais — o macho, com lóbulos convexos, e a fêmea, com cavidades côncavas — giram engrenados dentro de uma carcaça cilíndrica dupla \cite{hanlon}. A relação de lóbulos mais comum é $4{:}6$ (quatro lóbulos no macho para seis cavidades na fêmea), um perfil assimétrico desenvolvido para minimizar as áreas de vedação e o vazamento interno \cite{lysholm}. A Figura~\ref{fig:2-2} mostra o perfil real desse engrenamento assimétrico (aqui numa relação $5{:}6$, mesmo princípio geométrico) — repare como o contorno de um rotor é o negativo do outro, mantendo contato de vedação contínuo ao longo de toda a rotação. A construção computacional desse perfil conjugado, incluindo a discretização poligonal que permite gerá-lo em CAD sem interferência entre os sólidos, é detalhada no Apêndice~\ref{sec:ap-rotor}.
 
 	\begin{figure}[h!tbp]
 		\centering
@@ -385,7 +385,7 @@ Este é, portanto, um livro para ser lido de duas formas. Como referência técn
 
 
 	
-	Antes de detalhar cada subsistema individualmente, é útil visualizar o coração do pacote: o elemento compressor (\textit{airend}), onde os dois rotores helicoidais executam fisicamente a compressão. A Figura~\ref{fig:3-1} apresenta o par de rotores em perspectiva tridimensional, obtida por varredura helicoidal do mesmo perfil de engrenamento assimétrico $5{:}6$ já apresentado na Figura~\ref{fig:2-2}: o rotor macho (à direita) recebe uma torção total de $300^\circ$ ao longo do comprimento, enquanto a fêmea gira em sentido contrário com hélice oposta, na razão $5/6$ da torção do macho — exatamente a relação cinemática que mantém o contato de vedação contínuo durante a rotação. Os tocos de eixo nas extremidades são os assentos dos rolamentos e, no lado de acionamento, a interface com a caixa multiplicadora (\textit{gearbox}). As subseções seguintes detalham os blocos que cercam esse núcleo — motor elétrico, acoplamento, gearbox e acessórios — e sua instrumentação associada, seguindo a mesma organização por subsistema já consolidada na literatura de referência sobre tecnologia de compressores \cite{bloch}.
+	Antes de detalhar cada subsistema individualmente, é útil visualizar o coração do pacote: o elemento compressor (\textit{airend}), onde os dois rotores helicoidais executam fisicamente a compressão. A Figura~\ref{fig:3-1} apresenta o par de rotores em perspectiva tridimensional, obtida por varredura helicoidal do mesmo perfil de engrenamento assimétrico $5{:}6$ já apresentado na Figura~\ref{fig:2-2}: o rotor macho (à direita) recebe uma torção total de $300^\circ$ ao longo do comprimento, enquanto a fêmea gira em sentido contrário com hélice oposta, na razão $5/6$ da torção do macho — exatamente a relação cinemática que mantém o contato de vedação contínuo durante a rotação. os tocos de eixo nas extremidades são os assentos dos rolamentos e, no lado de acionamento, a interface com a caixa multiplicadora (\textit{gearbox}). A geração por envelope conjugado e a discretização por tolerância usadas para construir esse par estão no Apêndice~\ref{sec:ap-rotor}. As subseções seguintes detalham os blocos que cercam esse núcleo — motor elétrico, acoplamento, gearbox e acessórios — e sua instrumentação associada, seguindo a mesma organização por subsistema já consolidada na literatura de referência sobre tecnologia de compressores \cite{bloch}.
 
 	\begin{figure}[h!tbp]
 		\centering
@@ -4853,6 +4853,59 @@ Esta seção descreve a extensão metodológica, não uma implementação de ref
 
 \textbf{Diretriz Técnica Final:} Nenhum dos sete algoritmos da Tabela~\ref{tab:29-2}, isolado, sustentaria o diagnóstico deste capítulo — é a cadeia completa, cada elo consumindo a saída do anterior, que transforma três desvios individualmente irrelevantes numa janela de manutenção quantificada com incerteza. Esse é o argumento central deste documento, e a razão de a Parte I (física verificável) ter precedido a Parte II (algoritmos que dependem inteiramente dessa física para terem qualquer validade): um Gêmeo Digital que pulasse a Parte I e treinasse o EKF, o VAE e o PIML direto sobre dados históricos, sem o modelo físico como espinha dorsal, não teria como distinguir desgaste de folga de incrustação de intercooler no exemplo acima — teria, na melhor das hipóteses, um alarme genérico sem causa-raiz, exatamente o que este documento se propôs a evitar desde o Capítulo 1. A Equação~\eqref{eq:s29-2} aponta o caminho de generalização dessa mesma arquitetura para além do cenário único: o princípio de resíduo mínimo que resolve este capítulo já é, em essência, uma busca sobre hipóteses — só falta estendê-la, com dados sintéticos sistemáticos, ao catálogo inteiro da Tabela~\ref{tab:28-2}.
 
+% --- APÊNDICE A: geração computacional do perfil de rotor (01/11/2026) ---
+\clearpage
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\setcounter{section}{0}
+\section{Geração Computacional do Perfil de Rotor por Envelope Conjugado}
+\label{sec:ap-rotor}
+
+As Figuras~\ref{fig:2-2} e~\ref{fig:3-1} mostram o par de rotores pronto, mas não respondem à pergunta que todo projetista de compressor de parafuso enfrenta ao tentar reproduzi-los: \textit{como} se constrói o contorno do rotor fêmea a partir do macho? A resposta intuitiva — dar à fêmea cavidades circulares no lugar dos lóbulos convexos do macho — está errada e produz interferência física entre os flancos: num par de referência com 100 mm de distância entre centros, perfis circulares invadem um ao outro em mais de 10 mm na zona de engrenamento. Este apêndice apresenta a construção correta, na forma em que é executada computacionalmente nesta obra: o perfil da fêmea é o \textbf{envelope conjugado} da família de posições do macho ao longo do ciclo de engrenamento \cite{stosic}, discretizado por simplificação poligonal de tolerância controlada \cite{douglaspeucker} — método que produz a Figura~\ref{fig:A-1} adiante.
+
+\subsection{Condição cinemática de engrenamento}
+
+Dois rotores de eixos paralelos engrenam continuamente quando suas seções transversais, em qualquer cota axial, mantêm a mesma posição relativa de contato. Com o macho girando de $\theta_{\text{macho}}$ e a fêmea em sentido contrário, na razão dos números de lóbulos imposta pelas engrenagens de sincronismo (\textit{timing gears}) — que mantêm a folga sem contato metálico nas máquinas isentas de óleo (Capítulo 3) — a posição de cada ponto $\mathbf{p}$ do perfil do macho, vista do referencial da fêmea, é dada pela Equação~\eqref{eq:sA-1}:
+
+\begin{equation}\label{eq:sA-1}
+\mathbf{q} = \mathbf{R}(\theta_{\text{femea}})\left[\mathbf{R}(\theta_{\text{macho}})\,\mathbf{p} - \mathbf{c}\right], \qquad \theta_{\text{femea}} = -\frac{Z_{\text{macho}}}{Z_{\text{femea}}}\,\theta_{\text{macho}}
+\end{equation}
+
+Onde $\mathbf{R}(\theta)$ é a matriz de rotação plana, $\mathbf{c}$ o vetor que liga os dois eixos ($\|\mathbf{c}\| = C$, a distância de centros) e $Z_{\text{macho}}$, $Z_{\text{femea}}$ os números de lóbulos (4 e 6 no perfil de referência deste documento). O sinal negativo formaliza o que a Figura~\ref{fig:3-1} mostra: as hélices têm mãos opostas e a torção da fêmea é a fração $Z_{\text{macho}}/Z_{\text{femea}}$ da torção do macho — se o macho enrola $300^\circ$ ao longo do comprimento, a fêmea enrola $-200^\circ$. Neste apêndice, $\mathbf{p}$ e $\mathbf{q}$ designam pontos do perfil no plano transversal dos rotores — não confundir com a pressão $p$ dos capítulos de termodinâmica.
+
+\subsection{O rotor fêmea como envelope do macho}
+
+A Equação~\eqref{eq:sA-1} gera, para cada ângulo $\theta_{\text{macho}}$ do ciclo, uma curva inteira — a silhueta do macho vista da fêmea. A região varrida pela união de todas essas silhuetas ao longo de um período de engrenamento é o espaço que o macho ocupa em torno da fêmea; o perfil dela é a fronteira interna dessa região, recuada da folga radial $\delta$ (a mesma grandeza das folgas dos Capítulos 9 e 11). Formalmente, na direção $\alpha$ a partir do eixo da fêmea, o raio do perfil é dado pela Equação~\eqref{eq:sA-2}:
+
+\begin{equation}\label{eq:sA-2}
+r_f(\alpha) = \min_{\theta_{\text{macho}}}\; \varrho\big(\alpha;\, \theta_{\text{macho}}\big) - \delta
+\end{equation}
+
+Onde $\varrho(\alpha; \theta_{\text{macho}})$ é o raio do ponto mais interno da silhueta do macho na direção $\alpha$, naquela posição do ciclo. (Neste anexo, $\alpha$ designa a direção angular medida a partir do eixo da fêmea — não confundir com a taxa de falsos alarmes do Capítulo 22.) O mínimo sobre o período inteiro é o que garante a conjugação: qualquer ponto da fêmea construída assim fica a pelo menos $\delta$ de qualquer posição que o macho venha a ocupar durante a rotação. É exatamente esse mínimo que os perfis circulares intuitivos violam nos flancos — e é também ele que responde, de forma construtiva, ao ``um rotor é o negativo do outro'' do Capítulo 2.
+
+\subsection{Discretização poligonal com tolerância: o algoritmo de Douglas--Peucker}
+
+O envelope da Equação~\eqref{eq:sA-2} é computado por varredura numérica e entregue como uma nuvem densa de pontos de contorno — milhares deles. Usá-los todos num modelador CAD é inviável, e a alternativa ingênua — amostrar uniformemente em ângulo — fracassa justamente onde o perfil dobra rápido: no flanco da fêmea gerado pela quina da margem de ponta (\textit{tip land}) do macho. Uma corda reta entre dois pontos angulares vizinhos corta a curva por dentro, e o erro cai para dentro da folga de engrenamento — num par de referência, a invasão medida chegou a frações de milímetro por centenas de milímetros de comprimento de rotor, interferência real entre os sólidos. O algoritmo de Douglas e Peucker \cite{douglaspeucker} resolve pela tolerância, não pela contagem de pontos: liga o primeiro ao último ponto com uma corda, mede a distância perpendicular de cada ponto intermediário a ela — a Equação~\eqref{eq:sA-3} — e, se a maior delas exceder a tolerância $\varepsilon_{\text{tol}}$, mantém o ponto mais distante e repete o processo recursivamente nas duas metades:
+
+\begin{equation}\label{eq:sA-3}
+d_\perp(P) = \frac{\big|\,\overrightarrow{AP}\times\overrightarrow{AB}\,\big|}{\|\overrightarrow{AB}\|}
+\end{equation}
+
+Onde $A$ e $B$ são os extremos da corda e $P$ o ponto intermediário testado ($d_\perp$ e $\varepsilon_{\text{tol}}$ são locais a este apêndice; o subscrito evita confundir a tolerância com a efetividade $\varepsilon$ dos trocadores de calor). O resultado concentra pontos onde a curvatura é alta e os remove das regiões suaves: o perfil da Figura~\ref{fig:A-1} usa 232 pontos em vez dos 4.096 da nuvem original, sem que nenhuma corda corte a folga — a verificação de interferência pelo volume comum entre os dois sólidos retorna zero.
+
+\begin{figure}[h!tbp]
+	\centering
+	\includegraphics[width=0.75\textwidth]{figuras/fig_A_1_corte_rotores.pdf}
+	\caption[Seção transversal do par de rotores gerado por envelope]{Seção transversal do par de rotores 4:6 gerado por envelope conjugado e discretizado por Douglas--Peucker: macho com margens de ponta e flancos radiais (escuro) e fêmea como envelope (claro), com folga radial visível de ambos os lados da linha de centros. Elaboração original do autor.}
+	\label{fig:A-1}
+\end{figure}
+
+\vspace{1em}
+\hrule
+\vspace{1em}
+
+\textbf{Diretriz Técnica Final:} A geometria gerada neste apêndice não é um exercício de desenho: as áreas de fuga ($A_{\text{leak}}$, o triângulo de fuga \textit{blow-hole}, a linha de vedação $L_{\text{seal}}$) que alimentam as equações de vazamento do Capítulo 9 dependem inteiramente do perfil, e o desgaste de folga $\delta$ que o Gêmeo Digital estima na Parte II pressupõe o perfil nominal como referência. O critério de aceite de qualquer perfil gerado é objetivo e deve constar do processo: penetração nula entre os contornos e volume de interferência nulo entre os sólidos. O mesmo princípio de simplificação por tolerância da Equação~\eqref{eq:sA-3} — reter pontos só onde a forma muda — aplica-se diretamente à compressão de séries temporais de telemetria que alimentam o gêmeo.
+
 % --- ÍNDICE DE SÍMBOLOS (back matter: consulta e controle de colisão) ---
 \clearpage
 \section*{Índice de Símbolos}
@@ -5158,6 +5211,7 @@ Os termos abaixo são empregados no texto no original inglês por serem de uso c
 \textit{noise floor} & Nível de ruído de fundo de um espectro de vibração. \\
 \textit{offloading} & Sobrecarga térmica do sistema de resfriamento causada por demanda de outros consumidores. \\
 \textit{oil-free} & Isento de óleo; compressor em que o óleo não entra em contato com o ar de processo. \\
+\textit{tip land} & Margem de ponta: pequeno trecho de arco circular no topo do lóbulo do rotor macho, entre os dois flancos (Apêndice~\ref{sec:ap-rotor}). \\
 \textit{pitting} & Fadiga de contato superficial em engrenamentos ou pistas de rolamento. \\
 \textit{pre-heating} & Pré-aquecimento do ar de sucção pelo calor de fuga de câmaras de alta pressão. \\
 \textit{rubbing} & Contato metal-metal entre rotor e carcaça. \\
@@ -5222,6 +5276,10 @@ Os termos abaixo são empregados no texto no original inglês por serem de uso c
 \bibitem{agma2001} American Gear Manufacturers Association. \textit{ANSI/AGMA 2001-D04 (R2016) — Fundamental Rating Factors and Calculation Methods for Involute Spur and Helical Gear Teeth}. Alexandria, VA, aprovada em 2004, reafirmada em 2016. A edição métrica equivalente, usada neste documento por trabalhar com o módulo $m$ em milímetros, é a ANSI/AGMA 2101-D04 (R2016).
 
 \bibitem{lysholm} Lysholm, A.; Boestad, G.K.W. \textit{Rotary Compressor}. US Patent 2,111,568, depositada em 10/02/1936, concedida em 22/03/1938. Perfil assimétrico de rotores helicoidais que originou o compressor de parafuso moderno.
+
+\bibitem{stosic} Stosic, N.; Smith, I.K.; Kovacevic, A. \textit{Screw Compressors: Mathematical Modelling and Performance Calculation}. Springer, Berlim, 2005. ISBN 3-540-24275-9. DOI: 10.1007/b137216. Referência de geração de perfis por condição de ação conjugada (envelope), usada no Apêndice~\ref{sec:ap-rotor}.
+
+\bibitem{douglaspeucker} Douglas, D.H.; Peucker, T.K. \textit{Algorithms for the Reduction of the Number of Points Required to Represent a Digitized Line or its Caricature}. Cartographica: The International Journal for Geographic Information and Geovisualization, 10(2), 112–122, 1973. Simplificação poligonal por tolerância usada no Apêndice~\ref{sec:ap-rotor}.
 
 \bibitem{fleming} Fleming, J.S.; Tang, Y. \textit{The Analysis of Leakage in a Twin Screw Compressor and its Application to Performance Improvement}. Proceedings of the Institution of Mechanical Engineers, Part E: Journal of Process Mechanical Engineering, 209(2), 125–136, 1995. DOI: 10.1243/PIME\_PROC\_1995\_209\_239\_02
 

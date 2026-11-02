@@ -72,7 +72,11 @@ arquivo chamado `teorias.*` nesta máquina.
 │   └── blender_common.py
 ├── figuras/                  # figuras PDF usadas no Volume II
 ├── figuras_blender/          # renders PNG intermediários
-└── arquivos_apoio/           # notas, backlogs, relatórios externos (NÃO TOCAR
+├── cad/pecas/                # CAD paramétrico: par de rotores (gerar_par_rotores.py,
+│                             # render_par_rotores.py, README com fontes) — skill
+│                             # `cad-rotores-parafuso`
+├── tools/freecad-mcp/       # MCP próprio para FreeCAD/FreeCAD Mechanical
+├── arquivos_apoio/           # notas, backlogs, relatórios externos (NÃO TOCAR
                               # sem pedido explícito do autor)
 ```
 
@@ -84,8 +88,18 @@ O autor (Marcelo Moreira Mejias) espera que a IA atue como **coautora técnica**
 - Questione propostas ruins com evidência, mas respeite a decisão final do autor.
 - Verifique antes de declarar pronto: compile o `.tex`, rode os testes, abra o
   app no navegador quando for pertinente.
-- Não faça `commit` ou `push` sem pedido explícito do autor.
+- **Commits periódicos, mediante aprovação do autor na hora** (regra de 01/11/2026): propor o commit quando um bloco de trabalho verificado fechar; commitar após o 'sim' do autor. Mensagens em PT-BR, estilo conventional (feat:/fix:/docs:/chore:). **Push só com pedido explícito.**
 - Mantenha o diff mínimo e focado. Limpeza oportunista não é bem-vinda.
+- **Manter histórico e aprendizado nos `.md` com contextos especialistas** —
+  qualquer IA futura deve poder continuar sem a sessão anterior. Achados e
+  lições novas de um domínio vão para a skill/contexto especialista do
+  domínio (ex.: `.agents/skills/cad-rotores-parafuso/` para CAD de rotores);
+  só entram no `CONTEXTO.md` as entradas cronológicas de sessão.
+- **Certeza < 100% ⇒ procurar skill primeiro** (`.agents/skills/`); se não
+  houver, buscar na Web e em artigos técnicos especializados ANTES de
+  construir — e registrar o aprendizado na skill ao final. Perfis de rotor
+  com perfil circular "bolha" (01/11/2026) foram o exemplo do que acontece
+  quando se constrói sem checar a literatura.
 - Documente decisões em `CONTEXTO.md` / `CONTEXTO_app.md` quando forem
   estruturais.
 - Se houver dúvida de escopo, pergunte. Não assuma.
@@ -101,7 +115,7 @@ Sobre autoria: a direção intelectual, o juízo de engenharia, a arquitetura do
 
 **Regras de redação (numeração/citação de equação, figura, tabela, aspas,
 estrutura de capítulo, veracidade de referência, critério de exercício):
-carregar a skill `redacao-tecnica`** (`.claude/skills/redacao-tecnica/SKILL.md`)
+carregar a skill `redacao-tecnica`** (`.agents/skills/redacao-tecnica/SKILL.md`)
 antes de escrever ou revisar prosa/equações — ela vale para qualquer IA que
 trabalhe neste repositório (Claude ou Kimi), não é específica de sessão.
 
@@ -146,6 +160,19 @@ redação genérica, são convenção de organização de arquivo):
   (servidor em `localhost:8080`).
 - Física espelhada do Python: `sistema.rs` e `sistema.py` devem concordar.
 
+### CAD — par de rotores (`cad/pecas/`, `tools/freecad-mcp/`)
+
+- **Skill `cad-rotores-parafuso`** (`.agents/skills/cad-rotores-parafuso/SKILL.md`)
+  — carregar ANTES de modelar rotores/peças no FreeCAD/Blender ou alterar
+  `cad/pecas/`. Contém o método (macho primário + fêmea por envelope
+  conjugado), as proporções de referência SRM e as armadilhas de
+  OCC/FreeCAD/Blender medidas nesta máquina.
+- MCP `freecad`/`freecad-mechanical` (portas 9877/9878) — execução remota
+  dentro do FreeCAD; snap strict: staging de arquivos sempre via
+  `~/snap/freecad/common/freecad-mcp/io/`.
+- O addon processa uma conexão por vez: antes de exec longo, garanta que
+  nenhum exec anterior está pendurado (skill, armadilha 4).
+
 ## 6. Estado atual (verificado em 13/09/2026, reverificado em 27/09/2026)
 
 ### Volume 0 — `Volume_0_Notacoes_e_Calculo.tex`
@@ -189,7 +216,7 @@ redação genérica, são convenção de organização de arquivo):
 - Partes I (Caps. 2–18), II (19–27) e III (28–29, metodologia + estudo de caso
   integrado). Glossário de Anglicismos ao fim, antes da bibliografia.
 - **Regras de redação (equação/figura/tabela/aspas/exercício)**: skill
-  `redacao-tecnica` (`.claude/skills/redacao-tecnica/SKILL.md`), criada em
+  `redacao-tecnica` (`.agents/skills/redacao-tecnica/SKILL.md`), criada em
   26/09/2026 — carregar antes de escrever ou revisar prosa de qualquer volume.
 - Todos os relatórios externos recebidos até hoje estão **encerrados**:
   `relatorio_diagramacao.md`, `dicas_kimi.md` (31/07 e 16/08),

@@ -171,5 +171,5 @@ regressão, artefato derivado descartável) está na skill `qa-compilacao-latex`
 3. Artefato derivado desta coleção: `Enciclopedia_Completa.tex` — regenerar
    com `python3 scripts/gerar_edicao_completa.py` e recompilar 3×, nunca
    editar à mão.
-4. **Nada de commit sem pedido explícito do autor** — regra permanente do
+4. **Commits periódicos desde 01/11/2026, mediante aprovação do autor na hora** (trabalho verificado, mensagens PT-BR conventional); push só com pedido — substitui a regra antiga do
    projeto inteiro, livro e código.

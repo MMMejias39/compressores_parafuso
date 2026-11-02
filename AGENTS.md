@@ -1,0 +1,52 @@
+# AGENTS.md — instruções para agentes de IA neste repositório
+
+*(Qualquer agente — Kimi Code, Qwen Code, Codex, GLM, DeepSeek, Sabiá ou
+outro — começa por aqui. Documento em PT-BR, que é o idioma do projeto.)*
+
+## O que é este repositório
+
+Coleção *Enciclopédia de Máquinas Rotodinâmicas* (Volumes 0, I, II em LaTeX)
++ simulador Python (`aplicativo/`) + implementação Rust (`compressor2/`) +
+CAD paramétrico de rotores de parafuso (`cad/pecas/`).
+
+## Leia antes de trabalhar
+
+1. `README.md` — visão geral do ecossistema.
+2. `CONTEXTO_kimi.md` — ponto de entrada de sessão: convenções, estado
+   atual, postura esperada (vale para qualquer IA, apesar do nome).
+3. `CONTEXTO.md` (livros) / `CONTEXTO_app.md` (apps) — histórico cronológico;
+   ler o fim.
+4. Skills do projeto em `.agents/skills/` — **carregue a skill do domínio
+   antes de mexer nele**:
+   - `redacao-tecnica` — prosa/equações dos volumes `.tex`
+   - `qa-compilacao-latex` — compilar e verificar documentos LaTeX
+   - `gestao-backlog` — levantar/fechar itens de backlog
+   - `calibracao-revisor-externo` — tratar achados de revisores externos
+   - `cad-rotores-parafuso` — CAD FreeCAD/Blender dos rotores
+   - `developing-with-streamlit` — app Python Streamlit
+
+## Regras permanentes
+
+- **Commits periódicos, mediante aprovação do autor na hora** (regra de
+  01/11/2026): propor o commit quando um bloco de trabalho verificado
+  fechar; commitar após o "sim" do autor. Mensagens em PT-BR no estilo
+  conventional (`feat:`, `fix:`, `docs:`, `chore:`). **Push só com pedido
+  explícito.**
+- **Certeza < 100% ⇒ procurar skill primeiro**; se não houver, buscar na
+  Web / artigos técnicos especializados ANTES de construir, e registrar o
+  aprendizado na skill especialista depois.
+- Manter histórico e aprendizado nos `.md` de contexto (CONTEXTO.md,
+  CONTEXTO_app.md, skills) — outras IAs continuam o trabalho a partir deles.
+- Livro: compilar `pdflatex` 3× e inspecionar visualmente (`pdftoppm`) o que
+  mudou. App Python: `aplicativo/venv/bin/pytest tests/`. App Rust:
+  `cargo test --workspace`.
+- Nunca editar `Enciclopedia_Completa.tex` à mão (gerado); nunca reativar as
+  funções `fig_rotores()`/`fig_psa()` de `scripts/gen_figuras.py`.
+- `arquivos_apoio/` não se toca sem pedido explícito do autor.
+
+## Ferramentas MCP do projeto
+
+- `freecad` / `freecad-mechanical` (`tools/freecad-mcp/`, portas
+  9877/9878) — CAD paramétrico; staging de arquivos via
+  `~/snap/freecad/common/freecad-mcp/io/` (snap strict não lê $HOME).
+- `blender-mcp` — cena Blender viva (GUI aberta).

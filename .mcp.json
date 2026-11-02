@@ -7,6 +7,14 @@
     "context7": {
       "type": "http",
       "url": "https://mcp.context7.com/mcp"
+    },
+    "freecad": {
+      "type": "stdio",
+      "command": "/home/mejias/Documentos/Compressores/tools/freecad-mcp/run.sh"
+    },
+    "freecad-mechanical": {
+      "type": "stdio",
+      "command": "/home/mejias/Documentos/Compressores/tools/freecad-mcp/run-mechanical.sh"
     }
   }
 }
