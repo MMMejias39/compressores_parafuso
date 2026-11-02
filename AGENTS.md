@@ -23,6 +23,9 @@ CAD paramétrico de rotores de parafuso (`cad/pecas/`).
    - `gestao-backlog` — levantar/fechar itens de backlog
    - `calibracao-revisor-externo` — tratar achados de revisores externos
    - `cad-rotores-parafuso` — CAD FreeCAD/Blender dos rotores
+   - `analise-estrutural` — resistência/rigidez/fadiga de peças, conta de mão × FEA
+   - `mecanica-equipamentos-rotativos` — prática industrial de máquinas rotativas
+     (perfis de rotor, folgas, deflexão, normas) — julgar desenhos de rotores
    - `developing-with-streamlit` — app Python Streamlit
 
 ## Regras permanentes
