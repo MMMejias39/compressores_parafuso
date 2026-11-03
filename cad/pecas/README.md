@@ -8,7 +8,9 @@ de taxas de compressão, derivações LP/HP e projetos futuros.
 
 | arquivo | função |
 |---|---|
-| `gerar_par_rotores.py` | **Construtor paramétrico**: perfil macho (land de ponta + flancos radiais assimétricos) + fêmea gerada por **envelope conjugado**; sobe o FreeCAD via freecad-mcp, constrói os sólidos (loft helicoidal `ruled`), verifica interferência 2D **e** 3D (= 0) e exporta STEP/STL/FCStd + figura do corte |
+| `gerar_par_rotores.py` | **Construtor paramétrico didático**: perfil macho (land de ponta 40° + flancos radiais) + fêmea por **envelope conjugado**; sobe o FreeCAD via freecad-mcp, constrói os sólidos (loft helicoidal `ruled`), verifica interferência 2D **e** 3D (= 0) e exporta STEP/STL/FCStd + figura do corte. Fêmea sai com lâminas finas (~2 mm) — limitação do primário didático |
+| `gerar_par_rotores_demonstrador.py` | **Perfil de cara industrial** (02/11/2026): macho polar (land estreito, flancos retos assimétricos, filetes suaves) + fêmea por envelope com lóbulos grossos e ponta arredondada (rigidez F/M ≈ 2,2; interferência 2D = 0). Perfil recomendado para ilustrar máquina real |
+| `gerar_par_rotores_generativo.py` | Geração por **cremalheira** (método "N" de Stosic) — EXPERIMENTAL: engrenamento e trocoides provados, restam artefatos de ramo; ver docstring |
 | `render_par_rotores.py` | Render Blender headless (EEVEE) do par acoplado: iso + lado |
 
 ### Uso típico

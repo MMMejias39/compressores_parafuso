@@ -12,15 +12,25 @@ sessão que gerou isto está em `CONTEXTO.md`, entrada de 01/11/2026.
 
 ## 1. Ferramentas (ordem de uso)
 
-1. `cad/pecas/gerar_par_rotores.py` — **o construtor**. Nunca reconstruir
-   rotor "à mão" se o parâmetro existir como flag: `--C`, `--N1` (fêmea =
-   N1+2), `--R1a`, `--R1r`, `--land-deg`, `--twist-macho` (= controla a
-   razão volumétrica interna Vi), `--L`, `--folga`, `--eixo-d`, `--eixo-l`,
-   `--prefixo`, `--saida`. Auto-lança o FreeCAD; aborta se houver
-   interferência 2D ou 3D.
-2. `cad/pecas/render_par_rotores.py` — render EEVEE headless do STL do par.
-3. MCP `freecad` / `freecad-mechanical` — execução ad-hoc dentro do FreeCAD.
-4. MCP `blender-mcp` — cena viva; render didático do que o usuário vê.
+1. `cad/pecas/gerar_par_rotores.py` — **o construtor didático** (macho land
+   40° + flancos radiais ⇒ fêmea com lâminas de ~2 mm e cuspes; rigidez F/M
+   ≈ 0,27 — medido 02/11/2026). Nunca reconstruir rotor "à mão" se o
+   parâmetro existir como flag: `--C`, `--N1` (fêmea = N1+2), `--R1a`,
+   `--R1r`, `--land-deg`, `--twist-macho` (= controla Vi), `--L`, `--folga`,
+   `--eixo-d`, `--eixo-l`, `--prefixo`, `--saida`. Auto-lança o FreeCAD;
+   aborta se houver interferência 2D ou 3D.
+2. `cad/pecas/gerar_par_rotores_demonstrador.py` — **perfil de cara
+   industrial** (02/11/2026): macho polar paramétrico (land estreito ±2,5°,
+   flancos retos assimétricos 12°/16°, filete por média Hann), fêmea por
+   envelope com lóbulos grossos (~23-30 mm, F/M ≈ 2,2). Zero artefatos,
+   interferência 2D = 0. É o perfil a usar para ilustrar máquina real.
+3. `cad/pecas/gerar_par_rotores_generativo.py` — geração por cremalheira
+   (método "N" de Stosic). **EXPERIMENTAL**: condição de engrenamento e
+   trocoides de canto provadas, mas restam artefatos de seleção de ramo;
+   ver o aviso no docstring do arquivo.
+4. `cad/pecas/render_par_rotores.py` — render EEVEE headless do STL do par.
+5. MCP `freecad` / `freecad-mechanical` — execução ad-hoc dentro do FreeCAD.
+6. MCP `blender-mcp` — cena viva; render didático do que o usuário vê.
 
 **Confinação do snap (erro fatal se esquecido):** o FreeCAD do snap não lê
 $HOME arbitrário. Todo arquivo lido/escrito pelo FreeCAD passa por
@@ -88,6 +98,19 @@ $HOME arbitrário. Todo arquivo lido/escrito pelo FreeCAD passa por
    'LINEAR'` antes de inserir keyframes).
 8. STL passado como argumento na linha de comando **não importa** no
    Blender GUI — importar via `bpy.ops.wm.stl_import`.
+9. **Geração de perfil por pontos: construir em coordenadas POLARES** (raio
+   único por direção) sempre que possível — arcos de concordância em
+   cartesiano se sobrepõem angularmente ao arco de raiz e geram zigue-zague
+   de pontos (medido 02/11/2026, 444 saltos >0,5 mm). Filete polar = média
+   móvel Hann sobre r(θ), sem autointerseção.
+10. **Geração por cremalheira (rack)**: a condição de engrenamento é linear
+    em θ e validada (ver `gerar_par_rotores_generativo.py`, autoteste), mas
+    os flancos mapeiam ramos espúrios além do círculo de ponta (pontos com
+    raio 90–4000 mm) — precisa de filtro físico por r1e, e os cantos da
+    cremalheira geram o land/filetes via **trocoides** (varredura do canto
+    entre os θ dos dois segmentos). Sem seleção de ramo física completa
+    (método combinado rotor-rack do "N", patenteado), restam artefatos —
+    por isso o perfil de produção do projeto é o demonstrador polar.
 
 ## 5. Ligação com compressão (para ajustes de Vi e estágios)
 
