@@ -111,6 +111,16 @@ $HOME arbitrário. Todo arquivo lido/escrito pelo FreeCAD passa por
     entre os θ dos dois segmentos). Sem seleção de ramo física completa
     (método combinado rotor-rack do "N", patenteado), restam artefatos —
     por isso o perfil de produção do projeto é o demonstrador polar.
+11. **Timeout do cliente NÃO cancela o exec** (medido 03/11/2026): o addon
+    segue executando e os objetos ficam no NAMESPACE persistente. Antes de
+    refazer um exec caro do zero, sonde `globals()` — os sólidos podem estar
+    prontos (no caso, macho+fêmea sobreviveram; `common` refeito levou 11 s
+    e os exports ~1 min). Timeout de 1800 s é curto para 2 lofts ~200 pts ×
+    80 seções + exports (>30 min): dividir em etapas com requisições
+    separadas e timeouts longos. Armadilha correlata: `corpo.slice(Z, 0, 0,
+    L/2)` gera wire degenerado em z=0 que quebra `Part.Face` — fatiar só em
+    z=L/2. Render Blender do STL do par (~180k faces) passa de 14 min:
+    rodar em background com folga.
 
 ## 5. Ligação com compressão (para ajustes de Vi e estágios)
 
