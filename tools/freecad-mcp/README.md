@@ -31,7 +31,7 @@ Por isso:
 ## Modo GUI (render de viewport)
 
 ```bash
-FREECAD_MCP_CMD=/snap/bin/freecad .tools/freecad-mcp/run.sh
+FREECAD_MCP_CMD=/snap/bin/freecad tools/freecad-mcp/run.sh
 ```
 
 sem GUI (padrão): geometria/STEP/STL funcionam headless.

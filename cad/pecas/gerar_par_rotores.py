@@ -57,7 +57,13 @@ import time
 from dataclasses import dataclass, field
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOOLS_FREECAD_MCP = os.path.normpath(os.path.join(HERE, "..", "..", ".tools", "freecad-mcp"))
+TOOLS_FREECAD_MCP = next(
+    (c for c in (
+        os.path.normpath(os.path.join(HERE, "..", "..", "tools", "freecad-mcp")),
+        os.path.normpath(os.path.join(HERE, "..", "..", ".tools", "freecad-mcp")),
+    ) if os.path.isdir(c)),
+    os.path.normpath(os.path.join(HERE, "..", "..", "tools", "freecad-mcp")),
+)
 SNAP_COMMON = os.path.expanduser("~/snap/freecad/common/freecad-mcp")
 SNAP_IO = os.path.join(SNAP_COMMON, "io")
 HOST, PORT = "127.0.0.1", 9877

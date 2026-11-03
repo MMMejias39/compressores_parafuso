@@ -35,8 +35,130 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from gerar_par_rotores import Params, envelope_femea, verifica_2d, figura_corte
+from gerar_par_rotores import (Params, envelope_femea, verifica_2d,
+                               figura_corte, ensure_freecad, mcp_request,
+                               _douglas_peucker, copia_saida)
 from gerar_par_rotores_generativo import metricas
+
+
+# --------------------------------------------------------------------------- #
+#  4. Sólidos 3D no FreeCAD (loft helicoidal ruled=True dos dois rotores)      #
+# --------------------------------------------------------------------------- #
+TEMPLATE_SOLIDOS = r'''
+import math
+if FreeCAD.ActiveDocument:
+    FreeCAD.closeDocument(FreeCAD.ActiveDocument.Name)
+Z = Vector(0,0,1)
+P = __PARAMS__
+
+def loft_poligonal(xs, ys, twist):
+    amp = [Vector(x, y, 0) for x, y in zip(xs, ys)]; amp.append(amp[0])
+    wire = Part.Wire(Part.makePolygon(amp))
+    for sec in P["secoes"]:
+        wires = []
+        for k in range(sec+1):
+            w = wire.copy()
+            w.rotate(Vector(0,0,0), Z, twist*k/sec)
+            w.translate(Vector(0,0, P["L"]*k/sec))
+            wires.append(w)
+        try:
+            corpo = Part.makeLoft(wires, True, True, False)
+            print("loft ok sec=%d" % sec)
+            return corpo
+        except Exception:
+            print("loft sec=%d falhou" % sec)
+    raise Exception("loft falhou em todas as escadas")
+
+macho = loft_poligonal(__MX__, __MY__, P["twist_macho"])
+e0 = Part.makeCylinder(P["eixo_d"]/2, P["eixo_l"], Vector(0,0,-P["eixo_l"]), Z)
+e1 = Part.makeCylinder(P["eixo_d"]/2, P["eixo_l"], Vector(0,0,P["L"]), Z)
+macho = macho.fuse([e0, e1]).removeSplitter()
+print("MACHO ok vol=%.0f" % macho.Volume)
+
+femea = loft_poligonal(__FX__, __FY__, P["twist_femea"])
+f0 = Part.makeCylinder(P["eixo_d"]/2, P["eixo_l"], Vector(0,0,-P["eixo_l"]), Z)
+f1 = Part.makeCylinder(P["eixo_d"]/2, P["eixo_l"], Vector(0,0,P["L"]), Z)
+femea = femea.fuse([f0, f1]).removeSplitter()
+femea.translate(Vector(P["C"], 0, 0))
+print("FEMEA ok vol=%.0f" % femea.Volume)
+print("INTERFERENCIA_3D=%.3f" % macho.common(femea).Volume)
+
+# seção em z=L/2 deve ter a área do perfil (armadilha do ruled=False)
+for nome, corpo, area_perfil in (("macho", macho, __AM__),
+                                 ("femea", femea, __AF__)):
+    fios = corpo.slice(Z, 0, 0, P["L"]/2)
+    a = sum(Part.Face(w).Area for w in fios)
+    print("SECAO %s area=%.0f perfil=%.0f" % (nome, a, area_perfil))
+
+base = __BASE__
+pre = __PREFIXO__
+def export(obj, nome):
+    doc = FreeCAD.newDocument(nome)
+    o = Part.show(obj, nome)
+    doc.recompute()
+    Import.export([o], base + pre + "_" + nome + ".step")
+    m = MeshPart.meshFromShape(Shape=obj, LinearDeflection=0.05, AngularDeflection=0.2)
+    m.write(base + pre + "_" + nome + ".stl")
+    doc.saveAs(base + pre + "_" + nome + ".FCStd")
+    FreeCAD.closeDocument(doc.Name)
+export(macho, "macho")
+export(femea, "femea")
+doc = FreeCAD.newDocument("par")
+a = Part.show(macho, "RotorMacho"); b = Part.show(femea, "RotorFemea")
+doc.recompute()
+Import.export([a, b], base + pre + "_par.step")
+mp = Mesh.Mesh()
+mp.addMesh(MeshPart.meshFromShape(Shape=macho, LinearDeflection=0.05, AngularDeflection=0.2))
+mp.addMesh(MeshPart.meshFromShape(Shape=femea, LinearDeflection=0.05, AngularDeflection=0.2))
+mp.write(base + pre + "_par.stl")
+doc.saveAs(base + pre + "_par.FCStd")
+print("EXPORTS_OK")
+'''
+
+
+def _area_poligono(pts):
+    import numpy as np
+    x, y = pts[:, 0], pts[:, 1]
+    return float(0.5 * abs(np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y)))
+
+
+def constroi_solidos(pars: Params, macho, femea) -> None:
+    """Loft helicoidal dos dois perfis no FreeCAD + verificações + exports."""
+    import json
+    import sys
+    ensure_freecad()
+    simp_m = _douglas_peucker(macho, 0.03)
+    if len(simp_m) > 400:
+        simp_m = _douglas_peucker(macho, 0.05)
+    simp_f = _douglas_peucker(femea, 0.03)
+    if len(simp_f) > 400:
+        simp_f = _douglas_peucker(femea, 0.05)
+    print(f"simplificação Douglas-Peucker: macho {len(macho)}→{len(simp_m)} pts, "
+          f"fêmea {len(femea)}→{len(simp_f)} pts")
+    code = (TEMPLATE_SOLIDOS
+            .replace("__PARAMS__", json.dumps({
+                "C": pars.C, "L": pars.L,
+                "twist_macho": pars.twist_macho, "twist_femea": pars.twist_femea,
+                "eixo_d": pars.eixo_d, "eixo_l": pars.eixo_l,
+                "secoes": list(pars.secoes_femea)}))
+            .replace("__MX__", repr(simp_m[:, 0].tolist()))
+            .replace("__MY__", repr(simp_m[:, 1].tolist()))
+            .replace("__FX__", repr(simp_f[:, 0].tolist()))
+            .replace("__FY__", repr(simp_f[:, 1].tolist()))
+            .replace("__AM__", repr(_area_poligono(macho)))
+            .replace("__AF__", repr(_area_poligono(femea)))
+            .replace("__BASE__", repr(os.path.join(
+                os.path.expanduser("~/snap/freecad/common/freecad-mcp"), "io") + "/"))
+            .replace("__PREFIXO__", repr(pars.prefixo)))
+    r = mcp_request({"type": "exec", "code": code}, timeout=1800)
+    sys.stdout.write(r.get("stdout", ""))
+    sys.stderr.write(r.get("stderr", ""))
+    if not r.get("success", False):
+        sys.exit("falha na construção no FreeCAD")
+    for linha in r["stdout"].splitlines():
+        if "INTERFERENCIA_3D=" in linha and float(linha.split("=")[1]) > 0.01:
+            sys.exit("INTERFERÊNCIA 3D — abortando")
+    copia_saida(pars)
 
 
 # --------------------------------------------------------------------------- #
@@ -147,6 +269,10 @@ def main():
     ap.add_argument("--prefixo", default="par_demonstrador")
     ap.add_argument("--saida", default=HERE)
     ap.add_argument("--sem-figura", action="store_true")
+    ap.add_argument("--solidos", action="store_true",
+                    help="constrói os sólidos 3D no FreeCAD (loft + STEP/STL/FCStd)")
+    ap.add_argument("--twist-macho", type=float, default=300.0, help="wrap do macho [°]")
+    ap.add_argument("--L", type=float, default=160.0, help="comprimento útil [mm]")
     args = ap.parse_args()
 
     import numpy as np
@@ -158,8 +284,8 @@ def main():
           f"(alvo [{args.r1i}, {args.r1e}]), land ±{args.land_deg}°")
 
     pars = Params(C=args.C, N1=args.N1, R1a=args.r1e, R1r=args.r1i,
-                  folga=args.folga, prefixo=args.prefixo,
-                  saida=os.path.abspath(args.saida))
+                  folga=args.folga, twist_macho=args.twist_macho, L=args.L,
+                  prefixo=args.prefixo, saida=os.path.abspath(args.saida))
     femea = envelope_femea(pars, macho)
     femea_plot = femea + np.array([pars.C, 0.0])
     pen, folga = verifica_2d(macho, femea_plot)
@@ -173,6 +299,8 @@ def main():
 
     if not args.sem_figura:
         figura_corte(pars, macho, femea_plot)
+    if args.solidos:
+        constroi_solidos(pars, macho, femea)
     print("OK")
 
 
