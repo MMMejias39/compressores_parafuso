@@ -489,6 +489,100 @@ def classificar_m_falha_minimo_residuo(
     return resultados_candidatos
 
 
+def gerar_dataset_multi_mecanismo(
+    params_base: Optional[dict] = None,
+    mecanismo_ids: Optional[List[str]] = None,
+    severidades: Optional[List[float]] = None,
+    pontos_operacao: Optional[List[Dict[str, float]]] = None,
+    adicionar_ruido: bool = True,
+    seed: int = 0,
+) -> List[Dict[str, Any]]:
+    """Gera amostras rotuladas por mecanismo, severidade e ponto de operação.
+
+    Cada linha contém as tags PI como variáveis de entrada, os overrides do
+    ponto de operação com prefixo ``op_`` e o rótulo ``mecanismo_id``. A coluna
+    ``diagnostico_id`` registra a resposta do classificador da Eq. 29.2 para
+    verificação, sem substituir o rótulo físico da amostra. Sem uma lista
+    explícita de IDs, entram somente mecanismos cujo parâmetro existe em todos
+    os pontos de operação; mecanismos sem modelo não recebem rótulo artificial.
+    """
+    if params_base is None:
+        params_base = sistema.parametros_default()
+    if severidades is None:
+        severidades = [0.25, 0.50, 0.75, 1.0]
+    if pontos_operacao is None:
+        pontos_operacao = [{}]
+
+    if mecanismo_ids is None:
+        mecanismos = [
+            mecanismo for mecanismo in CATALOGO_FALHAS_TREINAMENTO
+            if all(mecanismo.parametro in {**params_base, **overrides}
+                   for overrides in pontos_operacao)
+        ]
+    else:
+        mecanismos = []
+        for mecanismo_id in mecanismo_ids:
+            mecanismo = buscar_mecanismo_por_id(mecanismo_id)
+            if mecanismo is None:
+                raise ValueError(f"Mecanismo desconhecido: {mecanismo_id}")
+            mecanismos.append(mecanismo)
+    if not mecanismos:
+        raise ValueError("O dataset exige ao menos um mecanismo")
+    if not pontos_operacao:
+        raise ValueError("O dataset exige ao menos um ponto de operação")
+    if not severidades:
+        raise ValueError("O dataset exige ao menos uma severidade")
+
+    rng = np.random.default_rng(seed)
+    dataset: List[Dict[str, Any]] = []
+    for indice_operacao, overrides in enumerate(pontos_operacao):
+        params_operacao = {**params_base, **overrides}
+        for mecanismo in mecanismos:
+            if mecanismo.parametro not in params_operacao:
+                raise ValueError(
+                    f"Parâmetro não simulável para {mecanismo.id}: "
+                    f"{mecanismo.parametro}"
+                )
+            for severidade in severidades:
+                severidade = float(severidade)
+                if not 0.0 <= severidade <= 1.0:
+                    raise ValueError("A severidade deve estar entre 0 e 1")
+                params_falha = dict(params_operacao)
+                valor_inicial = params_operacao[mecanismo.parametro]
+                params_falha[mecanismo.parametro] = (
+                    valor_inicial
+                    + severidade * (mecanismo.valor_severo - valor_inicial)
+                )
+                resultado = sistema.simular(params_falha)
+                snapshot = pi_telemetry.extrair_snapshot_pi(
+                    resultado,
+                    params_falha,
+                    adicionar_ruido=adicionar_ruido,
+                    rng=rng,
+                )
+                vetor_z = {
+                    tag: float(info["valor"]) for tag, info in snapshot.items()
+                }
+                ranking = classificar_m_falha_minimo_residuo(
+                    vetor_z,
+                    params_operacao,
+                    catalogo_candidatos=mecanismos,
+                )
+                linha = dict(vetor_z)
+                linha.update({
+                    f"op_{chave}": valor for chave, valor in overrides.items()
+                })
+                linha.update({
+                    "mecanismo_id": mecanismo.id,
+                    "severidade": severidade,
+                    "ponto_operacao": indice_operacao,
+                    "diagnostico_id": ranking[0]["mecanismo"].id,
+                    "diagnostico_confianca_pct": ranking[0]["probabilidade_pct"],
+                })
+                dataset.append(linha)
+    return dataset
+
+
 def gerar_caso_treinamento(
     dificuldade: str = "Intermediario",
     params_base: Optional[dict] = None,

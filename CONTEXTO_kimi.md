@@ -26,7 +26,7 @@ implementações de referência que a acompanham:
    Digital de Sistemas de Compressão Offshore*. Trata de compressores de
    parafuso rotativo isentos de óleo em plantas offshore e a metodologia de
    Gêmeo Digital (EKF, VAE, PIML, MPC, PSO, catálogo de 59 mecanismos de
-   falha). 225 páginas, 228 equações, 35 figuras.
+   falha). 226 páginas, 228 equações, 35 figuras.
 4. **O aplicativo Python** (`aplicativo/`): simulador web em Streamlit que
    implementa boa parte do Volume II. Cada equação do código cita a equação
    correspondente no livro. **5 abas** operacionais (Supervisório de Frota,
@@ -205,9 +205,10 @@ redação genérica, são convenção de organização de arquivo):
   quando forem a melhor da categoria.
 
 ### Volume II — `compressores.tex`
-- **225 páginas, 228 equações**, 35 figuras, 59 mecanismos de falha catalogados
+- **226 páginas, 228 equações**, 35 figuras, 59 mecanismos de falha catalogados
   (Tabela 28.2). 36 overfull hboxes, o maior com 2,01 pt — baseline
-  documentado e cosmeticamente insignificante. *(Reverificado 27/09/2026: o
+  documentado e cosmeticamente insignificante. *(Atualizado em 15/11/2026 após a
+  Subseção 23.9. Reverificado 27/09/2026: o
   "183 páginas, 227 equações" registrado desde 13/09 estava congelado — a
   contagem de páginas subiu porque um bug real no gerador de nomenclatura por
   capítulo impedia `compressores.tex` de compilar até 26/09/2026 (ver
@@ -249,8 +250,8 @@ redação genérica, são convenção de organização de arquivo):
    6 é só parcial, com uma nuance nova de 27/09 sobre o UKF).
 2. Cap. 6 do Vol. II segue sem nenhuma figura (única lacuna gráfica da Parte I).
 3. Volume I sem `\clearpage` — decisão do autor.
-4. Vol. II: validação do gêmeo contra dados reais e hierarquia de fidelidade
-   (surrogate × alta fidelidade) ainda não têm seção própria.
+4. Vol. II: validação do gêmeo contra dados reais ainda não tem seção própria.
+   A hierarquia de fidelidade foi implementada na Subseção 23.9 em 15/11/2026.
 5. Redes Bayesianas (Cap. 25) continuam citadas só por nome, sem equação.
 
 ## 7. O que fazer ao retomar

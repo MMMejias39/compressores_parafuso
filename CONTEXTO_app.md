@@ -1824,3 +1824,31 @@ setpoint 12 bar rejeitado por falta de interseção. Servidor de teste encerrado
 **Limites:** a compatibilidade é preliminar e didática. Não substitui projeto do
 header, análise OEM ou procedimentos de segurança. Modelos com dados insuficientes
 não entram no catálogo. HBR não é apresentada como fabricante do Nirvana.
+
+
+## APP-07 — dataset multi-mecanismo (15/11/2026)
+
+Foi implementado `gerar_dataset_multi_mecanismo()` em
+`compressor_sim/treinamento_falhas.py`. A função combina mecanismos, severidades
+e pontos de operação, gera tags PI com ruído reproduzível opcional e devolve
+linhas planas com `mecanismo_id`, `severidade`, `ponto_operacao`, overrides
+`op_*` e diagnóstico auxiliar da Eq. 29.2. IDs desconhecidos, severidades fora
+de 0–1 e parâmetros explicitamente solicitados sem modelo são rejeitados.
+
+Sem lista explícita de IDs, o gerador aplica o filtro de observabilidade e inclui
+apenas mecanismos cujo parâmetro existe em todos os pontos de operação. Isso
+impede atribuir um rótulo físico a uma simulação em que nada foi alterado, caso
+de `desbalanco_fases`/`iu_desbalanco` no estado atual do simulador.
+
+**Verificação:** suíte de base 122 passed; três testes novos cobrem oito amostras
+de `folga_lp` e `fouling_intercooler` em duas severidades e dois pontos, com
+recuperação correta dos rótulos; reprodutibilidade sob ruído; validação de
+entradas e exclusão de mecanismo sem modelo. Suíte final: **125 passed**.
+
+Execução exploratória com todos os nove mecanismos simuláveis, severidade 0,5 e
+sem ruído: cinco diagnósticos coincidiram e quatro divergiram. Esse resultado é
+uma limitação do classificador atual com hipóteses em severidade máxima, não do
+rótulo físico do dataset. `diagnostico_id` é saída de auditoria, nunca gabarito;
+a melhoria da discriminação multicausal permanece fora deste incremento.
+
+**Nada commitado nesta frente.**

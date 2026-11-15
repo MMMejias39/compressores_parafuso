@@ -18,6 +18,13 @@ nos arquivos `.tex`; ver o estado individual abaixo)._
 > próprio item 5 abaixo e `CONTEXTO.md`). Itens 2, 3, 4 e 7 seguem pendentes,
 > sem mudança desde 26/09/2026.
 
+> **15/11/2026:** fechada **somente** a subparte **hierarquia de fidelidade**
+> do item 6, com a nova Subseção 23.9 de `compressores.tex` (frente BK-14).
+> As demais subpartes do item 6 (validação contra dados reais; latência/
+> sincronização; UKF/MHE sem equação) e os itens 2, 3, 4 e 7 seguem como
+> estavam — nada além dessa subparte foi tocado. Verificação em
+> `CONTEXTO.md`, "Hierarquia de fidelidade no Cap. 23 (15/11/2026)".
+
 ## 1. Ambiente disponível (Aliware M16 — 8 GB VRAM + 32 GB RAM)
 - **Roteador automático:** `~/bin/ai "pergunta"` (escolhe modelo por qualidade → velocidade → disponibilidade, com fallback). `ai status` mostra a matriz; `ai rota "pergunta"` mostra a cadeia. *(Verificado: existe em `~/bin/ai`.)*
 - **Locais (100% GPU, sem quota):** `gemma4-e4b-mtp` (multimodal, 64K ctx, 172 tok/s), `llama3.1:8b` (49), `qwen2.5-coder:7b` (53), `qwen2.5:7b` (52).
@@ -48,8 +55,8 @@ nos arquivos `.tex`; ver o estado individual abaixo)._
    - *⚠️ **UKF/MHE como evolução do EKF** (achado novo em 26/09/2026, número de linha aproximado após a correção do bloqueio): o Cap. 20 (~linha 3385) já explica em prosa por que o UKF e o MHE (do-mpc, Cap. 27.4) seriam a evolução natural do EKF — mas **nenhum dos dois tem equação própria** nem implementação de referência; segue sendo uma lacuna de equacionamento, só que não mais "0 menções" como registrado em 13/09.*
    - *⚠️ **Sincronização de dados/latência**: aparece só como bullet no pipeline de ingestão (`:2988`) e em menções esparsas; sem seção própria.*
    - *❌ **Validação do gêmeo contra dados reais**: 0 ocorrências (reconfirmado 26/09/2026).*
-   - *❌ **Hierarquia de fidelidade** (surrogate × alta fidelidade): 0 ocorrências da expressão (reconfirmado 26/09/2026); `surrogate` aparece em outro contexto.*
-   *Ou seja: restam duas lacunas reais (validação e hierarquia de fidelidade) e duas parciais (latência, UKF/MHE sem equação).)*
+   - *✅ **Hierarquia de fidelidade** (surrogate × alta fidelidade): **IMPLEMENTADA em 15/11/2026**. Era 0 ocorrências da expressão até 26/09/2026 (`surrogate` aparecia em outro contexto, só como justificativa do PIML). Ganhou subseção própria — "Hierarquia de Fidelidade: Modelo Reduzido, Substituto e Alta Fidelidade", Subseção 23.9 de `compressores.tex`, antes dos Exercícios Resolvidos do Cap. 23 — com critério de seleção entre os três níveis (modelo físico reduzido da Parte I, substituto PIML, alta fidelidade/dado real), latência e custo computacional de cada um, critérios de aceitação (erro de validação por região do envelope, resíduo físico reportado, incerteza propagada pelo Cap. 25), detecção de extrapolação fora do envelope de treino, exigência de alta fidelidade ou dado real para decisão de projeto e de segurança (Tabela 28.2 categoria (iv) e janela saudável da Seção 28.1) e o comportamento de retorno/bloqueio quando algum critério falha. Sem equação nova e sem referência bibliográfica nova. Verificação: `grep -i "hierarquia de fidelidade" compressores.tex` → ocorrências na Subseção 23.9; compilação 3× com 0 erros, 0 referências/citações indefinidas, 0 labels duplicados e 36 overfulls (baseline).*
+   *Ou seja: resta uma lacuna real (validação contra dados reais) e duas parciais (latência, UKF/MHE sem equação).)*
 7. **[apresentacao_compressores.tex] Acessibilidade:** adicionar texto/narração aos slides que hoje dependem só de figuras. *(**Pendente, reverificado em 13/09/2026**: 24 slides, 10 `\includegraphics`, nenhum com descrição textual associada.)*
 8. **[organização] Mover `Gemini_ajuste.pdf`** para `arquivos_apoio/` (não é material de ensino). *(**RESOLVIDO em 13/09/2026** — movido para `arquivos_apoio/` com `git mv`, preservando o histórico.)*
 

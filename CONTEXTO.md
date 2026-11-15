@@ -4706,3 +4706,67 @@ seus dados e renders, o novo crate Rust `rotor_design`, as skills mecânicas
 atualizadas e os materiais de acústica. Verificação: quatro testes Python do
 otimizador, seis testes do novo crate e todo o workspace Rust aprovados;
 renders do par otimizado inspecionados visualmente.
+
+
+## Hierarquia de fidelidade no Cap. 23 (15/11/2026)
+
+Frente delimitada BK-14, restrita a uma única subparte do item 6 de
+`dicas_ollama.md`. O Cap. 23 já justificava o modelo substituto, mas não dizia
+quando usá-lo nem sob que critério aceitá-lo. Entrou a Subseção 23.9,
+"Hierarquia de Fidelidade: Modelo Reduzido, Substituto e Alta Fidelidade",
+imediatamente antes dos Exercícios Resolvidos do capítulo: critério de seleção
+entre os três níveis (modelo físico reduzido da Parte I, substituto PIML, alta
+fidelidade e dado real), latência e custo de cada um, critérios de aceitação
+(erro de validação por região do envelope, resíduo físico reportado, incerteza
+propagada pelo mecanismo do Cap. 25), tratamento da extrapolação fora do
+envelope de treino, exigência de alta fidelidade ou dado real para decisão de
+projeto e de segurança (categoria (iv) da Tabela 28.2 e janela saudável da
+Seção 28.1) e o comportamento de retorno ou bloqueio quando um critério falha,
+ancorado no monitoramento de deriva do Cap. 25 com a cautela de reavaliação —
+não retreinamento cego — que o Cap. 26 impõe. Nenhuma equação nova,
+nenhuma referência bibliográfica nova, nenhum símbolo novo — logo, nenhuma
+regeneração de nomenclatura por capítulo. Nenhuma capacidade do aplicativo foi
+afirmada: o texto é normativo.
+
+**Verificação.** Volume II compilado 3×: 226 páginas (eram 225), 0 erros, 0
+referências/citações indefinidas, 0 labels duplicados, 36 overfulls com as
+mesmas magnitudes do baseline (35 de 2,01 pt e 1 de 1,10 pt, todos no Índice de
+Símbolos). Edição Completa regenerada só por
+`python3 scripts/gerar_edicao_completa.py` e compilada 3×: 343 páginas (eram
+341), 0 erros, 0 indefinidas, 0 labels duplicados, 38 overfulls no baseline
+(máx. 4,79 pt) e apenas os dois avisos históricos de `page.1`. Inspeção visual
+com `pdftoppm`: no avulso, páginas impressas 151–155 (fim da subseção anterior,
+a subseção nova, exercícios, Diretriz Técnica Final e a abertura do Cap. 24) e
+as páginas 6 e 7 do sumário, mais a página 3 do sumário como controle, para
+confirmar que a colagem de número de dois dígitos já existia; na edição
+combinada, páginas impressas 252–257
+e as duas páginas de sumário correspondentes (ix e x). Observação de composição: a colagem do número ao título no sumário em
+entradas de dois dígitos (`23.10Exercícios`) já ocorria antes em 5.10, 9.10 e
+29.10 — é comportamento pré-existente do estilo, não regressão desta frente, e
+foi deixado como está por estar fora do escopo. Varreduras do trecho novo: 0
+aspas retas acrescentadas, 0 números de equação/figura/tabela hardcoded
+(`Seção~28.1` segue o padrão já usado 11 vezes no volume) e 0 marcas de
+coautoria por IA.
+
+O item 6 de `dicas_ollama.md` foi atualizado apenas nessa subparte. Restam ali
+a validação do gêmeo contra dados reais e as duas parciais (latência/
+sincronização e UKF/MHE sem equação), além dos itens 2, 3, 4 e 7.
+
+**Revisão independente após o Claude CLI:** três afirmações foram qualificadas
+antes da aceitação. Alta fidelidade e ensaio passaram a ser descritos como
+referências com hipóteses e incertezas, não como verdade absoluta; pontos de
+colocação penalizam violações físicas, sem assegurar conservação; e decisões de
+segurança não podem depender da saída isolada do substituto. A referência
+impressa à Tabela 28.2 foi confirmada no `.aux`; o nome interno `tab:28-1` não
+representa o número impresso porque a `longtable` de nomenclatura incrementa o
+contador. `README.md` e `CONTEXTO_kimi.md` foram sincronizados com 343 e 226
+páginas, e a pendência de hierarquia foi retirada da lista de entrada.
+
+Após essas correções, ambos os documentos foram novamente compilados 3×:
+Volume II com 226 páginas, 36 overfulls/29 underfulls; Edição Completa com 343
+páginas, 38 overfulls/50 underfulls; zero erros, referências/citações
+indefinidas, labels duplicados ou overfull vertical. As páginas impressas
+152–154 do avulso e 254–256 da edição combinada foram reinspecionadas após a
+revisão, sem cortes, sobreposição ou alteração dos baselines.
+
+**Commit pendente** — aguardando aprovação do autor na hora.

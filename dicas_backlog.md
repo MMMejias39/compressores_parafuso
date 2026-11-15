@@ -210,6 +210,13 @@ skill `redacao-tecnica`, §7.
 - **Status:** pendente.
 ```
 
+> **Fechamento do APP-07 em 15/11/2026:** implementado
+> `treinamento_falhas.gerar_dataset_multi_mecanismo()`, com filtro de
+> observabilidade, ruído reproduzível e três testes. Suíte Python: 125 passed.
+> O diagnóstico auxiliar não substitui o rótulo físico; a discriminação de todos
+> os mecanismos em severidades parciais continua sendo uma limitação registrada
+> em `CONTEXTO_app.md`.
+
 ---
 
 *Gerado a partir da leitura dos 23 `.md` do repositório e de checagens diretas

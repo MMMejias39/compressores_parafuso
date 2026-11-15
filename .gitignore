@@ -18,6 +18,12 @@ __pycache__/
 # Aplicativo simulador (regenerável via aplicativo/requirements.txt)
 aplicativo/venv/
 
+# Credenciais locais — nunca versionar
+**/.env
+**/.env.*
+!**/.env.example
+**/secrets.toml
+
 # Launcher .desktop com caminho absoluto — específico de cada máquina/clone
 # (iniciar_simulador.sh, o script em si, é portável e continua versionado)
 aplicativo/iniciar_simulador.desktop

@@ -27,6 +27,7 @@ from compressor_sim import (
     pso,
     simular,
     subsistemas,
+    treinamento_falhas,
     vae,
 )
 
@@ -971,3 +972,47 @@ def test_cenario_folga_termica_rotor_cruza_para_contato():
     r = cenarios_falha.rodar_cenario(params, cenario, severidade=1.0)
     assert r["kpi_falha"] < 0
     assert r["status"] == cenarios_falha.CRITICO
+
+
+def test_dataset_multi_mecanismo_recupera_rotulos_em_dois_pontos():
+    params = parametros_default()
+    ids = ["folga_lp", "fouling_intercooler"]
+    dataset = treinamento_falhas.gerar_dataset_multi_mecanismo(
+        params_base=params,
+        mecanismo_ids=ids,
+        severidades=[0.5, 1.0],
+        pontos_operacao=[{}, {"t_amb": params["t_amb"] + 5.0}],
+        adicionar_ruido=False,
+    )
+    assert len(dataset) == 8
+    assert {linha["mecanismo_id"] for linha in dataset} == set(ids)
+    assert {linha["ponto_operacao"] for linha in dataset} == {0, 1}
+    assert all(linha["diagnostico_id"] == linha["mecanismo_id"]
+               for linha in dataset)
+
+
+def test_dataset_multi_mecanismo_reprodutivel_e_valida_entrada():
+    kwargs = {
+        "mecanismo_ids": ["folga_lp"],
+        "severidades": [0.5],
+        "pontos_operacao": [{"t_amb": 298.15}],
+        "adicionar_ruido": True,
+        "seed": 37,
+    }
+    primeiro = treinamento_falhas.gerar_dataset_multi_mecanismo(**kwargs)
+    segundo = treinamento_falhas.gerar_dataset_multi_mecanismo(**kwargs)
+    assert primeiro == segundo
+    with pytest.raises(ValueError, match="Mecanismo desconhecido"):
+        treinamento_falhas.gerar_dataset_multi_mecanismo(
+            mecanismo_ids=["inexistente"])
+    with pytest.raises(ValueError, match="entre 0 e 1"):
+        treinamento_falhas.gerar_dataset_multi_mecanismo(
+            mecanismo_ids=["folga_lp"], severidades=[1.2])
+
+
+def test_dataset_multi_mecanismo_omite_mecanismos_sem_modelo():
+    dataset = treinamento_falhas.gerar_dataset_multi_mecanismo(
+        severidades=[0.5], adicionar_ruido=False)
+    ids = {linha["mecanismo_id"] for linha in dataset}
+    assert {"folga_lp", "fouling_intercooler"}.issubset(ids)
+    assert "desbalanco_fases" not in ids
