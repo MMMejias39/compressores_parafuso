@@ -359,6 +359,16 @@ Este é, portanto, um livro para ser lido de duas formas. Como referência técn
 	\hrule
 	\vspace{1em}
 
+	\subsection{\textbf{Exemplo de Instalação Comercial e Reconhecimento em Campo}}
+	A Figura~\ref{fig:2-4} apresenta uma central real com compressores de parafuso lubrificados, vasos e secadores frigoríficos. Embora não seja a arquitetura \textit{oil-free}/PSA deste volume, a fotografia permite reconhecer pacotes, reservatórios, tubulações, painéis e drenos em sua disposição física. Para operação e manutenção, o exercício consiste em percorrer o sistema e associar cada elemento à pressão, ao PDP, à perda de carga, à drenagem e ao sequenciamento que devem ser monitorados.
+
+	\begin{figure}[h!tbp]
+		\centering
+		\includegraphics[width=0.75\textwidth]{figuras/comerciais/central_ar_comprimido.jpg}
+		\caption[Central real de ar comprimido]{Central real com compressores de parafuso lubrificados, vasos e secadores frigoríficos; arquitetura distinta da referência \textit{oil-free}/PSA deste volume. Foto: Didier Homna, \href{https://commons.wikimedia.org/wiki/File:Centrale_air_comprim\%C3\%A9_7_bars_1200m3h.jpg}{Wikimedia Commons}, licença CC BY-SA 4.0; imagem sem alterações.}
+		\label{fig:2-4}
+	\end{figure}
+
 	\textbf{Diretriz Técnica Final:} A arquitetura descrita aqui — geração por parafuso isento de óleo, tratamento por resfriamento/secagem e armazenamento em vaso pulmão — define os quatro blocos físicos que o Gêmeo Digital deve modelar de forma acoplada; tratar qualquer um isoladamente (por exemplo, otimizar o compressor sem considerar o impacto na secadora a jusante) produz um modelo incompleto e recomendações potencialmente contraditórias. A Equação~\eqref{eq:s2-4} acrescenta uma consequência prática direta para instalações com invólucro acústico: qualquer equação térmica de um componente interno (Equação~\eqref{eq:s9-6} da carcaça, entre outras) só está correta se referenciada a $T_{\text{hood}}$, não à ambiente externa — usar $T_{amb}$ nesse contexto subestima sistematicamente a temperatura real de operação.
 
 	% --- Fim do Capítulo 2 ---
@@ -461,6 +471,16 @@ Este é, portanto, um livro para ser lido de duas formas. Como referência técn
 	\vspace{1em}
 	\hrule
 	\vspace{1em}
+
+	\subsection{\textbf{Reconhecimento dos Rotores em uma Peça Real}}
+	A Figura~\ref{fig:3-2} aproxima a representação geométrica da peça que o mantenedor encontra em uma revisão. Lóbulos, cavidades e tocos de eixo devem ser inspecionados quanto a desgaste, erosão, depósitos e perda de revestimento. A leitura preditiva relaciona essas alterações à folga, à eficiência volumétrica, à temperatura de descarga e à vibração, sem inferir o perfil ou a relação de lóbulos do projeto apenas pela fotografia.
+
+	\begin{figure}[h!tbp]
+		\centering
+		\includegraphics[width=0.55\textwidth]{figuras/comerciais/lysholm_rotores.jpg}
+		\caption[Par real de rotores Lysholm]{Par real de rotores de parafuso Lysholm, com lóbulos helicoidais e tocos de eixo visíveis. Foto: Motorhead, \href{https://commons.wikimedia.org/wiki/File:Lysholm_screw_rotors.jpg}{Wikimedia Commons}, licença CC BY-SA 2.5; imagem sem alterações.}
+		\label{fig:3-2}
+	\end{figure}
 
 	\textbf{Diretriz Técnica Final:} Cada componente listado neste capítulo é, ao mesmo tempo, um ponto físico de instrumentação e uma entrada do modelo matemático desenvolvido nos capítulos seguintes — a qualidade do Gêmeo Digital é limitada pela cobertura e pela taxa de amostragem desses sensores, não apenas pela sofisticação do equacionamento.
 
@@ -938,6 +958,16 @@ Este é, portanto, um livro para ser lido de duas formas. Como referência técn
 	\hrule
 	\vspace{1em}
 
+	\subsection{\textbf{Exemplo Histórico de Montagem sobre Skid}}
+	A unidade Gardner Denver da Figura~\ref{fig:6-1}, preservada fora de operação, torna visíveis a base sobre \textit{skid}, as grades de ventilação e a integração entre acionamento e compressor. Também expõe corrosão e degradação de superfícies e acessórios. Como exercício de manutenção, a imagem orienta a inspeção da estrutura, do alinhamento e das passagens de refrigeração; sua condição histórica não representa aceitação para serviço nem a arquitetura atual do trem deste volume.
+
+	\begin{figure}[h!tbp]
+		\centering
+		\includegraphics[width=0.60\textwidth]{figuras/comerciais/gardner_denver_skid.jpg}
+		\caption[Unidade histórica Gardner Denver sobre skid]{Unidade histórica Gardner Denver acionada a motor e montada sobre \textit{skid}, preservada fora de operação. Foto: The Greater Southwestern Exploration Company, \href{https://commons.wikimedia.org/wiki/File:Parashant_Canyon_201810_0025_(42064792940).jpg}{Wikimedia Commons}, licença CC BY 2.0; imagem sem alterações.}
+		\label{fig:6-1}
+	\end{figure}
+
 	\textbf{Diretriz Técnica Final:} O torque de referência da Equação~\eqref{eq:s6-8} é o valor teórico esperado a partir das condições de processo; o resíduo mecânico ($r_{\text{mec}}$) desta seção só é um diagnóstico útil se comparado continuamente contra esse torque de referência recalculado em tempo real — nunca contra um valor de projeto fixo.
 
 	% --- Fim do Capítulo 6 ---
@@ -1243,6 +1273,16 @@ Este é, portanto, um livro para ser lido de duas formas. Como referência técn
 	\vspace{1em}
 	\hrule
 	\vspace{1em}
+
+	\subsection{\textbf{Aplicação Comercial Móvel GHH RAND / Ingersoll Rand}}
+	A Figura~\ref{fig:8-4} mostra um compressor de parafuso GHH RAND aplicado à descarga pneumática de produto a granel em veículo. O exemplo liga o trem de transmissão a uma aplicação comercial concreta, com acionamento, compressor e estrutura integrados ao veículo. A inspeção deve considerar as conexões mecânicas e o suporte; o monitoramento usa pressão, temperatura, carga e vibração conforme a instrumentação disponível. A aplicação móvel é distinta do trem offshore de dois estágios deste volume e não deve ser usada para inferir sua arquitetura.
+
+	\begin{figure}[h!tbp]
+		\centering
+		\includegraphics[width=0.60\textwidth]{figuras/comerciais/ghh_rand_silo_compressor.jpg}
+		\caption[Compressor GHH RAND em aplicação móvel]{Compressor de parafuso GHH RAND / Ingersoll Rand aplicado à descarga pneumática de produto a granel em veículo. Foto: Wiki-wiki-user, \href{https://commons.wikimedia.org/wiki/File:Silo_truck_with_dry_bulk_screw_compressor.jpg}{Wikimedia Commons}, licença CC BY-SA 4.0; imagem sem alterações.}
+		\label{fig:8-4}
+	\end{figure}
 
 	\textbf{Diretriz Técnica Final:} A Equação~\eqref{eq:s8-9} reúne as duas condições independentes de integridade do trem de transmissão — estrutural (fadiga do dente) e cinemática (sincronismo) — que devem ser satisfeitas simultaneamente; a violação de qualquer uma delas isoladamente já justifica a parada preventiva da máquina, mesmo que a outra permaneça dentro do limite. A Equação~\eqref{eq:s8-10} cobre um terceiro eixo de risco que nenhuma das duas anteriores captura: a ressonância torcional não quebra um dente nem desalinha o sincronismo diretamente, mas fadiga o próprio eixo e o acoplamento por ciclos de torque — e, ao contrário da vibração lateral já instrumentada no ponto B da Tabela~\ref{tab:18-1}, seu único sinal observável em campo costuma ser a oscilação do torque estimado, não uma leitura direta de sensor.
 
@@ -1776,6 +1816,16 @@ Este é, portanto, um livro para ser lido de duas formas. Como referência técn
 	\vspace{1em}
 	\hrule
 	\vspace{1em}
+
+	\subsection{\textbf{Reconhecimento de um Airend Comercial}}
+	A Figura~\ref{fig:11-2} apresenta o conjunto Airpol ASU com rotores, carcaça, eixos, alojamentos e fixações integrados. Para o mantenedor, a imagem serve ao reconhecimento das interfaces e à inspeção de coaxialidade, apoio e superfícies. Para o monitoramento, essas interfaces se ligam a folga, eficiência volumétrica, temperatura, vibração e pressão do cárter. A arquitetura e a lubrificação específicas do produto devem ser confirmadas na documentação do fabricante; a aparência isolada não comprova que o conjunto seja isento de óleo.
+
+	\begin{figure}[h!tbp]
+		\centering
+		\includegraphics[width=0.75\textwidth]{figuras/comerciais/airpol_asu_airend.jpg}
+		\caption[Airend comercial Airpol ASU]{Imagem comercial do conjunto \textit{airend} Airpol ASU, com rotores, carcaça, eixos, alojamentos e fixações. Fonte: Airpol PPS, \href{https://commons.wikimedia.org/wiki/File:ASU_Airpol_Screw_Unit.jpg}{Wikimedia Commons}, licença CC BY-SA 4.0; imagem sem alterações.}
+		\label{fig:11-2}
+	\end{figure}
 
 	\textbf{Diretriz Técnica Final:} O SPC da Equação~\eqref{eq:s11-11} é o KPI comercial que a operação enxerga, mas sua causa raiz — quando se degrada — está quase sempre em um dos termos do Índice de Saúde da Equação~\eqref{eq:s11-10}; o Gêmeo Digital deve sempre apresentar os dois juntos, nunca o SPC isolado sem a decomposição por componente.
 
@@ -2419,6 +2469,16 @@ HI_{des} = \frac{\Delta P_{nom}}{\Delta P_{real}} \cdot \frac{PDP_{target} + 273
 		\hrule
 		\vspace{1em}
 
+		\subsection{\textbf{Reconhecimento de Secadores por Adsorção em Campo}}
+		A Figura~\ref{fig:15-3} apresenta instalações reais de secagem por adsorção, com pares de torres, filtros, manômetros, válvulas, painéis, purgas e drenos. O reconhecimento desses elementos orienta a ronda: verificar comutação, vazamentos e drenagem sem abrir torre pressurizada. No monitoramento preditivo, PDP, perda de carga, estado das válvulas e tempo de ciclo devem ser avaliados em conjunto para separar saturação, colmatagem e falha de comutação.
+
+		\begin{figure}[h!tbp]
+			\centering
+			\includegraphics[width=0.75\textwidth]{figuras/comerciais/secadores_adsorcao.jpg}
+			\caption[Secadores por adsorção em instalação real]{Secadores por adsorção em instalação real, com torres, filtros, manômetros, válvulas, painéis, purgas e drenos. Foto: Didier Homna, \href{https://commons.wikimedia.org/wiki/File:S\%C3\%A9cheurs_par_adsorption.jpg}{Wikimedia Commons}, licença CC BY-SA 4.0; imagem sem alterações.}
+			\label{fig:15-3}
+		\end{figure}
+
 		\textbf{Diretriz Técnica Final:} A otimização da purga é realizada em tempo real para minimizar perdas operacionais, pela Equação~\eqref{eq:s15-8}:
 		\begin{equation}\label{eq:s15-8}
 \boxed{\dot{m}_{purge,opt} = f(W_{in}, \dot{m}_a, P_{in})}
@@ -2931,6 +2991,17 @@ Ignorar essa inflação — tratar uma leitura de ronda mensal como se tivesse a
 \vspace{1em}
 \hrule
 \vspace{1em}
+
+\subsection{Leitura Local e Verificação Cruzada em Instrumento Real}
+
+A Figura~\ref{fig:18-2} mostra o manômetro de um compressor portátil Atlas Copco XAHS 347, com escalas em bar e psi e classe de exatidão 1,6 impressa no mostrador. O instrumento local complementa o transmissor: a comparação deve ocorrer no mesmo ponto e na mesma condição de operação. Vibração do ponteiro, pulsação, vazamento ou dano orientam inspeção, mas qualquer intervenção depende de isolamento e procedimento; a fotografia não constitui padrão de calibração.
+
+\begin{figure}[h!tbp]
+	\centering
+	\includegraphics[width=0.42\textwidth]{figuras/comerciais/atlas_copco_xahs347_manometro.jpg}
+	\caption[Manômetro de compressor Atlas Copco XAHS 347]{Manômetro de compressor portátil Atlas Copco XAHS 347, com escalas em bar/psi e classe de exatidão 1,6. Foto: Cjp24, \href{https://commons.wikimedia.org/wiki/File:Atlas_Copco_XAHS_347-pic4-Manometer.jpg}{Wikimedia Commons}, licença CC BY-SA 4.0; imagem sem alterações.}
+	\label{fig:18-2}
+\end{figure}
 
 \textbf{Diretriz Técnica Final:} A unificação matemática, formalizada na Equação~\eqref{eq:s18-7}, permite que o Gêmeo Digital opere em um ponto de ótimo multiobjetivo, onde a segurança operacional é a restrição fundamental e a sustentabilidade é a meta de performance:
 
@@ -4876,8 +4947,9 @@ Esta seção descreve a extensão metodológica, não uma implementação de ref
 
 \textbf{Objetivos de Aprendizagem.}
 \begin{itemize}
-	\item Reconhecer os componentes do compressor de parafuso duplo isento de óleo e explicar suas funções no caminho do ar.
-	\item Relacionar folgas, sincronismo, resfriamento intermediário e secagem aos indicadores termodinâmicos e mecânicos correspondentes.
+	\item Reconhecer carcaça, portas, rotores, eixos, fixações, mancais, selos, engrenagens, acoplamento, motor, base, invólucro, válvulas, trocadores, drenos, filtros, secador, vaso e instrumentação, explicando função e interfaces.
+	\item Relacionar folgas, sincronismo, resfriamento intermediário, lubrificação e secagem aos indicadores termodinâmicos e mecânicos correspondentes.
+		\item Reconhecer esses elementos em imagens comerciais e distinguir a arquitetura fotografada da configuração de referência deste volume.
 	\item Utilizar os simuladores para comparar condição de referência e cenários degradados sem confundir sintoma com causa-raiz.
 	\item Formular, testar e comunicar um diagnóstico causal com evidências, hipótese alternativa e ação segura.
 \end{itemize}
@@ -4886,7 +4958,7 @@ Este capítulo converte a física e os algoritmos apresentados nas Partes I--III
 
 \subsection{Arquitetura da Trilha e Critério de Progresso}
 
-A sequência contém cinco módulos: dois de anatomia, dois de operação e um de diagnóstico. Cada módulo apresenta objetivo, conceitos-chave, prática relacionada e duas questões de múltipla escolha. A Tabela~\ref{tab:30-1} mostra essa correspondência e as referências do próprio volume que sustentam o conteúdo.
+A sequência contém cinco módulos: três de fundamentos e funcionamento, um de inventário completo dos elementos de máquina e sistemas auxiliares e um de diagnóstico. O Módulo 4 é subdividido em estrutura/apoio/vedação, acionamento/lubrificação/refrigeração e admissão/tratamento/proteção. Cada módulo apresenta objetivo, conceitos-chave, prática relacionada e duas questões de múltipla escolha. A Tabela~\ref{tab:30-1} mostra essa correspondência e as referências do próprio volume que sustentam o conteúdo.
 
 \begin{table}[h!tbp]
 	\centering
@@ -4897,7 +4969,7 @@ A sequência contém cinco módulos: dois de anatomia, dois de operação e um d
 		Anatomia dos rotores & Caps. 2, 3, 9 e Ap. A & 30.1--30.2 & Desgaste de folgas no estágio LP \\
 		Engrenagens de sincronismo e transmissão & Caps. 5, 6 e 8 & 30.3--30.4 & Desgaste de mancais e perda de eficiência mecânica \\
 		Estágios LP e HP: caminho do ar & Caps. 5, 9--11 & 30.5--30.6 & Incrustação do intercooler e perturbação térmica externa \\
-		Secador PSA e qualidade do ar & Caps. 14, 15 e 18 & 30.7--30.8 & Saturação e colmatagem do leito dessecante \\
+		Elementos de máquina e sistemas do compressor & Caps. 2--18 & 30.7--30.8 & Mapa do pacote, circuitos e diagnóstico do PSA \\
 		Diagnóstico causal & Caps. 18, 28 e 29 & 30.9--30.10 & Casos cegos com comparação de hipóteses \\ \bottomrule
 	\end{tabularx}
 	\caption[Módulos da trilha didática]{Módulos da trilha didática, referências técnicas, questões e práticas associadas.}
@@ -5005,11 +5077,27 @@ A versão Python apresenta a trilha dentro do Modo Treinamento; a versão Rust o
 	\item[d)] A incrustação é detectada apenas pela vibração do ventilador.
 \end{itemize}
 
-\subsection{Módulo 4 --- Secador PSA e Qualidade do Ar Comprimido}
+\subsection{Módulo 4 --- Elementos de Máquina e Sistemas do Compressor}
 
-\textbf{Objetivo.} Explicar adsorção, regeneração e ponto de orvalho sob pressão, distinguindo saturação de colmatagem do leito.
+\textbf{Objetivo.} Reconhecer todos os elementos do pacote por função, interface, mecanismo de falha e evidência monitorável; no tratamento, explicar adsorção, regeneração e ponto de orvalho sob pressão, distinguindo saturação de colmatagem do leito.
 
-\textbf{Conceitos-chave.}
+\subsubsection{Bloco 4A --- Estrutura, Apoio e Vedação}
+
+Identificar carcaça dupla, portas de sucção/descarga, rotores, tocos de eixo, chavetas ou outras interfaces de torque, flanges, fixações, elementos de retenção, mancais radiais e axiais, selos de labirinto, anéis de carvão e revestimento. A posição da aresta de descarga participa da definição de $V_i$, e o caminho das cargas segue dos rotores e eixos aos mancais, carcaça e base. As Figuras~\ref{fig:3-2} e~\ref{fig:11-2} aproximam essa anatomia de peças e conjuntos comerciais, sem que a aparência comprove o perfil ou a arquitetura de lubrificação.
+
+\textbf{Prática de identificação.} Preencher um mapa do \textit{airend} com componente, função, interface e evidência de degradação. Distinguir folga funcional, apoio radial/axial, vedação dos eixos e separação entre ar de processo e óleo.
+
+\subsubsection{Bloco 4B --- Acionamento, Lubrificação e Refrigeração}
+
+Percorrer painel, relés, VSD, motor, acoplamento flexível, coroa, pinhões e engrenagens de sincronismo, diferenciando transmissão de potência de sincronismo angular. No circuito de óleo, localizar reservatório/cárter, bomba, deaerador, filtro, válvula termostática, resfriador, alimentação e retorno. Comparar intercooler, aftercooler e resfriador de óleo; incluir base/\textit{skid}, invólucro acústico, filtros de ventilação e exaustor. As Figuras~\ref{fig:6-1} e~\ref{fig:8-4} mostram uma montagem histórica e uma aplicação móvel, com suas diferenças explicitadas em relação ao trem de referência.
+
+\textbf{Prática de rastreio.} Desenhar separadamente os circuitos de potência, óleo e calor. Associar a cada trecho um sintoma, uma hipótese alternativa e uma verificação segura, sem transformar corrente, temperatura ou vibração em diagnóstico isolado.
+
+\subsubsection{Bloco 4C --- Admissão, Tratamento e Proteção}
+
+Percorrer duto, filtro, silenciador e válvula de admissão; válvulas de bloqueio, retenção, \textit{blow-down}, controle/comutação e PSV; aftercooler, separador ciclônico, drenos, filtros coalescentes e de partículas; torres e purga do PSA; vaso, bocais, suportes, \textit{header} e válvulas de isolamento; sensores e atuadores. As Figuras~\ref{fig:2-4}, \ref{fig:15-3} e~\ref{fig:18-2} apoiam o reconhecimento de uma central real, de secadores por adsorção e de um instrumento local, sempre distinguindo suas arquiteturas da referência deste volume.
+
+\textbf{Conceitos-chave do PSA.}
 \begin{itemize}
 	\item O leito dessecante retém vapor d'água por adsorção. As torres alternam produção, regeneração e resfriamento para permitir operação contínua.
 	\item O ponto de orvalho sob pressão (PDP) é a temperatura de início de condensação à pressão de trabalho. No projeto adotado neste volume, a Classe 2 da ISO 8573-1 estabelece PDP não superior a $-40\,^{\circ}\text{C}$ \cite{iso8573}.
@@ -5049,7 +5137,7 @@ A versão Python apresenta a trilha dentro do Modo Treinamento; a versão Rust o
 	\item O método segue cinco passos: confirmar operação; registrar desvios; formular hipóteses; escolher evidência discriminadora; propor ação segura e verificar o resultado.
 \end{itemize}
 
-\textbf{Prática no simulador.} Resolver casos cegos em equipe. Cada parecer deve conter hipótese principal, hipótese alternativa, evidências que as separam, ação recomendada e limitações da inferência. O acerto do nome da falha sem justificativa não completa o exercício.
+\textbf{Prática no simulador.} Resolver casos cegos em equipe. Cada parecer deve conter componente suspeito e sua função, hipótese principal, hipótese alternativa, evidências que as separam, ação recomendada e limitações da inferência. O acerto do nome da falha sem justificativa não completa o exercício.
 
 \textbf{Questão 30.9.} A temperatura de descarga LP e a corrente aumentam, enquanto a vibração permanece quase normal. Qual hipótese é mais consistente?
 \begin{itemize}
@@ -5082,29 +5170,57 @@ A versão Python apresenta a trilha dentro do Modo Treinamento; a versão Rust o
 	\item \textbf{Questão 30.10 --- alternativa a.} O ruído no alívio, a perda de pressão e o consumo alto sustentam vazamento pela PSV, após descartar aumento de demanda.
 \end{enumerate}
 
-\subsection{Roteiro de Aula de Oito Horas}
+\subsection{Comparação de Arquiteturas Comerciais e Compatibilidade de Header}
 
-A trilha pode ser ministrada em um encontro de 8 horas pedagógicas, equivalentes a 480 minutos de atividades. A Tabela~\ref{tab:30-2} resume a distribuição; o documento \path{Plano_de_Aula_Compressores.pdf} detalha preparação, procedimentos do instrutor, rubricas e ficha de diagnóstico.
+A comparação entre fabricantes deve ser feita por família, variante e aplicação, nunca pela marca isolada. Para operação e manutenção, interessam o tipo de airend e de estágios, o acionamento, a refrigeração, o tratamento, o controle, o acesso para serviço e os dados disponíveis. As fontes abaixo são páginas oficiais consultadas em 15/11/2026; suas alegações comerciais não substituem ensaio independente nem o manual da versão instalada.
+
+\begin{itemize}
+	\item \textbf{Atlas Copco ZR/ZT.} A família distingue ZR resfriado a água e ZT resfriado a ar, com opções VSD e pacote \textit{Full Feature} com secador integrado. Elektronikon e SMARTLINK sustentam controle e monitoramento; unidades a água podem ter recuperação de calor. A manutenção deve cobrir coolers, filtros, secador, VSD e instrumentação da variante instalada. Fonte: \href{https://www.atlascopco.com/en-us/compressors/products/air-compressor/oil-free-air-compressors/rotary-screw-air-compressors-zr-zt}{página oficial ZR/ZT}.
+	\item \textbf{Ingersoll Rand Sierra/Nirvana.} Sierra documenta componentes inoxidáveis, selos com dupla ventilação, UltraCoat, Xe-145 e Helix. Nirvana combina VSD e motor híbrido de imã permanente, eliminando rolamentos de motor, polias, correias, acoplamento e selo de eixo do motor. Isso reduz itens específicos de desgaste, mas não elimina manutenção de airend, revestimento, coolers, válvulas, inversor e sensores. Fontes: \href{https://www.ingersollrand.com/en-lac/products/air-compressors/oil-free-air-compressors/sierra-190-300-kw-250-400-hp/}{Sierra} e \href{https://www.ingersollrand.com/en/air-compressor/oil-free-air-compressors/nirvana-55-75-kw-75-100-hp}{Nirvana}.
+	\item \textbf{Gardner Denver Ultima.} Os airends LP e HP são independentes, cada um com motor de imã permanente, refrigeração a água e velocidade variável. O \textit{Digital Gearbox} coordena os estágios; há versões a ar ou a água e recuperação de calor. O diagnóstico deve separar LP/HP e acompanhar dois motores/inversores, o circuito térmico e o revestimento. Fonte: \href{https://www.gardnerdenver.com/en-emeia/air-compressors/oil-free-air-compressors/ultima-series-u75-u160/}{página oficial Ultima U75--U160}.
+	\item \textbf{Kaeser CSG/i.HOC.} A CSG oferece versões a ar/água, trocadores basculantes para limpeza e SIGMA CONTROL 2. O secador rotativo i.HOC integrado usa calor do segundo estágio e regeneração em fluxo pleno. A ronda inclui coolers, filtros de refrigeração, condensado, tambor e PDP; i.HOC não deve ser confundido com PSA ou secador frigorífico. Fontes: \href{https://www.kaeser.com/ie-en/products/rotary-screw-compressors/oil-free-compression-rotary-screw-compressors/air-cooled}{CSG com refrigeração a ar} e \href{https://www.kaeser.com/int-en/products/rotary-screw-compressors/oil-free-compression-rotary-screw-compressors/integrated-compressed-air-dryer-options}{i.HOC}.
+	\item \textbf{HBR.} A empresa apresenta o Nirvana da Ingersoll Rand e oferece equipamentos, engenharia, aluguel e serviços. Seu papel de distribuidora/integradora destaca fornecimento, suporte e manutenção local; não se deve atribuir a ela a fabricação do airend. O projeto deve registrar fabricante original, modelo, manual, peças, responsabilidades e canal de suporte. Fontes: \href{https://hbr.net/}{página institucional HBR} e \href{https://hbr.net/equipamentos-industriais/ar-comprimido/compressores-de-parafuso/isentos-de-oleo/}{página Nirvana/HBR}.
+\end{itemize}
+
+\textbf{Compatibilidade no mesmo header.} Modelos diferentes podem operar em paralelo quando houver interseção documentada das faixas de pressão, setpoint comum, FAD agregada suficiente e modulação/sequenciamento coordenados. Cada unidade precisa manter qualidade do ar compatível após o tratamento, retenção contra refluxo, isolamento para manutenção e proteções/intertravamentos individuais. Demanda abaixo da modulação mínima agregada exige escalonamento ou standby. A ferramenta \path{catalogo/compressores_comerciais.json} registra dados e fontes; os aplicativos validam essas condições antes de aplicar a seleção à frota. A aceitação é uma triagem para simulação e treinamento, não liberação de engenharia ou autorização de operação.
+
+\subsection{Roteiro de Treinamento em Três Encontros}
+
+A trilha é organizada em 17 horas de conteúdo (1020 minutos), distribuídas em três encontros de 360, 320 e 340 minutos. As pausas de 10 minutos por hora de conteúdo, em média, acrescentam 170 minutos, resultando em 1190 minutos (19 h 50 min). A Tabela~\ref{tab:30-2} resume a distribuição. O terceiro encontro é dedicado à recuperação ativa, ao reconhecimento comercial, ao monitoramento preditivo e à prática avançada antes da avaliação, de modo que a carga horária sirva à absorção e não apenas à cobertura do conteúdo. O documento \path{Plano_de_Aula_Compressores.pdf} detalha preparação, procedimentos, rubricas e ficha de diagnóstico; \path{treinamento.md} apresenta os pontos de pausa e os créditos das imagens; a apresentação modular é montada por \path{apresentacao_treinamento_compressores.tex} a partir dos arquivos de \path{treinamento/slides/}.
 \clearpage
 
 \begin{table}[h!tbp]
 	\centering
-	\small
+	\footnotesize
 	\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.1cm}>{\centering\arraybackslash}p{2cm}>{\raggedright\arraybackslash}X}
 		\toprule
 		\textbf{Etapa} & \textbf{Duração} & \textbf{Produto esperado} \\ \midrule
-		Abertura e diagnóstico inicial & 20 min & Repertório e objetivos registrados \\
-		Módulo 1 --- rotores & 60 min & Questões 30.1--30.2 e leitura do cenário LP \\
-		Módulo 2 --- sincronismo & 50 min & Questões 30.3--30.4 e hipótese mecânica \\
-		Módulo 3 --- LP, HP e intercooler & 70 min & Questões 30.5--30.6 e comparação térmica \\
-		Módulo 4 --- secador PSA & 60 min & Questões 30.7--30.8 e interpretação do PDP \\
-		Módulo 5 --- diagnóstico causal & 80 min & Questões 30.9--30.10 e parecer em equipe \\
-		Prática integradora & 90 min & Três fichas de diagnóstico por equipe \\
-		Avaliação final individual & 30 min & Parecer com evidências, alternativa e ação \\
-		Encerramento e correção comentada & 20 min & Síntese individual e dúvidas registradas \\ \midrule
-		\textbf{Total pedagógico} & \textbf{480 min} & \textbf{Oito horas, sem computar intervalos e almoço} \\ \bottomrule
+		\multicolumn{3}{l}{\textbf{Primeiro encontro --- fundamentos e caminho do ar}} \\
+		Abertura e diagnóstico inicial & 30 min & Repertório, objetivos e segurança \\
+		Módulo 1 --- rotores & 100 min & Questões 30.1--30.2 e cenário LP \\
+		Módulo 2 --- sincronismo & 85 min & Questões 30.3--30.4 e hipótese mecânica \\
+		Módulo 3 --- LP, HP e intercooler & 115 min & Questões 30.5--30.6 e comparação térmica \\
+		Revisão do encontro & 30 min & Mapa de transição e dúvidas \\
+		Pausas distribuídas & 60 min & Seis pausas de 10 minutos \\ \midrule
+		\multicolumn{3}{l}{\textbf{Segundo encontro --- máquina completa e diagnóstico}} \\
+		Módulo 4A --- estrutura e apoio & 75 min & Mapa comentado do \textit{airend} \\
+		Módulo 4B --- acionamento e auxiliares & 80 min & Circuitos de potência, óleo e calor \\
+		Módulo 4C --- ar, tratamento e proteção & 80 min & Questões 30.7--30.8 e percurso completo \\
+		Módulo 5 --- diagnóstico integrado & 45 min & Questões 30.9--30.10 e parecer em equipe \\
+		Prática integradora e síntese & 40 min & Fichas por equipe e dúvida de revisão \\
+		Pausas distribuídas & 50 min & Cinco pausas de 10 minutos \\ \midrule
+		\multicolumn{3}{l}{\textbf{Terceiro encontro --- consolidação e avaliação}} \\
+		Revisão espaçada & 30 min & Mapas reconstruídos sem consulta \\
+		Oficina de reconhecimento comercial & 45 min & Função, interfaces e inspeção nas fotos \\
+		Clínica de monitoramento preditivo & 75 min & Cadeias de evidências por estação \\
+		Comparação de fabricantes & 60 min & Seleção de modelos validada no aplicativo \\
+		Prática integradora avançada & 45 min & Parecer multicausal defendido e revisado \\
+		Avaliação final individual & 55 min & Diagnóstico, evidências, monitoramento e ação \\
+		Correção e encerramento & 30 min & Síntese individual e plano de continuidade \\
+		Pausas distribuídas & 60 min & Seis pausas de 10 minutos \\ \midrule
+		\textbf{Total geral} & \textbf{1190 min} & \textbf{1020 min de conteúdo + 170 min de pausas} \\ \bottomrule
 	\end{tabularx}
-	\caption[Distribuição da aula de oito horas]{Distribuição dos 480 minutos da aula de oito horas, com cinco módulos, prática e avaliação.}
+	\caption[Distribuição do treinamento em três encontros]{Distribuição de 1020 minutos de conteúdo e 170 minutos de pausas em três encontros, com comparação de fabricantes, consolidação e avaliação final.}
 	\label{tab:30-2}
 \end{table}
 

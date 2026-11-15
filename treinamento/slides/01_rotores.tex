@@ -1,0 +1,157 @@
+\section{Módulo 1 --- Anatomia dos rotores}
+
+\begin{frame}{Módulo 1 --- Anatomia dos rotores \tempo{100 minutos}}
+  \textbf{Objetivo:} reconhecer o par macho--fêmea, o envelope conjugado e a compressão por redução de volume.
+  \vspace{1em}
+  \begin{itemize}
+    \item Relação 4:6 adotada neste projeto.
+    \item Vedação geométrica sem óleo na câmara.
+    \item Folgas, recirculação e eficiência volumétrica.
+    \item Prática: condição de referência versus desgaste LP.
+    \item Questões 1 e 2.
+  \end{itemize}
+  \note{Tempo sugerido: 35 min de exposição, 35 min de prática e 30 min de questões/correção.}
+\end{frame}
+
+\begin{frame}{O sistema em quatro pilares}
+  \centering
+  \includegraphics[width=0.80\textwidth]{figuras/fig_2_2_arquitetura.pdf}
+  \begin{itemize}
+    \item Geração $\rightarrow$ tratamento $\rightarrow$ armazenamento, com gestão em malha fechada.
+    \item O compressor não deve ser analisado isoladamente do resfriamento, secagem e consumo.
+  \end{itemize}
+  \note{Situar o airend dentro do trem antes de detalhar suas peças.}
+\end{frame}
+
+\begin{frame}{Par de rotores: forma e função}
+  \begin{columns}[T]
+    \column{0.46\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig_3_1_parafuso3d.pdf}
+    \credito{Elaboração 3D original do autor; perfil 2D adaptado de Slashme, Wikimedia Commons, CC BY-SA 4.0.}
+    \column{0.54\textwidth}
+    \begin{itemize}
+      \item \textbf{Macho:} lóbulos convexos; normalmente recebe o acionamento.
+      \item \textbf{Fêmea:} cavidades correspondentes; gira em sentido oposto.
+      \item Hélices de mãos opostas deslocam as câmaras axialmente.
+      \item Admissão $\rightarrow$ fechamento da câmara $\rightarrow$ redução de volume $\rightarrow$ descarga.
+    \end{itemize}
+  \end{columns}
+  \note{Usar a imagem para identificar macho, fêmea, eixos e direção axial. Não tratar a perspectiva como desenho cotado.}
+\end{frame}
+
+\slidepausa{seção transversal, envelope conjugado e folgas.}
+
+\begin{frame}{Rotores comerciais: reconhecer a peça real}
+  \begin{columns}[T]
+    \column{0.43\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/comerciais/lysholm_rotores.jpg}
+    \credito{Foto de rotores Lysholm: Motorhead, \href{https://commons.wikimedia.org/wiki/File:Lysholm_screw_rotors.jpg}{Wikimedia Commons}, CC BY-SA 2.5; sem alterações.}
+    \column{0.57\textwidth}
+    \begin{itemize}
+      \item Identificar lóbulos helicoidais, cavidades e tocos de eixo.
+      \item Inspecionar desgaste, erosão, depósitos e perda de revestimento.
+      \item Relacionar dano a folga, eficiência volumétrica, temperatura e vibração.
+      \item A fotografia ilustra a peça; não define o perfil nem a relação 4:6 deste projeto.
+    \end{itemize}
+  \end{columns}
+  \note{Comparar a peça real com o CAD. Pedir que a turma indique onde mediria desgaste e quais sinais esperaria no monitoramento.}
+\end{frame}
+
+\begin{frame}{Seção transversal: o que realmente engrena}
+  \begin{columns}[T]
+    \column{0.58\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{cad/pecas/par_otimizado_corte.pdf}
+    \credito{Perfil 4:6 validado por envelope conjugado; elaboração original do autor. Folga didática ampliada.}
+    \column{0.42\textwidth}
+    \begin{itemize}
+      \item Quatro lóbulos no macho e seis cavidades na fêmea.
+      \item Um contorno é o negativo geométrico do outro.
+      \item Não há contato metal--metal: engrenagens externas mantêm fase e folga.
+      \item A folga mostrada foi ampliada para leitura didática.
+    \end{itemize}
+  \end{columns}
+  \note{Comparar com a imagem anterior. Identificar as folgas e a ausência de contato direto entre os rotores.}
+\end{frame}
+
+\begin{frame}{Envelope conjugado e folga projetada}
+  \begin{columns}[T]
+    \column{0.58\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig_A_1_corte_rotores.pdf}
+    \credito{Fêmea gerada como envelope do macho; elaboração original do autor.}
+    \column{0.42\textwidth}
+    \begin{itemize}
+      \item A fêmea é obtida pela família de posições do macho durante o ciclo.
+      \item O envelope evita interpenetração e mantém a folga de projeto.
+      \item Folga excessiva abre caminho para \textbf{recirculação interna}.
+      \item Óleo fica na transmissão e nos mancais, não no ar de processo.
+    \end{itemize}
+  \end{columns}
+  \note{Apontar o Apêndice A para quem quiser a construção computacional completa.}
+\end{frame}
+
+\begin{frame}{Quando a folga aumenta}
+  \begin{columns}[T]
+    \column{0.56\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig_9_1_etav.pdf}
+    \column{0.44\textwidth}
+    \begin{equation*}
+      \eta_v = 1-K\left(\frac{\delta}{L}\right)\sqrt{\frac{P_2}{P_1}}
+    \end{equation*}
+    \begin{itemize}
+      \item Mais recirculação da alta para a baixa pressão.
+      \item Menor eficiência volumétrica e vazão útil.
+      \item Pré-aquecimento da sucção e maior consumo.
+      \item A vibração pode continuar quase normal no início.
+    \end{itemize}
+  \end{columns}
+  \note{Relacionar a forma da curva à leitura prática: ausência de vibração não exclui desgaste.}
+\end{frame}
+
+\begin{frame}{Prática guiada --- desgaste de folgas LP \tempo{20 minutos}}
+  \begin{enumerate}
+    \item Executar a condição de referência e registrar valores.
+    \item Executar o cenário \textbf{Desgaste de folgas (estágio LP)}.
+    \item Comparar vazão efetiva, temperatura de descarga, potência/corrente e vibração.
+    \item Escrever uma hipótese alternativa antes de concluir.
+  \end{enumerate}
+  \vfill
+  \begin{block}{Pergunta para a equipe}
+    Quais variáveis sustentam desgaste de folga e qual evidência poderia mudar sua conclusão?
+  \end{block}
+  \note{Preencher a ficha. Não aceitar apenas o nome da falha: exigir mecanismo e evidência.}
+\end{frame}
+
+\begin{frame}{Questão 1 --- vedação sem óleo}
+  \textbf{Por que um compressor de parafuso isento de óleo não usa óleo para vedar os rotores?}
+  \vspace{1em}
+  \begin{itemize}
+    \item[a)] Porque o óleo necessariamente queimaria em contato com os rotores.
+    \item[b)] Porque a limitação da fuga é obtida pelos perfis conjugados e folgas projetadas.
+    \item[c)] Porque a rotação é baixa demais para formar filme de óleo.
+    \item[d)] Porque o ar comprimido dissolveria todo o óleo de lubrificação.
+  \end{itemize}
+  \vfill
+  \tempo{Responder individualmente; justificar em uma frase.}
+  \note{Gabarito: b. A vedação é geométrica; o óleo fica fora da câmara de compressão.}
+\end{frame}
+
+\begin{frame}{Questão 2 --- efeito do aumento da folga}
+  \textbf{O que ocorre com a eficiência volumétrica quando as folgas aumentam?}
+  \vspace{1em}
+  \begin{itemize}
+    \item[a)] Aumenta, porque o ar circula melhor entre as câmaras.
+    \item[b)] Diminui, porque parte do ar comprimido recircula para regiões de menor pressão.
+    \item[c)] Não muda, porque a folga é compensada pela rotação.
+    \item[d)] Diminui somente no estágio HP, nunca no LP.
+  \end{itemize}
+  \vfill
+  \tempo{Relacionar a resposta à Equação 9.3.}
+  \note{Gabarito: b. A recirculação aumenta e pode também elevar temperatura e consumo.}
+\end{frame}
+
+\slidepausa{sincronismo e transmissão.}

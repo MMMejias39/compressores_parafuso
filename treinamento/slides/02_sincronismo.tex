@@ -1,0 +1,96 @@
+\section{Módulo 2 --- Sincronismo e transmissão}
+
+\begin{frame}{Módulo 2 --- Sincronismo e transmissão \tempo{85 minutos}}
+  \textbf{Objetivo:} entender a função das engrenagens de sincronismo e os sinais agregados de degradação mecânica.
+  \begin{itemize}
+    \item Fase angular e ausência de contato entre rotores.
+    \item Perdas parasitas, corrente, temperatura do óleo e vibração.
+    \item O simulador agrega efeitos; não resolve cada dente.
+    \item Prática e questões 3 e 4.
+  \end{itemize}
+  \note{Tempo sugerido: 30 min de exposição, 30 min de prática e 25 min de questões.}
+\end{frame}
+
+\begin{frame}{Engrenagens de sincronismo}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig_8_1_gearbox.pdf}
+    \column{0.45\textwidth}
+    \begin{itemize}
+      \item Mantêm macho e fêmea em \textbf{fase angular fixa}.
+      \item Desgaste, folga excessiva ou quebra de dente pode alterar essa relação.
+      \item Perda de fase ameaça a folga entre perfis e pode causar contato catastrófico.
+      \item Eficiência mecânica não substitui inspeção de dentes, eixos e mancais.
+    \end{itemize}
+  \end{columns}
+  \note{Distinguir transmissão de potência da função de sincronismo angular.}
+\end{frame}
+
+\begin{frame}{Perdas mecânicas: sintomas compartilhados}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \begin{itemize}
+      \item Atrito em engrenagens e mancais consome potência sem produzir ar útil.
+      \item O torque necessário aumenta para a mesma condição de processo.
+      \item A energia perdida se manifesta como calor e vibração.
+    \end{itemize}
+    \column{0.48\textwidth}
+    \begin{block}{Assinatura possível}
+      \begin{itemize}
+        \item Consumo específico e corrente $\uparrow$
+        \item Temperatura do óleo $\uparrow$
+        \item Vibração global $\uparrow$
+      \end{itemize}
+    \end{block}
+  \end{columns}
+  \vfill
+  \begin{alertblock}{Cautela}
+    Nenhum desses sinais, sozinho, identifica qual componente está danificado.
+  \end{alertblock}
+  \note{Pedir outras causas possíveis para aumento de corrente antes de atribuir à transmissão.}
+\end{frame}
+
+\begin{frame}{Prática guiada --- desgaste mecânico \tempo{20 minutos}}
+  \begin{enumerate}
+    \item Executar referência e cenário de desgaste de mancais/engrenagens.
+    \item Comparar consumo, corrente, temperatura do óleo e vibração.
+    \item Separar sintomas de causa-raiz.
+    \item Indicar uma inspeção complementar necessária.
+  \end{enumerate}
+  \vfill
+  \begin{block}{Erro a evitar}
+    Concluir quebra de dente apenas porque a vibração global aumentou.
+  \end{block}
+  \note{Registrar quais evidências são agregadas e quais exigem inspeção específica.}
+\end{frame}
+
+\slidepausa{questões sobre sincronismo e perdas mecânicas.}
+
+\begin{frame}{Questão 3 --- função do sincronismo}
+  \textbf{Qual é a principal função das engrenagens de sincronismo?}
+  \vspace{1em}
+  \begin{itemize}
+    \item[a)] Aumentar a razão de compressão total do trem.
+    \item[b)] Manter macho e fêmea em fase angular fixa, sem contato entre os rotores.
+    \item[c)] Resfriar o óleo da caixa de engrenagens durante a partida.
+    \item[d)] Compensar automaticamente o desgaste térmico dos rotores.
+  \end{itemize}
+  \vfill
+  \tempo{Explicar por que a perda de fase é crítica.}
+  \note{Gabarito: b. O sincronismo preserva fase e folga, não altera a razão de compressão.}
+\end{frame}
+
+\begin{frame}{Questão 4 --- sinais de desgaste mecânico}
+  \textbf{Quais sintomas podem indicar desgaste de mancais ou engrenagens?}
+  \vspace{1em}
+  \begin{itemize}
+    \item[a)] Queda da temperatura de descarga LP e redução da corrente.
+    \item[b)] Aumento conjunto de consumo específico, temperatura do óleo e vibração.
+    \item[c)] Queda do ponto de orvalho e aumento da vazão de purga.
+    \item[d)] Redução da pressão no vaso apenas com a unidade parada.
+  \end{itemize}
+  \vfill
+  \tempo{Por que ainda é necessária inspeção complementar?}
+  \note{Gabarito: b. São sinais compatíveis, não identificação do componente.}
+\end{frame}

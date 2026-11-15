@@ -1,0 +1,145 @@
+\section{Módulo 3 --- Estágios LP, HP e intercooler}
+
+\begin{frame}{Módulo 3 --- Estágios LP, HP e intercooler \tempo{115 minutos}}
+  \textbf{Objetivo:} acompanhar o ar da admissão à rede e separar degradação do trocador de condição externa.
+  \begin{itemize}
+    \item Nós termodinâmicos A--G.
+    \item Resfriamento intermediário e trabalho HP.
+    \item Efetividade, temperatura da água e resistência de incrustação.
+    \item Prática comparativa e questões 5 e 6.
+  \end{itemize}
+  \note{Tempo sugerido: 35 min de percurso, 50 min de prática comparativa e 30 min de questões.}
+\end{frame}
+
+\begin{frame}{Caminho do ar: nós termodinâmicos A--G}
+  \small
+  \begin{tikzpicture}[node distance=1.5mm,
+      no/.style={draw,rounded corners,align=center,minimum width=18mm,minimum height=9mm,font=\scriptsize},
+      seta/.style={-{Latex[length=1.7mm]},thick}]
+    \node[no] (a) {A\\atmosfera};
+    \node[no,right=of a] (b) {B\\sucção LP};
+    \node[no,right=of b] (c) {C\\descarga LP};
+    \node[no,right=of c] (d) {D\\sucção HP};
+    \node[no,right=of d] (e) {E\\descarga HP};
+    \node[no,right=of e] (f) {F\\tratamento};
+    \node[no,right=of f] (g) {G\\vaso/rede};
+    \draw[seta] (a)--(b);
+    \draw[seta] (b)--(c);
+    \draw[seta] (c)--(d);
+    \draw[seta] (d)--(e);
+    \draw[seta] (e)--(f);
+    \draw[seta] (f)--(g);
+  \end{tikzpicture}
+  \vspace{1em}
+  \begin{itemize}
+    \item Filtro antes de B; intercooler entre C e D; aftercooler, separador e secador antes de G.
+    \item Pressão e temperatura devem ser comparadas no \textbf{mesmo ponto de operação}.
+  \end{itemize}
+  \note{Reconstruir o caminho no quadro. Não confundir nós A--G com pontos de instrumentação A--I usados em outra figura do livro.}
+\end{frame}
+
+\slidepausa{função do intercooler e comparação de falhas térmicas.}
+
+\begin{frame}{Por que resfriar entre LP e HP?}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig_10_1_lmtd.pdf}
+    \column{0.45\textwidth}
+    \begin{itemize}
+      \item O intercooler reduz a temperatura entre C e D.
+      \item Menor temperatura de sucção HP $\Rightarrow$ menor volume específico.
+      \item O trabalho de compressão do HP diminui.
+      \item Incrustação e água quente podem produzir sintomas parecidos sem ter a mesma causa.
+    \end{itemize}
+  \end{columns}
+  \note{Retomar LMTD apenas como leitura da troca térmica; a distinção diagnóstica usa efetividade e condição de contorno.}
+\end{frame}
+
+\begin{frame}{Falha interna ou distúrbio externo?}
+  \small
+  \begin{tabular}{>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.0cm}}
+    \toprule
+    \textbf{Evidência} & \textbf{Incrustação (fouling)} & \textbf{Perturbação da água} \\
+    \midrule
+    $T_{w,in}$ & Próxima da referência & Aumenta \\
+    Efetividade $\varepsilon$ & Cai & Pode permanecer próxima da referência \\
+    Resistência térmica & Aumenta por depósito no trocador & Não precisa mudar no trocador \\
+    $T_{HP,in}$ e consumo & Tendem a aumentar & Tendem a aumentar \\
+    \bottomrule
+  \end{tabular}
+  \vfill
+  \begin{block}{Diagnóstico}
+    Sintomas térmicos semelhantes não implicam a mesma causa. Ler o trocador e sua condição de contorno juntos.
+  \end{block}
+  \note{Usar Equações 10.3--10.5 para fundamentar a distinção.}
+\end{frame}
+
+\begin{frame}{Prática comparativa --- duas hipóteses \tempo{35 minutos}}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Equipe A --- incrustação}
+    \begin{itemize}
+      \item Executar fouling no intercooler.
+      \item Registrar $T_{w,in}$, $\varepsilon$, $T_{HP,in}$ e consumo.
+    \end{itemize}
+    \column{0.5\textwidth}
+    \textbf{Equipe B --- água quente}
+    \begin{itemize}
+      \item Elevar a temperatura da água de resfriamento.
+      \item Registrar as mesmas quatro variáveis.
+    \end{itemize}
+  \end{columns}
+  \vfill
+  \textbf{Trocar os registros e montar uma tabela de quatro colunas.}
+  \begin{block}{Conclusão obrigatória}
+    Qual evidência separa a degradação interna da condição externa?
+  \end{block}
+  \note{Metade das equipes executa cada condição. Depois trocam os dados e comparam.}
+\end{frame}
+
+\slidepausa{questões sobre LP/HP e revisão do primeiro encontro.}
+
+\begin{frame}{Questão 5 --- função do intercooler}
+  \textbf{Por que o intercooler entre LP e HP contribui para a eficiência?}
+  \vspace{1em}
+  \begin{itemize}
+    \item[a)] Porque aumenta a pressão de sucção HP sem consumir energia.
+    \item[b)] Porque resfria o ar entre os estágios, reduzindo volume específico e trabalho HP.
+    \item[c)] Porque remove integralmente a umidade antes do HP.
+    \item[d)] Porque impede a obstrução do filtro de admissão.
+  \end{itemize}
+  \vfill
+  \tempo{Relacionar temperatura, volume específico e trabalho.}
+  \note{Gabarito: b. O resfriamento reduz a temperatura de sucção HP e o trabalho desse estágio.}
+\end{frame}
+
+\begin{frame}{Questão 6 --- distinguir fouling de offloading}
+  \textbf{Como diferenciar incrustação do intercooler de perturbação térmica da água?}
+  \vspace{0.6em}
+  \begin{itemize}
+    \item[a)] Na incrustação, a efetividade cai mesmo com água de entrada estável; no distúrbio externo, a água aquece e a efetividade pode se manter.
+    \item[b)] Não há diferença observável entre os dois mecanismos.
+    \item[c)] O distúrbio externo sempre reduz a sucção LP; a incrustação nunca altera o HP.
+    \item[d)] A incrustação é detectada apenas pela vibração do ventilador.
+  \end{itemize}
+  \vfill
+  \tempo{Escolher a variável que separa as hipóteses.}
+  \note{Gabarito: a. Efetividade e temperatura da água separam a degradação interna da condição externa.}
+\end{frame}
+
+\begin{frame}{Revisão do primeiro encontro \tempo{30 minutos}}
+  \begin{enumerate}
+    \item Reconstruir o caminho A--G e nomear o componente de cada transição.
+    \item Explicar por que folga, falha mecânica e falha térmica produzem padrões diferentes.
+    \item Formular duas hipóteses para uma descarga LP quente e escolher um teste discriminador.
+    \item Registrar dúvidas a retomar no segundo encontro.
+  \end{enumerate}
+  \vfill
+  \begin{block}{Transição para a tarde de anatomia completa}
+    No próximo encontro, cada variável será ligada ao elemento físico, à função e à interface correspondente.
+  \end{block}
+  \note{Reservar 30 minutos para revisão e dúvidas. Se os encontros forem em dias diferentes, indicar a ficha causal como revisão prévia.}
+\end{frame}
+
+\slidepausa{encerramento do primeiro encontro; no próximo, mapa completo do pacote.}

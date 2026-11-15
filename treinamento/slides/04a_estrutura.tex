@@ -1,0 +1,174 @@
+\section{Módulo 4 --- Elementos de máquina e sistemas do compressor}
+
+\begin{frame}{Módulo 4 --- Todos os elementos do pacote \tempo{235 minutos}}
+  \textbf{Objetivo:} reconhecer cada elemento pela função, pelas interfaces e pelas evidências de degradação.
+  \vspace{0.7em}
+  \begin{enumerate}
+    \item[\textbf{4A}] \textbf{Estrutura, apoio e vedação} --- 75 min.
+    \item[\textbf{4B}] \textbf{Acionamento, lubrificação e refrigeração} --- 80 min.
+    \item[\textbf{4C}] \textbf{Admissão, tratamento e proteção} --- 80 min.
+  \end{enumerate}
+  \vfill
+  \begin{block}{Quatro perguntas para cada componente}
+    Qual é sua função? Com o que se conecta? Como falha? Que evidência permite verificá-lo?
+  \end{block}
+  \note{Abrir o segundo encontro retomando o caminho A--G e anunciar que agora cada transição será associada às peças físicas.}
+\end{frame}
+
+\begin{frame}{Mapa físico: potência, ar e sistemas de apoio}
+  \centering
+  \includegraphics[width=0.64\textwidth]{figuras/fig_2_3_conjunto3d.pdf}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item \textbf{Potência:} motor $\rightarrow$ acoplamento $\rightarrow$ gearbox $\rightarrow$ estágios LP e HP.
+    \item \textbf{Ar:} admissão $\rightarrow$ LP $\rightarrow$ intercooler $\rightarrow$ HP $\rightarrow$ tratamento.
+    \item \textbf{Apoio:} carcaças, mancais, selos, óleo, base e invólucro mantêm o conjunto íntegro.
+  \end{itemize}
+  \note{Usar a perspectiva apenas como mapa de montagem. Ela é esquemática e não serve para cotagem.}
+\end{frame}
+
+\section{Módulo 4A --- Estrutura, apoio e vedação}
+
+\begin{frame}{Bloco 4A --- Estrutura, apoio e vedação \tempo{75 minutos}}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Elementos}
+    \begin{itemize}
+      \item Carcaça, câmaras e portas.
+      \item Eixos, tocos e interfaces de torque.
+      \item Fixações, flanges e elementos de retenção.
+      \item Mancais radiais e axiais.
+    \end{itemize}
+    \column{0.5\textwidth}
+    \textbf{Fronteiras funcionais}
+    \begin{itemize}
+      \item Selos de labirinto e anéis de carvão.
+      \item Revestimento e folgas dos rotores.
+      \item Carcaça e base como caminho das cargas.
+      \item Separação entre ar de processo e óleo.
+    \end{itemize}
+  \end{columns}
+  \vfill
+  \textbf{Prática:} mapa comentado do \textit{airend} e caminho das cargas.
+  \note{Tempo sugerido: 40 min de exposição/demonstração, 20 min de identificação e 15 min de síntese.}
+\end{frame}
+
+\begin{frame}{Airend: carcaça, câmaras e portas}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig_11_1_estagio_hp.pdf}
+    \credito{Esquema ilustrativo do estágio HP; não é desenho de projeto.}
+    \column{0.45\textwidth}
+    \begin{itemize}
+      \item A carcaça dupla fecha as câmaras e posiciona os eixos.
+      \item As portas de sucção e descarga conectam o rotor ao circuito de ar.
+      \item A aresta de descarga participa da definição de $V_i$.
+      \item Dilatação ou empenamento altera folgas e alinhamento.
+    \end{itemize}
+  \end{columns}
+  \note{Apontar carcaça, bocais, toco de eixo e alojamento de mancais/sincronismo. Não confundir porta de descarga com válvula.}
+\end{frame}
+
+\begin{frame}{Airend comercial Airpol: integração dos componentes}
+  \begin{columns}[T]
+    \column{0.56\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/comerciais/airpol_asu_airend.jpg}
+    \credito{Imagem do conjunto Airpol ASU: Airpol PPS, \href{https://commons.wikimedia.org/wiki/File:ASU_Airpol_Screw_Unit.jpg}{Wikimedia Commons}, CC BY-SA 4.0; sem alterações.}
+    \column{0.44\textwidth}
+    \begin{itemize}
+      \item Localizar rotores, carcaça, eixos, alojamentos e elementos de fixação.
+      \item Verificar coaxialidade, apoio e condição das superfícies.
+      \item Relacionar folga e vedação a $\eta_v$, temperatura e pressão do cárter.
+      \item A arquitetura e a lubrificação específicas devem ser confirmadas no fabricante.
+    \end{itemize}
+  \end{columns}
+  \note{Imagem comercial do conjunto, útil para montagem e reconhecimento. Não inferir que é oil-free apenas pela aparência.}
+\end{frame}
+
+\begin{frame}{Eixos, interfaces de torque e fixação}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Transmitir e posicionar}
+    \begin{itemize}
+      \item Eixos e tocos ligam rotores, engrenagens e acoplamentos.
+      \item Chavetas, flanges ou conexões equivalentes transmitem torque conforme o projeto.
+      \item Porcas, anéis e outros retentores preservam a posição axial dos conjuntos.
+    \end{itemize}
+    \column{0.5\textwidth}
+    \textbf{Manter a montagem}
+    \begin{itemize}
+      \item Parafusos e flanges fecham carcaças e unem interfaces.
+      \item Pés e base/\textit{skid} sustentam o conjunto e preservam o alinhamento.
+      \item O arranjo construtivo específico deve ser confirmado no manual do fabricante.
+    \end{itemize}
+  \end{columns}
+  \vfill
+  \begin{alertblock}{Falhas a reconhecer}
+    Afrouxamento, cisalhamento de chaveta, fadiga, desalinhamento e perda de posição axial.
+  \end{alertblock}
+  \note{Não afirmar que toda máquina usa a mesma interface. A função é comum; a solução construtiva varia.}
+\end{frame}
+
+\begin{frame}{Mancais: apoio radial e reação axial}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Radial}
+    \begin{itemize}
+      \item Sustenta o eixo e limita deslocamentos transversais.
+      \item Reage ao peso, às forças de engrenamento e à pressão do gás.
+    \end{itemize}
+    \textbf{Axial}
+    \begin{itemize}
+      \item Controla a posição do rotor no sentido do eixo.
+      \item Reage ao empuxo gerado pela diferença de pressão.
+    \end{itemize}
+    \column{0.5\textwidth}
+    \begin{block}{Condição de operação}
+      Filme lubrificante, alinhamento, carga e temperatura adequados.
+    \end{block}
+    \textbf{Evidências de degradação}
+    \begin{itemize}
+      \item Vibração e temperatura crescentes.
+      \item Partículas no óleo e frequências características.
+      \item Folga ou deslocamento fora da referência.
+    \end{itemize}
+  \end{columns}
+  \note{Distinguir a função radial da axial. Não usar vibração global isolada para nomear o mancal danificado.}
+\end{frame}
+
+\slidepausa{vedação, revestimento e prática de identificação do airend.}
+
+\begin{frame}{Vedação e separação entre ar e óleo}
+  \small
+  \begin{tabular}{>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.0cm}}
+    \toprule
+    \textbf{Elemento} & \textbf{Função} & \textbf{Degradação observável} \\
+    \midrule
+    Folgas entre rotores & Limitar recirculação sem contato metal--metal & Eficiência volumétrica cai; temperatura pode subir \\
+    Selos de labirinto & Restringir fuga por passagens escalonadas & Maior fuga e alteração da pressão do cárter \\
+    Anéis de carvão & Vedar a passagem dos eixos, conforme o projeto & Desgaste aumenta fuga e pode alterar o cárter \\
+    Revestimento dos rotores & Proteger a superfície e preservar a geometria & Perda do revestimento amplia folgas e desvios \\
+    \bottomrule
+  \end{tabular}
+  \vfill
+  \begin{block}{Fronteira do oil-free}
+    O óleo lubrifica mancais e engrenagens, mas não entra intencionalmente na câmara de compressão.
+  \end{block}
+  \note{Separar vedação geométrica entre rotores, selos dos eixos e revestimento. São elementos e mecanismos diferentes.}
+\end{frame}
+
+\begin{frame}{Prática 4A --- Anatomia do airend \tempo{20 minutos}}
+  \begin{enumerate}
+    \item Localizar carcaça, portas, eixos, fixações, mancais, selos e revestimento.
+    \item Registrar função e conexões de cada elemento.
+    \item Desenhar o caminho das cargas até carcaça e base.
+    \item Associar uma falha a uma evidência e a uma inspeção segura.
+  \end{enumerate}
+  \vfill
+  \begin{block}{Produto da equipe}
+    Mapa do \textit{airend} com a distinção entre folga funcional, apoio dos eixos e vedação.
+  \end{block}
+  \note{Usar as figuras projetadas ou impressas. Não é necessário desmontar equipamento real.}
+\end{frame}

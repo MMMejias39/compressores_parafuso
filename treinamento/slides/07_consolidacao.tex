@@ -1,0 +1,198 @@
+\section{Consolidação, monitoramento preditivo e avaliação}
+
+\begin{frame}{Terceiro encontro --- 340 min de conteúdo + 60 min de pausas}
+  \scriptsize
+  \renewcommand{\arraystretch}{0.88}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{2.8cm}>{\centering\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{2.6cm}}
+    \toprule
+    \textbf{Etapa} & \textbf{Tempo} & \textbf{Atividade principal} & \textbf{Evidência} \\
+    \midrule
+    \CronogramaDiaTres
+    \midrule
+    \textbf{Total} & \textbf{400 min} & \textbf{5h40 de conteúdo + seis pausas.} \\
+    \bottomrule
+  \end{tabular}
+  \note{Explicar que o terceiro encontro consolida a aprendizagem por recuperação, aplicação e avaliação, sem acrescentar um novo modelo físico.}
+\end{frame}
+
+\begin{frame}{Revisão espaçada: reconstruir sem consultar \tempo{30 minutos}}
+  \begin{enumerate}
+    \item Desenhar individualmente o caminho do ar e o trem de potência.
+    \item Acrescentar óleo, refrigeração, vedação e instrumentação.
+    \item Comparar com o mapa do livro e corrigir com outra cor.
+    \item Compartilhar uma dúvida e formular uma pergunta de diagnóstico.
+  \end{enumerate}
+  \vfill
+  \begin{block}{Objetivo da atividade}
+    Recuperar da memória antes de consultar; o erro identificado orienta a revisão.
+  \end{block}
+  \note{Não apresentar inicialmente o mapa pronto. Usar os desenhos para escolher os pontos que precisam de retomada.}
+\end{frame}
+
+\slidepausa{oficina de reconhecimento de equipamentos comerciais.}
+
+\begin{frame}{Oficina comercial: reconhecer antes de diagnosticar \tempo{45 minutos}}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/comerciais/central_ar_comprimido.jpg}
+    \credito{Foto: Didier Homna, \href{https://commons.wikimedia.org/wiki/File:Centrale_air_comprim\%C3\%A9_7_bars_1200m3h.jpg}{Wikimedia Commons}, CC BY-SA 4.0; sem alterações.}
+    \column{0.52\textwidth}
+    \begin{enumerate}
+      \item Identificar componentes e acessórios nas fotos do livro.
+      \item Registrar função, conexão e ponto de inspeção.
+      \item Distinguir oil-free, lubrificado, PSA, frigorífico, móvel e estacionário.
+      \item Selecionar variáveis que possam ser monitoradas na instalação observada.
+    \end{enumerate}
+  \end{columns}
+  \note{Usar as sete figuras comerciais do Volume II. Cada equipe justifica suas escolhas sem inventar modelo ou parâmetro ausente na fonte.}
+\end{frame}
+
+\slidepausa{clínica de monitoramento preditivo.}
+
+\begin{frame}{Clínica de monitoramento preditivo \tempo{75 minutos}}
+  \textbf{Quatro estações de 15 minutos + 15 minutos de discussão:}
+  \begin{enumerate}
+    \item \textbf{Tendência e referência:} separar degradação de mudança de ponto de operação.
+    \item \textbf{Mecânica:} relacionar vibração, temperatura, óleo e frequências características.
+    \item \textbf{Processo:} cruzar pressão, temperatura, PDP, vazão e perda de carga.
+    \item \textbf{Modelo híbrido:} interpretar EKF, VAE e PIML como evidências complementares.
+  \end{enumerate}
+  \vfill
+  \begin{alertblock}{Decisão}
+    Nenhum alarme isolado autoriza intervenção: confirmar instrumento, condição de operação e hipótese alternativa.
+  \end{alertblock}
+  \note{Usar casos sintéticos ou históricos autorizados. Exigir registro da qualidade e da origem de cada dado.}
+\end{frame}
+
+\slidepausa{integração entre componente, sensor e decisão.}
+
+\input{treinamento/slides/08_fabricantes.tex}
+
+\begin{frame}{Da peça ao diagnóstico: cadeia de evidências}
+  \small
+  \begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.5cm}}
+    \toprule
+    \textbf{Componente} & \textbf{Evidência} & \textbf{Mecanismo possível} & \textbf{Verificação} \\
+    \midrule
+    Rotores & $\eta_v$, $T_d$, corrente & Folga e recirculação & Inspeção \\
+    Mancal & Vibração, $T$, partículas & Desgaste ou lubrificação & Espectro e óleo \\
+    Intercooler & $\varepsilon$, $T_{w,in}$, $T_{HP,in}$ & Incrustação ou água quente & Comparar contorno \\
+    Filtro/dreno & $\Delta P$, nível, vazão & Colmatagem ou travamento & Inspeção segura \\
+    Secador & PDP, $\Delta P$, comutação & Saturação ou válvula & Tendência e ciclo \\
+    \bottomrule
+  \end{tabular}
+  \vfill
+  \textbf{Sempre fechar com:} hipótese alternativa, teste discriminador e ação compatível.
+  \note{A tabela orienta a investigação, mas não transforma o padrão em prova. Relacionar cada linha a uma figura real ou esquemática do livro.}
+\end{frame}
+
+\begin{frame}{Prática integradora avançada \tempo{45 minutos}}
+  \textbf{Caso:} vazão útil cai, PDP piora e a corrente aumenta após uma alteração de demanda.
+  \begin{enumerate}
+    \item Confirmar o novo ponto de operação e a integridade dos dados.
+    \item Montar uma cadeia causal com pelo menos três componentes.
+    \item Separar efeito de demanda, falha de geração e falha de tratamento.
+    \item Definir medições adicionais e uma ação segura de verificação.
+    \item Apresentar o parecer e responder às objeções de outra equipe.
+  \end{enumerate}
+  \vfill
+  \begin{block}{Produto}
+    Diagnóstico defendido oralmente e ficha revisada após a contraposição.
+  \end{block}
+  \note{O caso é deliberadamente multicausal. Avaliar se a equipe evita atribuir todos os sintomas ao primeiro componente encontrado.}
+\end{frame}
+
+\slidepausa{avaliação individual, sem interrupções durante a atividade.}
+
+\begin{frame}{Avaliação individual --- caso inédito \tempo{55 minutos}}
+  \textbf{Cenário:} o PDP aumenta gradualmente, a perda de carga do secador permanece próxima da referência e os parâmetros mecânicos estão estáveis. O erro de reconstrução também aumenta.
+  \vspace{0.5em}
+  Entregar um parecer com:
+  \begin{enumerate}
+    \item Componente suspeito e sua função no sistema.
+    \item Diagnóstico mais provável e três evidências.
+    \item Uma alternativa rejeitada e o motivo.
+    \item Um teste complementar e uma estratégia de monitoramento.
+    \item Uma ação segura.
+  \end{enumerate}
+  \note{Resposta esperada: saturação do leito, não colmatagem. O VAE é complementar, não prova isolada. Reservar tempo para leitura, formulação, revisão e entrega.}
+\end{frame}
+
+\slidepausa{correção comentada e síntese final.}
+
+\begin{frame}{Composição da avaliação}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \begin{tabular}{lr}
+      \toprule
+      \textbf{Componente} & \textbf{Peso} \\
+      \midrule
+      \PesosAvaliacaoResumo
+      \bottomrule
+    \end{tabular}
+    \column{0.45\textwidth}
+    \begin{block}{Referência pedagógica}
+      Aproveitamento satisfatório: \textbf{70\% ou mais}, sem proposta deliberada de violação de segurança.
+    \end{block}
+  \end{columns}
+  \vfill
+  \begin{alertblock}{Limite da medida}
+    O resultado orienta aprendizagem e revisão; não é certificação normativa nem autorização para intervir em equipamento real.
+  \end{alertblock}
+  \note{Nos módulos de duas questões, o limiar do aplicativo exige duas respostas corretas: um acerto equivale a 50\%.}
+\end{frame}
+
+\begin{frame}{Gabarito --- questões 1 a 5}
+  \scriptsize
+  \begin{enumerate}
+    \GabaritoQuestoesUmCinco
+  \end{enumerate}
+  \vfill
+  \begin{block}{Revisão recomendada}
+    Para cada erro, localizar o conceito correspondente antes de refazer a questão.
+  \end{block}
+  \note{Corrigir comentando por que as demais alternativas não são adequadas.}
+\end{frame}
+
+\begin{frame}{Gabarito --- questões 6 a 10}
+  \scriptsize
+  \begin{enumerate}
+    \setcounter{enumi}{5}
+    \GabaritoQuestoesSeisDez
+  \end{enumerate}
+  \vfill
+  \begin{block}{Critério de domínio}
+    Acertar a alternativa é o começo; justificar a causalidade é o objetivo.
+  \end{block}
+  \note{Reforçar a diferença entre sintoma, hipótese e teste discriminador.}
+\end{frame}
+
+\begin{frame}{Retomada: três respostas que mudaram}
+  \begin{enumerate}
+    \item \textbf{O que impede o contato entre os rotores?}\\Fase mantida pelas engrenagens e folgas projetadas entre perfis conjugados.
+    \item \textbf{Por que existe intercooler?}\\Reduz temperatura, volume específico e trabalho do HP; também fornece evidência para distinguir falhas.
+    \item \textbf{Temperatura alta identifica a causa?}\\Não. É preciso ler condição de contorno, outras variáveis e uma hipótese alternativa.
+  \end{enumerate}
+  \vfill
+  \begin{block}{Síntese individual}
+    Qual sintoma isolado você deixou de interpretar como diagnóstico suficiente?
+  \end{block}
+  \note{Comparar com as respostas dadas na abertura e pedir uma síntese por participante.}
+\end{frame}
+
+\begin{frame}{Fechamento}
+  \centering
+  \Large \textbf{Referência $\rightarrow$ evidências $\rightarrow$ hipóteses $\rightarrow$ teste $\rightarrow$ ação segura}
+  \vspace{1.5em}
+  \normalsize
+  \begin{itemize}
+    \item Refazer módulos com pontuação abaixo de 70\%.
+    \item Aplicar a ficha a um caso histórico autorizado, sem dados sensíveis.
+    \item Consultar o Volume II, Capítulo 30, e o plano de aula completo.
+    \item Registrar resultados fora da sessão do aplicativo.
+  \end{itemize}
+  \vfill
+  \textbf{Materiais:} \texttt{compressores.pdf} $\cdot$ \texttt{Plano\_de\_Aula\_Compressores.pdf} $\cdot$ simuladores Python e Rust.
+  \note{Encerrar com dúvidas, avaliação da aula e orientações de continuidade.}
+\end{frame}

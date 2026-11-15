@@ -1,0 +1,116 @@
+\begin{frame}[plain]
+  \centering
+  {\small\textsc{Enciclopédia de Máquinas Rotodinâmicas --- Volume II}}\\[0.7em]
+  {\color{capaNavy}\rule{0.82\textwidth}{0.6pt}}\\[0.25em]
+  {\color{capaOuro}\rule{0.32\textwidth}{1.4pt}}\\[1.1em]
+  {\LARGE\bfseries\color{capaNavy}Compressores de Parafuso Isentos de Óleo}\\[0.45em]
+  {\large Anatomia, Operação e Diagnóstico Causal}\\[0.6em]
+  {\small 17 horas de conteúdo + 2h50 de pausas, em três encontros}\\[0.8em]
+  \includegraphics[width=0.24\textwidth]{figuras/fig_3_1_parafuso3d.pdf}\\[0.5em]
+  {\small\AutorTreinamento}\\[0.25em]
+  {\small\today}
+  \note{Apresentar o objetivo dos três encontros: ligar construção, operação, diagnóstico e consolidação. Todo o trabalho prático é feito em simulação.}
+\end{frame}
+
+\begin{frame}{O que você será capaz de fazer ao final}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \begin{enumerate}
+      \item Identificar os elementos do \textit{airend}, acionamento e apoio.
+      \item Explicar vedação por perfis conjugados e folgas projetadas.
+      \item Percorrer os circuitos de potência, óleo, ar e calor.
+      \item Distinguir falhas internas de distúrbios externos.
+    \end{enumerate}
+    \column{0.48\textwidth}
+    \begin{enumerate}
+      \setcounter{enumi}{4}
+      \item Distinguir válvulas, filtros, drenos, PSA, vaso e instrumentação.
+      \item Interpretar PDP, saturação e perda de carga do secador.
+      \item Formular diagnósticos com evidências e alternativas.
+      \item Propor ações seguras e reconhecer limites da simulação.
+    \end{enumerate}
+  \end{columns}
+  \vfill
+  \begin{block}{Competência central}
+    Não decorar alarmes: relacionar \textbf{mecanismo físico, assinatura observável e decisão}.
+  \end{block}
+  \note{Ler os objetivos e pedir exemplos de situações encontradas em campo.}
+\end{frame}
+
+\begin{frame}{Primeiro encontro --- 360 min de conteúdo + 60 min de pausas}
+  \scriptsize
+  \begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{3.0cm}}
+    \toprule
+    \textbf{Etapa} & \textbf{Tempo} & \textbf{Atividade principal} & \textbf{Evidência} \\
+    \midrule
+    \CronogramaDiaUm
+    \midrule
+    \textbf{Total} & \textbf{420 min} & \textbf{Seis horas de conteúdo + seis pausas.} & \\
+    \bottomrule
+  \end{tabular}
+  \vfill
+  \textbf{Conteúdo:} abertura, rotores, sincronismo, LP/HP e revisão. Seis pausas de 10 min; almoço não computado.
+  \note{Primeiro dia: apresentar a pauta e os horários de intervalo e almoço com a turma.}
+\end{frame}
+
+\begin{frame}{Segundo encontro --- 320 min + 50 min de pausas}
+  \scriptsize
+  \begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{3.0cm}}
+    \toprule
+    \textbf{Etapa} & \textbf{Tempo} & \textbf{Atividade principal} & \textbf{Evidência} \\
+    \midrule
+    \CronogramaDiaDois
+    \midrule
+    \textbf{Total} & \textbf{370 min} & \textbf{5h20 de conteúdo + cinco pausas.} & \\
+    \bottomrule
+  \end{tabular}
+  \note{Segundo dia: percorrer os blocos 4A, 4B e 4C, o diagnóstico e a prática. Cinco pausas de 10 min; a avaliação final ocorre no terceiro encontro.}
+\end{frame}
+
+\begin{frame}{Segurança e funcionamento do simulador}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \textbf{Regras da atividade}
+    \begin{itemize}
+      \item Todas as práticas são em \textbf{simulação}.
+      \item Nenhum ajuste será aplicado diretamente a uma máquina real.
+      \item PSV, abertura de torres e despressurização exigem procedimento formal.
+      \item Isolamento, bloqueio, etiquetagem e energia residual vêm antes de qualquer intervenção.
+    \end{itemize}
+    \column{0.48\textwidth}
+    \textbf{Recursos}
+    \begin{itemize}
+      \item Rust: \texttt{http://localhost:8080}
+      \item Python: \texttt{http://localhost:8501}
+      \item Volume II, Capítulo 30, e ficha de diagnóstico.
+      \item Progresso local à sessão: registrar resultados separadamente.
+    \end{itemize}
+  \end{columns}
+  \vfill
+  \begin{alertblock}{Dados sintéticos}
+    Servem ao ensino de relações causais; não substituem fabricante, comissionamento nem limites reais.
+  \end{alertblock}
+  \note{Demonstrar a tela inicial antes de começar. Não executar nenhuma ação em equipamento real.}
+\end{frame}
+
+\begin{frame}{Método de trabalho: da referência à decisão}
+  \centering
+  \begin{tikzpicture}[node distance=1.8mm,
+      caixa/.style={draw,rounded corners,align=center,minimum height=10mm,minimum width=26mm,font=\small},
+      seta/.style={-{Latex[length=2mm]},thick}]
+    \node[caixa] (ref) {Referência\\mesma operação};
+    \node[caixa,right=of ref] (desvios) {Desvios\\observados};
+    \node[caixa,right=of desvios] (hip) {Hipóteses\\alternativas};
+    \node[caixa,right=of hip] (teste) {Teste\\discriminador};
+    \node[caixa,right=of teste] (acao) {Ação e\\verificação};
+    \draw[seta] (ref)--(desvios);
+    \draw[seta] (desvios)--(hip);
+    \draw[seta] (hip)--(teste);
+    \draw[seta] (teste)--(acao);
+  \end{tikzpicture}
+  \vspace{1em}
+  \begin{block}{Regra do dia}
+    Toda conclusão cita evidências, uma alternativa e os limites da inferência.
+  \end{block}
+  \note{Apresentar as três perguntas diagnósticas do plano: o que evita contato entre rotores, por que existe intercooler e se temperatura alta identifica causa.}
+\end{frame}

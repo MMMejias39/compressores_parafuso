@@ -1775,3 +1775,52 @@ servidor. `cargo build --workspace` limpo (só um aviso de import não
 usado, pré-existente, não tocado por esta sessão).
 
 **Nada commitado** — aguardando revisão do autor.
+
+
+## Catálogo comercial e compatibilidade de unidades no mesmo header (15/11/2026)
+
+Pedido do autor: o aplicativo deve permitir selecionar modelos comerciais e
+combinar modelos diferentes no mesmo header de saída, desde que tecnicamente
+compatíveis. O autor também pediu que essas interações continuem registradas
+nos arquivos `.md`.
+
+Escopo técnico acordado pela formulação do pedido: a compatibilidade deve ser
+verificada antes de aceitar a combinação. No mínimo: interseção das faixas de
+pressão e setpoint comum; capacidade e modulação; qualidade do ar exigida na
+saída/tratamento; estratégia de controle e sequenciamento; retenção, isolamento
+e proteção de cada unidade. A vazão total só pode ser somada após essas
+validações. Dados comerciais devem incluir fonte oficial e data de consulta;
+HBR deve ser tratada como distribuidora/integradora quando a página indicar
+isso, sem atribuir a ela a fabricação de um modelo de outro fabricante.
+
+A implementação prevê núcleo de catálogo/validação em Python e Rust, interface
+de seleção e testes de combinações compatíveis e incompatíveis. O estado atual
+dos arquivos de frota já continha alterações não commitadas de trabalho
+anterior; elas devem ser preservadas. Verificação exigida: `pytest tests/` no
+Python, `cargo test --workspace` no Rust e exercício real da seleção na UI/API.
+
+
+## Implementação e verificação da frota comercial mista (15/11/2026)
+
+Foi criado o catálogo compartilhado
+`catalogo/compressores_comerciais.json` com quatro modelos, dados de pressão,
+FAD, acionamento, controle, qualidade do ar, manutenção, fonte oficial e data de
+consulta. Python: `compressor_sim/modelos_comerciais.py`; Rust:
+`sim_core/src/modelos_comerciais.rs`. Ambos validam compatibilidade e aplicam
+nome/capacidade às instâncias da frota, sem inferir geometria específica.
+
+A UI Streamlit tem multiseleção, setpoint, demanda, verificações de controle e
+segurança, fontes e aplicação à frota. O Rust oferece GET
+`/api/modelos-comerciais` e POST `/api/frota/modelos`; a UI usa seleção múltipla
+e preserva a frota comercial nas varreduras seguintes. Presets genéricos voltam
+explicitamente à frota de referência.
+
+**Testes:** Python 122 passed; Rust workspace verde, com 50 testes no sim_core.
+Streamlit AppTest sem exceções e seletor presente. Chamada real à API Rust:
+catálogo com 4 modelos; frota com Atlas Copco + Ingersoll Rand + Gardner Denver
++ Kaeser aceita com setpoint 8,6 bar e demanda 20 m³/min; 4 unidades geradas;
+setpoint 12 bar rejeitado por falta de interseção. Servidor de teste encerrado.
+
+**Limites:** a compatibilidade é preliminar e didática. Não substitui projeto do
+header, análise OEM ou procedimentos de segurança. Modelos com dados insuficientes
+não entram no catálogo. HBR não é apresentada como fabricante do Nirvana.

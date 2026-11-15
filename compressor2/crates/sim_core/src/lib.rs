@@ -26,7 +26,9 @@ pub mod ekf;
 pub mod fadiga;
 pub mod pi_telemetry;
 pub mod frota;
+pub mod modelos_comerciais;
 pub mod treinamento;
+pub mod trilha_didatica;
 pub mod calib_lm;
 
 // Re-exportações de conveniência
@@ -39,5 +41,6 @@ pub use ekf::simular_ekf;
 pub use calib_lm::{calibrar_parametros_lm, ResultadoCalibLm};
 pub use pi_telemetry::{extrair_snapshot_pi, exportar_csv, SnapshotTag, TagPI};
 pub use frota::{criar_frota_padrao_offshore, criar_frota_com_capacidade, executar_ciclo_supervisorio_frota, MaquinaFrota, PainelMaquina};
+pub use modelos_comerciais::{carregar_catalogo, configurar_frota_comercial, modelos_por_ids, validar_header, ModeloComercial, RequisitosHeader, ResultadoCompatibilidade};
 pub use treinamento::{gerar_caso_cego, avaliar_resposta, classificar_falha, CasoCego, MecanismoFalha};
 

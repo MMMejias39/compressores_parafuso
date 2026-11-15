@@ -29,6 +29,7 @@ from compressor_sim import (
     dinamica,
     ekf,
     frota_supervisorio,
+    modelos_comerciais,
     mpc,
     nucleo,
     parametros_default,
@@ -39,6 +40,7 @@ from compressor_sim import (
     simular,
     subsistemas,
     treinamento_falhas,
+    trilha_didatica,
     vae,
 )
 
@@ -145,6 +147,10 @@ if "frota_instancias" not in st.session_state:
     st.session_state["frota_instancias"] = frota_supervisorio.criar_frota_padrao_offshore(n_maquinas=4)
 if "telemetria_pi_live" not in st.session_state:
     st.session_state["telemetria_pi_live"] = None
+if "trilha_respostas" not in st.session_state:
+    st.session_state["trilha_respostas"] = {}
+if "trilha_modulo_selecionado" not in st.session_state:
+    st.session_state["trilha_modulo_selecionado"] = None
 
 # ---------------------------------------------------------------------------
 # Estrutura de Abas do Aplicativo — 5 abas operacionais + Treinamento na sidebar
@@ -519,7 +525,11 @@ if st.session_state["modo_treinamento"]:
         "Analise os sintomas da telemetria PI, identifique a causa-raiz física e aplique as ações prescritivas normatizadas."
     )
 
-    t_modo, t_estudo = st.tabs(["🕹️ Modo Desafio Cego (Exame)", "📚 Biblioteca Técnica de Mecanismos"])
+    t_modo, t_estudo, t_trilha = st.tabs([
+        "🕹️ Modo Desafio Cego (Exame)",
+        "📚 Biblioteca Técnica de Mecanismos",
+        "📖 Trilha Didática: Anatomia & Diagnóstico",
+    ])
 
     with t_modo:
         col_dif, col_btn_novo = st.columns([2, 1])
@@ -746,6 +756,97 @@ if st.session_state["modo_treinamento"]:
                 for sint in mec.sintomas_pi:
                     st.markdown(f"- {sint}")
 
+    with t_trilha:
+        st.markdown("### 📖 Trilha Didática: Anatomia & Diagnóstico Causal — Compressor de Parafuso Oil-Free")
+        st.caption(
+            "Módulos conceituais para operadores e técnicos de manutenção. "
+            "A parte prática usa os cenários de falha já modelados no simulador."
+        )
+
+        # Progresso geral
+        progresso = trilha_didatica.progresso_geral(st.session_state["trilha_respostas"])
+        pct = progresso["pct_concluidos"]
+        cor_barra = "#166534" if pct >= 80 else ("#92400e" if pct >= 40 else "#2b6cb0")
+        st.markdown(f"""
+        <div style='margin-bottom:8px;'><b>Progresso da Trilha:</b> {progresso['concluidos']}/{progresso['total_modulos']} módulos aprovados · Score médio: {progresso['score_medio_pct']:.0f}%</div>
+        <div class='progress-bar-outer'><div class='progress-bar-inner' style='width:{pct}%;background:{cor_barra};'></div></div>
+        """, unsafe_allow_html=True)
+
+        # Seleção do módulo
+        modulos = trilha_didatica.TRILHA_ANATOMIA_DIAGNOSTICO
+        titulos = {m.id: f"{'✅ ' if progresso.get(m.id, {}).get('aprovado', False) else ''}{m.titulo}" for m in modulos}
+        modulo_sel_id = st.selectbox(
+            "Selecione um módulo",
+            options=[m.id for m in modulos],
+            format_func=lambda k: titulos.get(k, k),
+            key="trilha_select_modulo",
+        )
+        st.session_state["trilha_modulo_selecionado"] = modulo_sel_id
+        modulo = trilha_didatica.obter_modulo(modulo_sel_id)
+
+        if modulo is not None:
+            st.markdown(f"#### {modulo.titulo}")
+            st.info(f"**Objetivo:** {modulo.objetivo}")
+
+            with st.container(border=True):
+                st.markdown("**🧠 Conceitos-chave:**")
+                for conceito in modulo.conceitos:
+                    st.markdown(f"- {conceito}")
+
+            # Link para cenário prático relacionado
+            if modulo.cenario_relacionado_id:
+                cenario_rel = next(
+                    (c for c in cenarios_falha.CATALOGO_CENARIOS if c["id"] == modulo.cenario_relacionado_id),
+                    None,
+                )
+                if cenario_rel:
+                    st.markdown(
+                        f"<div style='background:#f0f9ff;border-left:4px solid #0284c7;padding:10px 14px;margin:12px 0;border-radius:4px;'>"
+                        f"<b>🔗 Prática relacionada:</b> cenário <i>{cenario_rel['nome']}</i> "
+                        f"({cenario_rel['capitulo']}) — teste a física desta falha no Laboratório de Falhas da aba Diagnóstico & IA.</div>",
+                        unsafe_allow_html=True,
+                    )
+
+            # Quiz
+            st.markdown("#### 📝 Quiz de Fixação")
+            respostas_atuais = st.session_state["trilha_respostas"].get(modulo.id, {})
+            respostas_form = {}
+            with st.form(f"form_quiz_{modulo.id}"):
+                for idx, pergunta in enumerate(modulo.quiz):
+                    escolha = st.radio(
+                        f"{idx + 1}. {pergunta.pergunta}",
+                        options=list(range(len(pergunta.opcoes))),
+                        format_func=lambda i, opcoes=pergunta.opcoes: opcoes[i],
+                        index=respostas_atuais.get(idx, 0) if idx in respostas_atuais else 0,
+                        key=f"quiz_{modulo.id}_q{idx}",
+                    )
+                    respostas_form[idx] = escolha
+                submeter_quiz = st.form_submit_button("✅ Submeter Respostas", type="primary")
+
+            if submeter_quiz:
+                st.session_state["trilha_respostas"][modulo.id] = respostas_form
+                st.rerun()
+
+            # Exibe resultado já salvo
+            if modulo.id in st.session_state["trilha_respostas"]:
+                resultado = trilha_didatica.avaliar_respostas(
+                    modulo.id, st.session_state["trilha_respostas"][modulo.id]
+                )
+                if resultado["aprovado"]:
+                    st.success(
+                        f"🎉 Aprovado! {resultado['acertos']}/{resultado['total']} acertos "
+                        f"({resultado['score_pct']:.0f}%)."
+                    )
+                else:
+                    st.warning(
+                        f"⚠️ {resultado['acertos']}/{resultado['total']} acertos "
+                        f"({resultado['score_pct']:.0f}%). Estude os conceitos e tente novamente."
+                    )
+
+                with st.expander("📖 Ver gabarito e explicações"):
+                    for det in resultado["detalhes"]:
+                        status = "✅ Correto" if det["acertou"] else "❌ Incorreto"
+                        st.markdown(f"**{status}** — {det['explicacao']}")
 
 # ===========================================================================
 # 3. ABA: DIAGNÓSTICO & IA — Laboratório + Motores de IA
@@ -997,8 +1098,89 @@ with tab_frota:
     st.subheader("🚢 Painel Supervisório de Frota Offshore (Seção 26.6)")
     st.caption(
         "Monitoramento integrado de múltiplos compressores em paralelo na plataforma. "
-        "Priorização por urgência, Health Index composto (Eq. 26.4), NIS (Eq. 21.7) e RUL bayesiano."
+        "Priorização por urgência, Health Index composto (Eq. 26.4), NIS (Eq. 21.7) e RUL por fadiga."
     )
+
+    with st.expander("Selecionar modelos comerciais no mesmo header"):
+        catalogo_comercial = modelos_comerciais.carregar_catalogo()
+        rotulos_comerciais = {modelo.rotulo: modelo.id for modelo in catalogo_comercial}
+        selecao_comercial = st.multiselect(
+            "Modelos das unidades em paralelo",
+            options=list(rotulos_comerciais),
+            default=list(rotulos_comerciais)[:2],
+            key="modelos_comerciais_header",
+        )
+        modelos_selecionados = modelos_comerciais.modelos_por_ids(
+            [rotulos_comerciais[rotulo] for rotulo in selecao_comercial]
+        )
+        col_setpoint, col_demanda = st.columns(2)
+        setpoint_header = col_setpoint.number_input(
+            "Setpoint comum do header [bar]", 1.0, 13.0, 8.6, 0.1,
+            key="setpoint_header_comercial",
+        )
+        demanda_header = col_demanda.number_input(
+            "Demanda simultânea [m³/min]", 0.1, 200.0, 20.0, 0.5,
+            key="demanda_header_comercial",
+        )
+        col_controle, col_retencao, col_isolamento, col_protecao = st.columns(4)
+        controlador_comum = col_controle.toggle(
+            "Controle e sequenciamento comuns", value=True, key="controle_header_comercial"
+        )
+        retencao_individual = col_retencao.toggle(
+            "Retenção por unidade", value=True, key="retencao_header_comercial"
+        )
+        isolamento_individual = col_isolamento.toggle(
+            "Isolamento por unidade", value=True, key="isolamento_header_comercial"
+        )
+        protecao_individual = col_protecao.toggle(
+            "Proteções por unidade", value=True, key="protecao_header_comercial"
+        )
+        compatibilidade = modelos_comerciais.validar_header(
+            modelos_selecionados,
+            setpoint_bar=setpoint_header,
+            demanda_m3_min=demanda_header,
+            controlador_comum=controlador_comum,
+            retencao_individual=retencao_individual,
+            isolamento_individual=isolamento_individual,
+            protecao_individual=protecao_individual,
+        )
+        if compatibilidade.compativel:
+            st.success(
+                f"Combinação preliminar compatível. FAD agregada: "
+                f"{compatibilidade.fad_total_m3_min:.2f} m³/min; "
+                f"faixa comum: {compatibilidade.pressao_min_comum_bar:.2f}–"
+                f"{compatibilidade.pressao_max_comum_bar:.2f} bar."
+            )
+        else:
+            for erro in compatibilidade.erros:
+                st.error(erro)
+        for aviso in compatibilidade.avisos:
+            st.warning(aviso)
+        st.caption(
+            "Triagem para simulação e treinamento. Não substitui projeto do header, "
+            "manual da versão instalada nem análise do fabricante. A seleção ajusta "
+            "identificação e FAD; a geometria específica de cada airend não é inferida."
+        )
+        if st.button(
+            "Aplicar modelos à frota simulada",
+            key="aplicar_modelos_header",
+            disabled=not compatibilidade.compativel,
+        ):
+            if len(st.session_state["frota_instancias"]) != len(modelos_selecionados):
+                st.session_state["frota_instancias"] = frota_supervisorio.criar_frota_padrao_offshore(
+                    n_maquinas=len(modelos_selecionados)
+                )
+            modelos_comerciais.configurar_frota_comercial(
+                st.session_state["frota_instancias"], modelos_selecionados
+            )
+            st.session_state.pop("painel_frota", None)
+            st.success("Modelos aplicados às unidades da frota simulada.")
+        st.markdown("**Fontes dos modelos selecionados**")
+        for modelo in modelos_selecionados:
+            st.markdown(
+                f"**{modelo.rotulo}** — [{modelo.fonte_descricao}]({modelo.fonte_url}); "
+                f"consulta em {modelo.data_consulta}."
+            )
 
     col_btn_f, col_info_f = st.columns([1, 3])
     if col_btn_f.button("🔄 Executar Ciclo de Varredura da Frota (t_k)", type="primary"):

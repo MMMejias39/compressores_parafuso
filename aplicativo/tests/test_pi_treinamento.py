@@ -9,11 +9,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from compressor_sim import (
+    cenarios_falha,
     frota_supervisorio,
     parametros_default,
     pi_telemetry,
     sistema,
     treinamento_falhas,
+    trilha_didatica,
 )
 
 
@@ -156,3 +158,72 @@ def test_health_index_composto():
     res_ruim = {"folga_rel": 0.018, "fouling_rf": 0.0012, "vibracao": 6.5, "temperatura": 145.0}
     hi_ruim = frota_supervisorio.calcular_health_index_composto(res_ruim)
     assert hi_ruim < 0.40
+
+
+def test_trilha_didatica_tem_modulos():
+    modulos = trilha_didatica.listar_modulos()
+    assert len(modulos) >= 5
+    ids = [m.id for m in modulos]
+    assert "anatomia_rotores" in ids
+    assert "sincronismo_engrenagens" in ids
+    assert "estagios_lp_hp" in ids
+    assert "secador_psa" in ids
+    assert "diagnostico_causal" in ids
+
+    # Cada módulo tem pelo menos 2 perguntas
+    for m in modulos:
+        assert len(m.quiz) >= 2
+        for p in m.quiz:
+            assert 0 <= p.resposta_correta < len(p.opcoes)
+
+
+def test_trilha_didatica_avaliacao():
+    modulo = trilha_didatica.obter_modulo("anatomia_rotores")
+    assert modulo is not None
+
+    # Respostas corretas
+    respostas_corretas = {idx: p.resposta_correta for idx, p in enumerate(modulo.quiz)}
+    aval = trilha_didatica.avaliar_respostas(modulo.id, respostas_corretas)
+    assert aval["score_pct"] == 100.0
+    assert aval["aprovado"] is True
+
+    # Respostas erradas
+    respostas_erradas = {idx: (p.resposta_correta + 1) % len(p.opcoes) for idx, p in enumerate(modulo.quiz)}
+    aval_err = trilha_didatica.avaliar_respostas(modulo.id, respostas_erradas)
+    assert aval_err["score_pct"] == 0.0
+    assert aval_err["aprovado"] is False
+
+
+def test_trilha_didatica_progresso():
+    modulo = trilha_didatica.obter_modulo("secador_psa")
+    respostas_corretas = {idx: p.resposta_correta for idx, p in enumerate(modulo.quiz)}
+    progresso = trilha_didatica.progresso_geral({modulo.id: respostas_corretas})
+    assert progresso["concluidos"] == 1
+    assert progresso["total_modulos"] == len(trilha_didatica.TRILHA_ANATOMIA_DIAGNOSTICO)
+    assert progresso["score_medio_pct"] == 100.0
+
+
+def test_trilha_didatica_score_medio_inclui_zero_acertos():
+    corretas = {
+        idx: p.resposta_correta
+        for idx, p in enumerate(trilha_didatica.obter_modulo("anatomia_rotores").quiz)
+    }
+    erradas = {
+        idx: (p.resposta_correta + 1) % len(p.opcoes)
+        for idx, p in enumerate(trilha_didatica.obter_modulo("secador_psa").quiz)
+    }
+    progresso = trilha_didatica.progresso_geral({
+        "anatomia_rotores": corretas,
+        "secador_psa": erradas,
+    })
+    assert progresso["score_medio_pct"] == 50.0
+
+
+def test_trilha_didatica_cenarios_relacionados_existem():
+    """Garante que os cenários relacionados apontados pela trilha existem no catálogo de falhas."""
+    for modulo in trilha_didatica.TRILHA_ANATOMIA_DIAGNOSTICO:
+        if modulo.cenario_relacionado_id is None:
+            continue
+        ids_cenarios = [c["id"] for c in cenarios_falha.CATALOGO_CENARIOS]
+        assert modulo.cenario_relacionado_id in ids_cenarios, \
+            f"Cenário relacionado '{modulo.cenario_relacionado_id}' do módulo {modulo.id} não existe"

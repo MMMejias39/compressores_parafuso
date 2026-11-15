@@ -1,0 +1,80 @@
+\section{Módulo 5 --- Diagnóstico causal integrado}
+
+\begin{frame}{Módulo 5 --- Diagnóstico causal integrado \tempo{45 minutos}}
+  \textbf{Objetivo:} ligar componente, função, causa-raiz e efeitos em cascata por leitura cruzada.
+  \begin{enumerate}
+    \item Confirmar o ponto de operação e nomear o componente suspeito.
+    \item Listar desvios em relação à referência.
+    \item Formular pelo menos duas hipóteses.
+    \item Escolher evidência que as separe.
+    \item Propor ação segura e verificar o resultado.
+  \end{enumerate}
+  \note{Tempo sugerido: 10 min de método, 25 min de casos cegos e 10 min de discussão/questões.}
+\end{frame}
+
+\begin{frame}{Assinaturas: padrões que orientam, não sentenças}
+  \small
+  \begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{7.9cm}}
+    \toprule
+    \textbf{Mecanismo} & \textbf{Padrão compatível} \\
+    \midrule
+    Folga LP & $T_{d,LP}$ e corrente $\uparrow$, $\eta_v$ $\downarrow$, vibração possivelmente discreta \\
+    Fouling intercooler & $T_{HP,in}$ $\uparrow$, $T_{w,in}$ estável, $\varepsilon$ $\downarrow$, SPC $\uparrow$ \\
+    Filtro obstruído & $\Delta P_{filtro}$ $\uparrow$, sucção e vazão $\downarrow$, razão de pressão efetiva muda \\
+    PSV vazando & Pressão do vaso $\downarrow$, SPC $\uparrow$, ruído contínuo no alívio \\
+    Saturação PSA & PDP $\uparrow$, mecânica possivelmente normal, erro de reconstrução pode aumentar \\
+    \bottomrule
+  \end{tabular}
+  \vfill
+  \begin{block}{Pergunta disciplinadora}
+    Que evidência mudaria sua conclusão?
+  \end{block}
+  \note{Mostrar que cada padrão é compatível com uma hipótese, não uma prova isolada.}
+\end{frame}
+
+\begin{frame}{Casos cegos em equipe \tempo{25 minutos}}
+  \begin{enumerate}
+    \item Receber um caso sem revelar o mecanismo.
+    \item Nomear o componente suspeito, sua função e o ponto de operação.
+    \item Registrar os sintomas observados.
+    \item Escrever hipótese principal e alternativa.
+    \item Escolher um teste discriminador.
+    \item Propor ação segura e limitações da inferência.
+    \item Só então revelar o mecanismo e comparar.
+  \end{enumerate}
+  \vfill
+  \begin{block}{Papéis rotativos}
+    Uma pessoa opera, outra registra e outra questiona a causalidade. Trocar os papéis a cada estação.
+  \end{block}
+  \note{Não revelar o caso antes de a equipe defender as duas hipóteses e o teste discriminador.}
+\end{frame}
+
+\slidepausa{questões de diagnóstico e prática integradora.}
+
+\begin{frame}{Questão 9 --- folga ou outro mecanismo?}
+  \textbf{A temperatura de descarga LP e a corrente aumentam, enquanto a vibração permanece quase normal. Qual hipótese é mais consistente?}
+  \vspace{0.6em}
+  \begin{itemize}
+    \item[a)] Quebra de dente da engrenagem de sincronismo.
+    \item[b)] Desgaste de folgas nos rotores do estágio LP.
+    \item[c)] Vazamento crítico na rede de distribuição.
+    \item[d)] Saturação do secador PSA.
+  \end{itemize}
+  \vfill
+  \tempo{Qual inspeção ou estimativa ajudaria a confirmar?}
+  \note{Gabarito: b. O padrão é compatível com recirculação por folga LP, mas exige comparação de alternativas.}
+\end{frame}
+
+\begin{frame}{Questão 10 --- perda contínua de pressão}
+  \textbf{A pressão do vaso cai com o compressor carregado, o consumo específico está alto e há ruído contínuo no ramal de alívio. Qual causa é mais provável?}
+  \vspace{0.4em}
+  \begin{itemize}
+    \item[a)] PSV parcialmente aberta ou vazando.
+    \item[b)] Filtro de admissão saturado.
+    \item[c)] Perturbação térmica da água de resfriamento.
+    \item[d)] Motor com escorregamento elevado.
+  \end{itemize}
+  \vfill
+  \tempo{Antes de concluir, descartar aumento real da demanda.}
+  \note{Gabarito: a. O conjunto ruído no alívio, perda de pressão e consumo alto sustenta vazamento pela PSV.}
+\end{frame}

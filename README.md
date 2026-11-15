@@ -5,7 +5,7 @@ Este repositório reúne o ecossistema completo de engenharia, modelagem matemá
 1. **O livro — Volume 0** — *Notações e Cálculo Básico* (`Volume_0_Notacoes_e_Calculo.tex`/`.pdf`). Pré-requisito matemático da coleção: notação e linguagem simbólica, análise dimensional, funções, vetores, cálculo diferencial e integral, equações diferenciais e séries/aproximações.
 2. **O livro — Volume I** — *Fundamentos de Mecânica do Contínuo, Termofluidos e Sistemas de Medição: Bases Teóricas para Máquinas Rotodinâmicas* (`Volume_I_Fundamentos.tex`/`.pdf`). Reúne os fundamentos de mecânica dos sólidos e fluidos, termodinâmica aplicada, psicrometria, transferência de calor, eletricidade industrial, dinâmica de rotores e instrumentação.
 3. **O livro — Volume II** — *Gêmeo Digital de Sistemas de Compressão Offshore: Diretrizes Técnicas, Modelagem e Implementação* (`compressores.tex`/`compressores.pdf`). Cobre a física rigorosa de um trem de compressão de ar de parafuso duplo *oil-free* em dois estágios, tratamento térmico/adsorção (PSA), armazenamento em vasos de pressão e a metodologia de Gêmeo Digital (EKF, VAE, PIML, MPC, PSO, identificação por problema inverso, catálogo de falhas causais e supervisório de frota).
-4. **A edição completa** — *Enciclopédia de Máquinas Rotodinâmicas: Edição Completa* (`Enciclopedia_Completa.tex`/`.pdf`). Os três volumes reunidos num único documento de 334 páginas, com capa, dedicatória e prefácio próprios, sumário geral e bibliografia unificada (88 referências). **Os volumes avulsos continuam sendo os canônicos** — a edição completa é *gerada* a partir deles por `scripts/gerar_edicao_completa.py`, de modo que nunca divirja. A numeração de capítulos, equações, figuras e tabelas de cada volume é preservada exatamente como na edição avulsa: a Equação 5.5 do Volume II continua sendo a Equação 5.5 lá dentro, e toda citação externa — inclusive as do código dos simuladores — permanece válida.
+4. **A edição completa** — *Enciclopédia de Máquinas Rotodinâmicas: Edição Completa* (`Enciclopedia_Completa.tex`/`.pdf`). Os três volumes reunidos num único documento de 341 páginas, com capa, dedicatória e prefácio próprios, sumário geral e bibliografia unificada (88 referências). **Os volumes avulsos continuam sendo os canônicos** — a edição completa é *gerada* a partir deles por `scripts/gerar_edicao_completa.py`, de modo que nunca divirja. A numeração de capítulos, equações, figuras e tabelas de cada volume é preservada exatamente como na edição avulsa: a Equação 5.5 do Volume II continua sendo a Equação 5.5 lá dentro, e toda citação externa — inclusive as do código dos simuladores — permanece válida.
 
    ```bash
    python3 scripts/gerar_edicao_completa.py   # monta o .tex a partir dos 3 volumes
@@ -16,10 +16,10 @@ Este repositório reúne o ecossistema completo de engenharia, modelagem matemá
    `capa_edicao_completa.tex` — em TikZ vetorial puro, sem imagem externa (nada a licenciar, escala sem perda em qualquer formato de impressão);
    `dedicatoria_edicao_completa.tex` e `prefacio_edicao_completa.tex` — a dedicatória e o prefácio da edição reunida. Na edição completa, a dedicatória e o prefácio de cada volume dão lugar a estes dois; nos volumes avulsos eles continuam intactos.
 
-5. **Plano de Aula e Apresentação (`Plano_de_Aula_Compressores.tex`/`.pdf` e `apresentacao_treinamento_compressores.tex`/`.pdf`)**: Treinamento de 12 horas para operadores e técnicos de manutenção, estruturado nos cinco módulos do Capítulo 30 do Volume II. Reúne cronograma de 720 minutos em dois encontros, práticas nos simuladores, dez questões com gabarito, avaliação, rubrica e ficha de diagnóstico para impressão. A apresentação Beamer tem 49 slides e compartilha agenda, pesos e gabarito com o plano por meio de `treinamento_comum.tex`.
+5. **Plano de Aula e Apresentação (`Plano_de_Aula_Compressores.tex`/`.pdf` e `apresentacao_treinamento_compressores.tex`/`.pdf`)**: Treinamento para operadores e técnicos de manutenção com 17 horas de conteúdo e 2h50 de pausas, em três encontros. Reúne todos os elementos do pacote, comparação de fabricantes, compatibilidade de modelos no mesmo header, exemplos comerciais licenciados, práticas nos simuladores, dez questões com gabarito, avaliação, rubrica e ficha de diagnóstico. A apresentação Beamer tem 110 slides, separados em módulos sob `treinamento/slides/`, e compartilha agenda, pesos e gabarito com o plano por meio de `treinamento_comum.tex`. O roteiro, as pausas e os créditos estão em `treinamento.md`.
 6. **Aplicações de Simulação & Gêmeo Digital**:
-   - **Versão Rust 2.0 (`compressor2/`)**: Implementação industrial de alta performance em Rust (Axum + Vanilla JS/Tailwind/Chart.js). Servidor assíncrono nativo, tempo de resposta sub-milissegundo, conformidade visual **WCAG 2.1 AA** (auditoria automatizada via Chrome Headless), arquitetura dinâmica de trens de compressores, 7 nós termodinâmicos, 26+ tags industriais OSIsoft PI, arena de treinamento de operadores com parecer causal, trilha didática com cinco módulos e dez questões, e conformidade estrutural com **ASME VIII Div. 1**.
-   - **Versão Python (`aplicativo/`)**: Simulador analítico e exploratório em Python 3.10+ com interface Streamlit, servindo de protótipo de pesquisa e validação física das equações.
+   - **Versão Rust 2.0 (`compressor2/`)**: Implementação industrial de alta performance em Rust (Axum + Vanilla JS/Tailwind/Chart.js). Servidor assíncrono nativo, tempo de resposta sub-milissegundo, conformidade visual **WCAG 2.1 AA** (auditoria automatizada via Chrome Headless), arquitetura dinâmica de trens de compressores, catálogo comercial com validação de compatibilidade no header, 7 nós termodinâmicos, 26+ tags industriais OSIsoft PI, arena de treinamento de operadores com parecer causal, trilha didática com cinco módulos e dez questões, e conformidade estrutural com **ASME VIII Div. 1**.
+   - **Versão Python (`aplicativo/`)**: Simulador analítico e exploratório em Python 3.10+ com interface Streamlit, catálogo comercial e validação de frota mista no header, servindo de protótipo de pesquisa e validação física das equações.
 
 ---
 
@@ -119,8 +119,13 @@ Compressores/
 ├── Volume_I_Fundamentos.tex/.pdf  # Volume I — fundamentos teóricos
 ├── compressores.tex/.pdf          # Volume II — gêmeo digital (documento principal)
 ├── Plano_de_Aula_Compressores.tex/.pdf # Treinamento de 12 h baseado no Cap. 30
-├── apresentacao_treinamento_compressores.tex/.pdf # Beamer do treinamento, 49 slides
+├── apresentacao_treinamento_compressores.tex/.pdf # Beamer modular, 90 slides e 12 pausas
 ├── treinamento_comum.tex           # Agenda, avaliação e gabarito compartilhados
+├── treinamento.md                  # Roteiro, pausas e créditos das imagens comerciais
+├── treinamento/slides/             # Fontes Beamer separadas por módulo
+├── figuras/comerciais/             # Imagens reais com licença verificada
+├── catalogo/compressores_comerciais.json # Modelos, fontes e dados de compatibilidade
+├── prospeccao/manus/               # Materiais Manus centralizados e limite da coleta
 ├── compressor2/                   # Implementação em Rust 2.0
 │   ├── Cargo.toml                 # Workspace Cargo
 │   ├── README.md                  # Documentação detalhada da stack Rust

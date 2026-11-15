@@ -11,6 +11,7 @@ from . import (
     dinamica,
     ekf,
     frota_supervisorio,
+    modelos_comerciais,
     mpc,
     nucleo,
     pi_telemetry,
@@ -20,6 +21,7 @@ from . import (
     sistema,
     subsistemas,
     treinamento_falhas,
+    trilha_didatica,
     vae,
 )
 from .sistema import parametros_default, simular
@@ -34,6 +36,7 @@ __all__ = [
     "dinamica",
     "ekf",
     "frota_supervisorio",
+    "modelos_comerciais",
     "mpc",
     "nucleo",
     "pi_telemetry",
@@ -43,5 +46,6 @@ __all__ = [
     "sistema",
     "subsistemas",
     "treinamento_falhas",
+    "trilha_didatica",
     "vae",
 ]

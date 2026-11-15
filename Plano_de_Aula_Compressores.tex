@@ -45,11 +45,11 @@ Anatomia, Operação e Diagnóstico Causal}
 \section{Identificação e enquadramento}
 
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}X}
-\textbf{Carga horária pedagógica} & \CargaHorariaTreinamento, em \DuracaoEncontros. \\
+\textbf{Carga horária pedagógica} & \CargaHorariaTreinamento, em \DuracaoEncontros. Com \TempoPausasTreinamento, a duração total é de \DuracaoTotalTreinamento. \\
 \textbf{Público-alvo} & Operadores, técnicos de manutenção e profissionais em formação que atuam com sistemas de ar comprimido. \\
 \textbf{Formato} & Exposição dialogada, demonstração, prática guiada nos simuladores Python e Rust, estudos de caso em equipe e avaliação comentada. \\
-\textbf{Referência principal} & Volume II da coleção \textit{Enciclopédia de Máquinas Rotodinâmicas}, especialmente os Capítulos 2, 3, 5, 8--10, 15, 18, 28--30 e o Apêndice A. \\
-\textbf{Duração da jornada sugerida} & Dois encontros de 6 horas pedagógicas, com almoço e intervalos não computados nos 720 minutos de atividades. \\
+\textbf{Referência principal} & Volume II da coleção \textit{Enciclopédia de Máquinas Rotodinâmicas}, especialmente os Capítulos 2--18, 28--30 e o Apêndice A. \\
+\textbf{Duração da jornada sugerida} & Três encontros de 420, 370 e 400 minutos, incluindo respectivamente 60, 50 e 60 minutos de pausas. O almoço não está computado. O terceiro encontro consolida a aprendizagem antes da avaliação final. \\
 \textbf{Natureza da avaliação} & Avaliação formativa e verificação de aprendizagem. Não constitui certificação normativa nem autorização para intervenção em equipamento real. \\
 \end{tabularx}
 
@@ -61,9 +61,11 @@ Interpretar o compressor de parafuso duplo isento de óleo como um sistema integ
 
 Ao final do encontro, espera-se que cada participante consiga:
 \begin{enumerate}
-  \item identificar os rotores macho e fêmea, as engrenagens de sincronismo, os mancais e os dois estágios de compressão;
+  \item identificar e localizar carcaça, portas, rotores, eixos, fixações, mancais, selos, engrenagens, acoplamento, motor, base e invólucro;
   \item explicar por que a vedação entre rotores depende de perfis conjugados e folgas projetadas, sem filme de óleo na câmara de compressão;
   \item percorrer os nós termodinâmicos A--G, da atmosfera ao vaso pulmão, indicando a função de filtro, LP, intercooler, HP, aftercooler, separador e secador PSA;
+  \item distinguir as funções das válvulas de admissão, bloqueio, retenção, \textit{blow-down} e segurança, bem como dos drenos e das válvulas de comutação do PSA;
+  \item acompanhar os circuitos de potência, óleo, ar e calor, relacionando cada acessório ao componente que ele protege;
   \item distinguir incrustação do intercooler de elevação da temperatura da água de resfriamento pela leitura conjunta de efetividade e condições de contorno;
   \item relacionar ponto de orvalho sob pressão, saturação e perda de carga do leito dessecante à qualidade do ar;
   \item formular uma hipótese causal, confrontá-la com pelo menos uma alternativa e propor ação compatível com as evidências e com a segurança operacional.
@@ -88,7 +90,7 @@ As respostas iniciais devem ser registradas e retomadas no encerramento, para to
   \item PDFs de \texttt{compressores.pdf}, \texttt{Enciclopedia\_Completa.pdf} e deste plano disponíveis localmente.
   \item Aplicativo Rust iniciado por \texttt{cargo run --bin compressor2} no diretório \texttt{compressor2/}, acessível em \texttt{http://localhost:8080}.
   \item Alternativamente, aplicativo Python iniciado por \texttt{venv/bin/streamlit run app.py} no diretório \texttt{aplicativo/}, acessível em \texttt{http://localhost:8501}.
-  \item Figuras 2.1, 2.2, 3.1, 5.1, 9.1, 10.1, 15.1 e A.1 do Volume II, além de uma folha de registro por equipe.
+  \item Figuras 2.1--2.4, 3.1--3.2, 4.1, 5.1, 6.1, 7.1, 8.1--8.4, 9.1, 10.1, 11.1--11.2, 12.1, 13.1, 14.1--14.2, 15.1--15.3, 16.1, 18.1--18.2 e A.1 do Volume II, além de uma folha de registro por equipe. O roteiro e as fontes das imagens estão em \texttt{treinamento.md}.
   \item Questionários e gabarito do Capítulo 30 disponíveis para consulta do instrutor. O progresso exibido pelos aplicativos é local à sessão; os resultados formais devem ser registrados separadamente.
 \end{itemize}
 
@@ -100,9 +102,9 @@ Antes da aula, o instrutor deve executar um caso de cada família --- folga LP, 
 
 Toda atividade prática ocorre em simulação. Nenhuma proposta de ajuste deve ser aplicada diretamente a uma máquina real. Discussões sobre PSV, despressurização, abertura de torre ou substituição de dessecante devem sempre remeter aos procedimentos de isolamento, bloqueio e etiquetagem, permissão de trabalho, verificação de energia residual e instruções do fabricante vigentes na instalação.
 
-\section{Sequência didática de 720 minutos}
+\section{Sequência didática de 1020 minutos}
 
-A Tabela~\ref{tab:cronograma} distribui os cinco módulos e as atividades avaliativas em dois encontros de 360 minutos. Os intervalos são administrados fora dos tempos indicados.
+A Tabela~\ref{tab:cronograma} distribui os cinco módulos, a comparação de fabricantes, as práticas e a avaliação em três encontros de 360, 320 e 340 minutos de conteúdo. As pausas totalizam 60, 50 e 60 minutos, respectivamente; o almoço é administrado separadamente. O terceiro encontro é reservado à recuperação ativa, ao reconhecimento comercial, ao monitoramento preditivo, à comparação de arquiteturas, à prática avançada e à avaliação. O detalhamento das pausas e a organização modular dos slides constam em \texttt{treinamento.md}.
 
 \begin{table}[h!tbp]
 \centering
@@ -111,20 +113,25 @@ A Tabela~\ref{tab:cronograma} distribui os cinco módulos e as atividades avalia
 \toprule
 \textbf{Etapa} & \textbf{Tempo} & \textbf{Atividade principal} & \textbf{Evidência de aprendizagem} \\
 \midrule
-\multicolumn{4}{l}{\textbf{Primeiro encontro --- 6 horas pedagógicas}} \\
+\multicolumn{4}{l}{\textbf{Primeiro encontro --- 6 horas de conteúdo + 1 hora de pausas}} \\
 \CronogramaDiaUm
 \midrule
-\textbf{Total do primeiro encontro} & \textbf{360 min} & & \\
+\textbf{Total do primeiro encontro} & \textbf{420 min} & \textbf{360 min de conteúdo + 60 min de pausas.} & \\
 \midrule
-\multicolumn{4}{l}{\textbf{Segundo encontro --- 6 horas pedagógicas}} \\
+\multicolumn{4}{l}{\textbf{Segundo encontro --- 5h20 de conteúdo + 50 min de pausas}} \\
 \CronogramaDiaDois
 \midrule
-\textbf{Total do segundo encontro} & \textbf{360 min} & & \\
+\textbf{Total do segundo encontro} & \textbf{370 min} & \textbf{320 min de conteúdo + 50 min de pausas.} & \\
 \midrule
-\textbf{Total geral} & \textbf{720 min} & \textbf{Doze horas pedagógicas.} & \\
+\multicolumn{4}{l}{\textbf{Terceiro encontro --- 5h40 de conteúdo + 60 min de pausas}} \\
+\CronogramaDiaTres
+\midrule
+\textbf{Total do terceiro encontro} & \textbf{400 min} & \textbf{340 min de conteúdo + 60 min de pausas.} & \\
+\midrule
+\textbf{Total geral} & \textbf{1190 min} & \textbf{1020 min de conteúdo + 170 min de pausas.} & \\
 \bottomrule
 \end{tabularx}
-\caption[Cronograma do treinamento de doze horas]{Cronograma do treinamento de doze horas, distribuído em dois encontros de seis horas, com cinco módulos, prática integradora e avaliação final.}
+\caption[Cronograma do treinamento com pausas]{Cronograma de dezessete horas de conteúdo e duas horas e cinquenta minutos de pausas, distribuído em três encontros, com comparação de fabricantes, consolidação e avaliação final.}
 \label{tab:cronograma}
 \end{table}
 \clearpage
@@ -159,39 +166,71 @@ Apresentar o sistema como uma cadeia de geração, tratamento, armazenamento e g
 
 \textbf{Fixação (30 min).} Aplicar as questões 5 e 6 e corrigir a ideia equivocada de que sintomas térmicos semelhantes implicam a mesma causa.
 
-\subsection{Módulo 4 --- Secador PSA e qualidade do ar --- 75 minutos}
+\subsection{Módulo 4 --- Elementos de máquina e sistemas do compressor --- 235 minutos}
 
-\textbf{Exposição (25 min).} Apresentar adsorção, regeneração e rodízio de torres. Definir ponto de orvalho sob pressão e retomar a Classe 2 da ISO 8573-1 no contexto do projeto do livro. Distinguir saturação, quando o vapor ultrapassa o leito, de colmatagem, quando a perda de carga aumenta. Relacionar ambas ao índice de saúde do dessecante da Equação 15.14.
+Abrir o segundo encontro com a Figura 2.3 e um mapa do pacote. Explicar que a tarde percorrerá todos os elementos por quatro perguntas repetidas: qual é sua função, com o que ele se conecta, como falha e que evidência permite verificá-lo. Separar o \textit{airend}, o acionamento, os sistemas auxiliares e o tratamento do ar sem perder as interfaces entre eles.
 
-\textbf{Prática (25 min).} Executar saturação do leito e observar PDP e erro de reconstrução quando disponível. Contrastar com o cenário de aumento de perda de carga. A equipe deve indicar a variável decisiva em cada caso e a ação segura de verificação.
+\subsubsection{Bloco 4A --- Estrutura, apoio e vedação --- 75 minutos}
 
-\textbf{Fixação (25 min).} Aplicar as questões 7 e 8, enfatizando que aumentar purga ou temperatura sem diagnóstico pode mascarar o mecanismo e agravar perdas.
+\textbf{Exposição e demonstração (40 min).} Utilizar as Figuras 2.3, 3.1 e 11.1 para identificar carcaça dupla, portas de sucção e descarga, rotores, tocos de eixo, mancais e engrenagens de sincronismo. Explicar que a posição da aresta de descarga participa da definição de $V_i$. Apresentar as interfaces de torque --- chavetas, flanges ou outras conexões conforme o projeto --- e os elementos de fixação e retenção, sem atribuir uma construção específica não documentada. Distinguir mancais radiais, que sustentam o eixo, dos axiais, que reagem ao empuxo. Relacionar selos de labirinto, anéis de carvão e revestimento dos rotores à separação entre a câmara de ar e os ambientes lubrificados.
 
-\subsection{Módulo 5 --- Diagnóstico causal --- 100 minutos}
+\textbf{Prática de identificação (20 min).} Em equipes, preencher um mapa do \textit{airend} com componente, função, interface e evidência de degradação. Exigir a distinção entre folga funcional, ausência de contato entre rotores e vedação dos eixos.
 
-\textbf{Método (25 min).} Apresentar a sequência: confirmar o ponto de operação; listar desvios; localizar o subsistema mais a montante que os explica; formular pelo menos duas hipóteses; buscar evidência que as separe; só então propor ação. Exemplificar com folga LP, filtro obstruído e PSV parcialmente aberta.
+\textbf{Síntese (15 min).} Reconstruir coletivamente o caminho das cargas: pressão do gás $\rightarrow$ rotores e eixos $\rightarrow$ mancais $\rightarrow$ carcaça e base. Discutir por que desalinhamento, dilatação e desgaste de selos produzem sintomas diferentes.
 
-\textbf{Casos cegos em equipe (50 min).} Cada equipe recebe um caso do aplicativo e registra sintomas, hipótese principal, hipótese alternativa, teste discriminador e ação recomendada. O instrutor pergunta ``que evidência mudaria sua conclusão?'' antes de revelar o mecanismo.
+\subsubsection{Bloco 4B --- Acionamento, lubrificação e refrigeração --- 80 minutos}
 
-\textbf{Discussão e fixação (25 min).} Aplicar as questões 9 e 10 e comparar os pareceres. Valorizar a rejeição fundamentada de alternativas, não apenas o acerto do nome da falha.
+\textbf{Exposição e demonstração (45 min).} Com as Figuras 4.1, 8.1 e 12.1, percorrer painel elétrico, relés, VSD, motor, acoplamento flexível, coroa e pinhões da caixa multiplicadora e engrenagens de sincronismo. Diferenciar transmissão de potência de sincronismo angular. No circuito de óleo, identificar reservatório/cárter, bomba, deaerador, filtro, válvula termostática, resfriador, linhas de alimentação e retorno. Reforçar pré-lubrificação, pós-lubrificação, viscosidade e ausência de óleo na câmara de compressão. Comparar intercooler, aftercooler e resfriador de óleo; concluir com base/\textit{skid}, invólucro acústico, filtros de ventilação e exaustor.
 
-\subsection{Prática integradora --- 110 minutos}
+\textbf{Prática de rastreio (20 min).} Cada equipe desenha três circuitos: potência elétrica até os rotores; óleo do reservatório ao retorno; calor da compressão e das perdas até sua rejeição. Associar a cada trecho um sintoma e uma verificação segura.
 
-Organizar três estações de 30 minutos, seguidas de 20 minutos de discussão coletiva:
+\textbf{Síntese (15 min).} Confrontar aumento de corrente, temperatura do óleo e vibração com hipóteses em motor, acoplamento, engrenagens, mancais, bomba e refrigeração, sem transformar sintoma comum em diagnóstico único.
+
+\subsubsection{Bloco 4C --- Admissão, tratamento e proteção --- 80 minutos}
+
+\textbf{Exposição e demonstração (35 min).} Percorrer duto, filtro e silenciador de admissão e válvula de admissão. Distinguir válvulas de bloqueio, retenção, \textit{blow-down}, controle/comutação e PSV. Com as Figuras 13.1, 14.1, 14.2, 15.1 e 16.1, apresentar aftercooler, separador ciclônico, drenos, filtros coalescentes e de partículas, torres e válvulas do PSA, vaso pulmão, bocais, suportes, \textit{header} e válvulas de isolamento. Fechar com a Figura 18.1, diferenciando os pontos de instrumentação A--I dos nós termodinâmicos A--G.
+
+\textbf{Prática (25 min).} Executar saturação do leito e observar PDP e erro de reconstrução quando disponível. Contrastar com aumento de perda de carga e relacionar dreno travado aberto ou fechado, filtro saturado, falha de comutação e PSV parcialmente aberta aos respectivos elementos e sintomas. Toda intervenção proposta deve incluir isolamento, bloqueio, despressurização e instruções do fabricante quando aplicáveis.
+
+\textbf{Fixação (20 min).} Aplicar as questões 7 e 8. Retomar adsorção, regeneração, PDP e a Classe 2 da ISO 8573-1 no projeto do livro, enfatizando que saturação e colmatagem são mecanismos distintos e que aumentar purga ou temperatura sem diagnóstico pode agravar perdas.
+
+\subsection{Módulo 5 --- Diagnóstico causal integrado --- 45 minutos}
+
+\textbf{Método (10 min).} Retomar a sequência: confirmar o ponto de operação; listar desvios; localizar o subsistema mais a montante que os explica; formular pelo menos duas hipóteses; buscar evidência que as separe; só então propor ação. Exemplificar com folga LP, filtro obstruído e PSV parcialmente aberta, nomeando primeiro o componente e sua função.
+
+\textbf{Casos cegos em equipe (25 min).} Cada equipe recebe um caso do aplicativo e registra componente suspeito, sintomas, hipótese principal, hipótese alternativa, teste discriminador e ação recomendada. O instrutor pergunta ``que evidência mudaria sua conclusão?'' antes de revelar o mecanismo.
+
+\textbf{Discussão e fixação (10 min).} Aplicar as questões 9 e 10 e comparar os pareceres. Valorizar a rejeição fundamentada de alternativas, não apenas o acerto do nome da falha.
+
+\subsection{Prática integradora --- 35 minutos}
+
+Organizar três estações de 8 minutos, seguidas de 11 minutos de discussão coletiva. As demonstrações e práticas dos blocos 4A--4C já terão preparado os circuitos e hipóteses usados nesta consolidação:
 \begin{enumerate}
-  \item \textbf{Estação térmica:} incrustação do intercooler versus perturbação da água;
-  \item \textbf{Estação mecânica:} folga LP versus perda de eficiência mecânica;
-  \item \textbf{Estação de processo:} filtro, PSV e secador, com seleção de um caso pelo instrutor.
+  \item \textbf{Estação mecânica:} identificar apoio, vedação ou transmissão e comparar folga LP com perda de eficiência mecânica;
+  \item \textbf{Estação térmica e de óleo:} localizar o componente e separar incrustação, perturbação da água e falha de circulação;
+  \item \textbf{Estação de ar e proteção:} filtro, dreno, válvula, PSV ou secador, com seleção de um caso pelo instrutor.
 \end{enumerate}
-Em cada rodada, uma pessoa opera, outra registra e outra questiona a causalidade; os papéis mudam na estação seguinte. A ficha só está completa quando contém dados de referência, desvios, duas hipóteses, teste discriminador, conclusão, ação segura e limitação da simulação.
+Em cada rodada, uma pessoa opera, outra registra e outra questiona a causalidade; os papéis mudam na estação seguinte. A ficha só está completa quando contém componente e função, dados de referência, desvios, duas hipóteses, teste discriminador, conclusão, ação segura e limitação da simulação.
 
 \subsection{Revisão entre os encontros --- 30 minutos}
 
 Reservar 30 minutos no final do primeiro encontro para retomar os conceitos, esclarecer dúvidas e aplicar um exercício curto de transição: apresentar uma condição térmica e pedir que cada equipe formule duas hipóteses e o teste discriminador. Se os encontros ocorrerem em dias diferentes, indicar a mesma ficha como atividade de revisão antes do segundo dia.
 
-\subsection{Avaliação final e encerramento --- 75 minutos}
+\subsection{Terceiro encontro --- consolidação e aplicação --- 340 minutos}
 
-Na avaliação individual de 45 minutos, apresentar um caso inédito para a turma, sem exigir memorização de valores. O participante deve entregar um parecer com diagnóstico mais provável, três evidências, uma alternativa rejeitada, um teste complementar e uma ação segura. Nos 30 minutos finais, comentar a solução, repetir as três perguntas da abertura e solicitar uma síntese individual: ``qual sintoma isolado você deixou de interpretar como diagnóstico suficiente?''
+\textbf{Revisão espaçada (30 min).} Sem consultar o material, cada participante reconstrói os caminhos do ar, da potência, do óleo e do calor. Depois compara com o livro, corrige em outra cor e registra uma dúvida. O instrutor usa os mapas para escolher os pontos que precisam de retomada, em vez de repetir toda a exposição.
+
+\textbf{Oficina de reconhecimento comercial (45 min).} Em equipes, analisar as sete imagens comerciais do volume. Para cada componente identificado, registrar função, conexões, ponto de inspeção e variável monitorável. Distinguir arquitetura \textit{oil-free}, lubrificada, PSA, frigorífica, móvel e estacionária, sem inventar modelo ou parâmetro ausente na fonte.
+
+\textbf{Clínica de monitoramento preditivo (75 min).} Organizar quatro estações de 15 minutos e uma discussão final de 15 minutos: tendência e referência; vibração, temperatura, óleo e frequências; pressão, PDP, vazão e perda de carga; interpretação complementar de EKF, VAE e PIML. Exigir registro da origem e da qualidade de cada dado.
+
+\textbf{Comparação de fabricantes (60 min).} Usar as páginas oficiais das famílias Atlas Copco ZR/ZT, Ingersoll Rand Sierra/Nirvana, Gardner Denver Ultima, Kaeser CSG/i.HOC e o papel de integração da HBR. Comparar projeto, acionamento, refrigeração, tratamento, controle, manutenção e monitoramento. No aplicativo, selecionar modelos diferentes no mesmo header e testar setpoint, demanda, qualidade do ar, sequenciamento e proteções. A aceitação no aplicativo é apenas triagem didática; o manual da variante instalada prevalece.
+
+\textbf{Prática integradora avançada (45 min).} Apresentar um caso multicausal com queda de vazão útil, piora do PDP e aumento de corrente após alteração da demanda. As equipes separam efeito de operação, geração e tratamento, defendem a cadeia causal e revisam o parecer após objeções de outra equipe.
+
+\subsection{Avaliação final e encerramento --- 85 minutos}
+
+Na avaliação individual de 55 minutos, apresentar um caso inédito, sem exigir memorização de valores. O participante entrega um parecer com componente e função, diagnóstico mais provável, três evidências, uma alternativa rejeitada, teste complementar, estratégia de monitoramento e ação segura. Nos 30 minutos finais, comentar a solução, repetir as três perguntas da abertura e solicitar uma síntese individual: ``qual sintoma isolado você deixou de interpretar como diagnóstico suficiente?''
 
 \section{Avaliação da aprendizagem}
 
@@ -217,7 +256,7 @@ Como referência pedagógica, considera-se aproveitamento satisfatório a pontua
 
 Atribuir de 0 a 2 pontos a cada critério: 0 = ausente ou incorreto; 1 = parcialmente fundamentado; 2 = completo e fundamentado.
 \begin{itemize}
-  \item identificação dos desvios em relação à referência;
+  \item identificação do componente, de sua função e dos desvios em relação à referência;
   \item formulação de duas hipóteses fisicamente plausíveis;
   \item escolha de teste ou variável capaz de separar as hipóteses;
   \item coerência entre conclusão, evidências e ação;
@@ -244,6 +283,7 @@ Após o encontro, registrar presença, resultados, dificuldades recorrentes e ne
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}X}
 \textbf{Equipe / participante:} & \vspace{1em} \\
 \textbf{Caso e ponto de operação:} & \vspace{2em} \\
+\textbf{Componente suspeito e função:} & \vspace{2em} \\
 \textbf{Dados da condição de referência:} & \vspace{3em} \\
 \textbf{Desvios observados:} & \vspace{4em} \\
 \textbf{Hipótese principal e mecanismo físico:} & \vspace{4em} \\
@@ -257,7 +297,10 @@ Após o encontro, registrar presença, resultados, dificuldades recorrentes e ne
 \section{Referência rápida dos caminhos do ar e da falha}
 
 \begin{itemize}
-  \item \textbf{Caminho normal:} A (atmosfera) $\rightarrow$ filtro $\rightarrow$ B (sucção LP) $\rightarrow$ C (descarga LP) $\rightarrow$ intercooler $\rightarrow$ D (sucção HP) $\rightarrow$ E (descarga HP) $\rightarrow$ aftercooler e separador $\rightarrow$ F (tratamento) $\rightarrow$ secador PSA $\rightarrow$ G (vaso pulmão e rede).
+  \item \textbf{Caminho normal:} A (atmosfera) $\rightarrow$ filtro/silenciador e válvula de admissão $\rightarrow$ B (sucção LP) $\rightarrow$ C (descarga LP) $\rightarrow$ intercooler $\rightarrow$ D (sucção HP) $\rightarrow$ E (descarga HP) $\rightarrow$ aftercooler, separador, dreno e filtros $\rightarrow$ F (tratamento) $\rightarrow$ secador PSA $\rightarrow$ G (vaso pulmão, \textit{header} e rede).
+  \item \textbf{Caminho da potência:} painel/relés $\rightarrow$ VSD $\rightarrow$ motor $\rightarrow$ acoplamento $\rightarrow$ coroa e pinhões da gearbox $\rightarrow$ rotores LP/HP; as engrenagens de sincronismo mantêm a fase macho--fêmea.
+  \item \textbf{Caminho do óleo:} reservatório $\rightarrow$ bomba $\rightarrow$ deaerador/filtro $\rightarrow$ válvula termostática $\rightarrow$ resfriador ou \textit{bypass} $\rightarrow$ mancais/gearbox $\rightarrow$ retorno. Não há injeção na câmara de compressão.
+  \item \textbf{Apoio e vedação:} carcaça e base sustentam o conjunto; mancais radiais e axiais apoiam os eixos; selos de labirinto/anéis de carvão limitam fugas e separam o ar do ambiente lubrificado.
   \item \textbf{Folga LP:} recirculação e temperatura aumentam; eficiência volumétrica e vazão útil diminuem; vibração pode permanecer pouco alterada.
   \item \textbf{Incrustação do intercooler:} efetividade cai e sucção HP aquece; verificar se a água de entrada permaneceu estável.
   \item \textbf{Perturbação externa de água:} temperatura da água sobe; a efetividade do trocador pode permanecer próxima da referência.

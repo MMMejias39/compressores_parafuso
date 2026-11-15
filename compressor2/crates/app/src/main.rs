@@ -4,8 +4,8 @@
 //! (API 619, ISO 1217, ISO 8573-1, ASME VIII) e fluxos operacionais completos.
 
 use axum::{
-    extract::{Query, State},
-    http::Method,
+    extract::{Path, Query, State},
+    http::{Method, StatusCode},
     response::{Html, Json},
     routing::{get, post},
     Router,
@@ -18,7 +18,8 @@ use sim_core::{
     avaliar_resposta, classificar_falha, criar_frota_padrao_offshore,
     executar_ciclo_supervisorio_frota, extrair_snapshot_pi, gerar_caso_cego,
     pso_otimizar, simular, simular_ciclo_psa, simular_ekf, simular_mpc,
-    simular_transiente, CasoCego, MaquinaFrota, Params, ResultadoSistema,
+    simular_transiente, trilha_didatica, CasoCego, MaquinaFrota, Params,
+    ResultadoSistema,
 };
 
 #[derive(Clone)]
@@ -42,6 +43,8 @@ async fn main() {
         .route("/api/health", get(health_handler))
         .route("/api/simular", post(simular_handler))
         .route("/api/frota", get(frota_handler))
+        .route("/api/modelos-comerciais", get(modelos_comerciais_handler))
+        .route("/api/frota/modelos", post(frota_modelos_handler))
         .route("/api/pi/snapshot", get(pi_snapshot_handler))
         .route("/api/telemetria", post(telemetria_handler))
         .route("/api/treinamento/catalogo", get(treinamento_catalogo_handler))
@@ -53,6 +56,10 @@ async fn main() {
         .route("/api/mpc/simular", post(mpc_simular_handler))
         .route("/api/pso/otimizar", post(pso_otimizar_handler))
         .route("/api/ekf/simular", post(ekf_simular_handler))
+        .route("/api/trilha/modulos", get(trilha_modulos_handler))
+        .route("/api/trilha/modulos/:id", get(trilha_modulo_handler))
+        .route("/api/trilha/modulos/:id/avaliar", post(trilha_avaliar_handler))
+        .route("/api/trilha/progresso", post(trilha_progresso_handler))
         .layer(cors)
         .with_state(state);
 
@@ -95,6 +102,46 @@ async fn frota_handler(
     }
     let painel = sim_core::executar_ciclo_supervisorio_frota(&mut frota, 1.0);
     Json(serde_json::json!({ "painel": painel }))
+}
+
+async fn modelos_comerciais_handler() -> Json<serde_json::Value> {
+    match sim_core::carregar_catalogo() {
+        Ok(catalogo) => Json(serde_json::json!({ "modelos": catalogo })),
+        Err(erro) => Json(serde_json::json!({ "modelos": [], "erro": erro })),
+    }
+}
+
+#[derive(Deserialize)]
+struct SelecaoHeaderRequest {
+    ids: Vec<String>,
+    #[serde(flatten)]
+    requisitos: sim_core::RequisitosHeader,
+}
+
+async fn frota_modelos_handler(
+    State(state): State<AppState>,
+    Json(selecao): Json<SelecaoHeaderRequest>,
+) -> Json<serde_json::Value> {
+    let modelos = match sim_core::modelos_por_ids(&selecao.ids) {
+        Ok(modelos) => modelos,
+        Err(erro) => return Json(serde_json::json!({
+            "validacao": { "compativel": false, "erros": [erro], "avisos": [] }
+        })),
+    };
+    let validacao = sim_core::validar_header(&modelos, &selecao.requisitos);
+    if !validacao.compativel {
+        return Json(serde_json::json!({ "validacao": validacao }));
+    }
+
+    let mut frota = state.frota.lock().unwrap();
+    *frota = sim_core::criar_frota_padrao_offshore(modelos.len());
+    if let Err(erro) = sim_core::configurar_frota_comercial(&mut frota, &modelos) {
+        return Json(serde_json::json!({
+            "validacao": { "compativel": false, "erros": [erro], "avisos": [] }
+        }));
+    }
+    let painel = sim_core::executar_ciclo_supervisorio_frota(&mut frota, 1.0);
+    Json(serde_json::json!({ "validacao": validacao, "painel": painel }))
 }
 
 #[derive(Deserialize)]
@@ -317,6 +364,153 @@ async fn ekf_simular_handler(Json(req): Json<EkfReq>) -> Json<sim_core::ekf::Res
         42,
     );
     Json(res)
+}
+
+#[derive(Deserialize)]
+struct TrilhaQuery {
+    topico: Option<String>,
+}
+
+async fn trilha_modulos_handler(Query(query): Query<TrilhaQuery>) -> Json<serde_json::Value> {
+    let mods = trilha_didatica::listar_modulos(query.topico.as_deref());
+    Json(serde_json::json!({ "modulos": mods }))
+}
+
+async fn trilha_modulo_handler(
+    Path(id): Path<String>,
+) -> Result<Json<trilha_didatica::ModuloDidatico>, (StatusCode, Json<serde_json::Value>)> {
+    match trilha_didatica::obter_modulo(&id) {
+        Some(m) => Ok(Json(m.clone())),
+        None => Err((
+            StatusCode::NOT_FOUND,
+            Json(serde_json::json!({ "erro": format!("Módulo '{}' não encontrado.", id) })),
+        )),
+    }
+}
+
+#[derive(Deserialize)]
+struct TrilhaAvaliarReq {
+    respostas: std::collections::HashMap<usize, usize>,
+}
+
+async fn trilha_avaliar_handler(
+    Path(id): Path<String>,
+    Json(req): Json<TrilhaAvaliarReq>,
+) -> Result<Json<trilha_didatica::AvaliacaoQuiz>, (StatusCode, Json<serde_json::Value>)> {
+    match trilha_didatica::avaliar_respostas(&id, &req.respostas) {
+        Ok(aval) => Ok(Json(aval)),
+        Err(e) => Err((
+            StatusCode::NOT_FOUND,
+            Json(serde_json::json!({ "erro": e.to_string() })),
+        )),
+    }
+}
+
+#[derive(Deserialize)]
+struct TrilhaProgressoReq {
+    respostas_por_modulo: std::collections::HashMap<String, std::collections::HashMap<usize, usize>>,
+}
+
+async fn trilha_progresso_handler(Json(req): Json<TrilhaProgressoReq>) -> Json<trilha_didatica::ProgressoTrilha> {
+    Json(trilha_didatica::progresso_geral(&req.respostas_por_modulo))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum_test::TestServer;
+    use std::collections::HashMap;
+
+    fn app() -> Router {
+        let frota = Arc::new(Mutex::new(criar_frota_padrao_offshore(4)));
+        let state = AppState { frota };
+        Router::new()
+            .route("/api/trilha/modulos", get(trilha_modulos_handler))
+            .route("/api/trilha/modulos/:id", get(trilha_modulo_handler))
+            .route("/api/trilha/modulos/:id/avaliar", post(trilha_avaliar_handler))
+            .route("/api/trilha/progresso", post(trilha_progresso_handler))
+            .with_state(state)
+    }
+
+    #[tokio::test]
+    async fn test_trilha_get_modulos_retorna_cinco() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server.get("/api/trilha/modulos").await;
+        res.assert_status_ok();
+        let json = res.json::<serde_json::Value>();
+        let modulos = json["modulos"].as_array().expect("modulos deve ser array");
+        assert_eq!(modulos.len(), 5);
+    }
+
+    #[tokio::test]
+    async fn test_trilha_get_modulos_filtra_topico() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server
+            .get("/api/trilha/modulos")
+            .add_query_param("topico", "anatomia")
+            .await;
+        res.assert_status_ok();
+        let json = res.json::<serde_json::Value>();
+        let modulos = json["modulos"].as_array().unwrap();
+        assert_eq!(modulos.len(), 2);
+        assert!(modulos.iter().all(|m| m["topico"] == "anatomia"));
+    }
+
+    #[tokio::test]
+    async fn test_trilha_get_modulo_existente() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server.get("/api/trilha/modulos/anatomia_rotores").await;
+        res.assert_status_ok();
+        let m = res.json::<trilha_didatica::ModuloDidatico>();
+        assert_eq!(m.id, "anatomia_rotores");
+        assert_eq!(m.quiz.len(), 2);
+    }
+
+    #[tokio::test]
+    async fn test_trilha_get_modulo_inexistente() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server.get("/api/trilha/modulos/nao_existe").await;
+        res.assert_status_not_found();
+    }
+
+    #[tokio::test]
+    async fn test_trilha_avaliar_respostas() {
+        let server = TestServer::new(app()).unwrap();
+        let mut respostas = HashMap::new();
+        respostas.insert(0, 1);
+        respostas.insert(1, 1);
+        let res = server
+            .post("/api/trilha/modulos/anatomia_rotores/avaliar")
+            .json(&serde_json::json!({ "respostas": respostas }))
+            .await;
+        res.assert_status_ok();
+        let aval = res.json::<trilha_didatica::AvaliacaoQuiz>();
+        assert_eq!(aval.acertos, 2);
+        assert!(aval.aprovado);
+    }
+
+    #[tokio::test]
+    async fn test_trilha_avaliar_modulo_inexistente() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server
+            .post("/api/trilha/modulos/inexistente/avaliar")
+            .json(&serde_json::json!({ "respostas": {} }))
+            .await;
+        res.assert_status_not_found();
+    }
+
+    #[tokio::test]
+    async fn test_trilha_progresso() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server
+            .post("/api/trilha/progresso")
+            .json(&serde_json::json!({ "respostas_por_modulo": {} }))
+            .await;
+        res.assert_status_ok();
+        let prog = res.json::<trilha_didatica::ProgressoTrilha>();
+        assert_eq!(prog.total_modulos, 5);
+        assert_eq!(prog.concluidos, 0);
+    }
 }
 
 async fn index_handler() -> Html<&'static str> {
@@ -732,6 +926,7 @@ async fn index_handler() -> Html<&'static str> {
             <button onclick="setTab('diagnostico')" id="tab-diagnostico" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">🔬 Diagnóstico & IA</button>
             <button onclick="setTab('sistema')" id="tab-sistema" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">🛠️ Sistema & Dinâmica</button>
             <button onclick="setTab('treinamento')" id="tab-treinamento" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">🎯 Arena de Treinamento</button>
+            <button onclick="setTab('trilha')" id="tab-trilha" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">📚 Trilha Didática</button>
             <button onclick="setTab('config')" id="tab-config" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">⚙️ Configurações & Trens</button>
         </nav>
 
@@ -747,6 +942,30 @@ async fn index_handler() -> Html<&'static str> {
                 <button onclick="carregarFrota()" class="bg-blue-600 hover:bg-blue-500 text-xs px-3.5 py-2 rounded-lg font-bold text-white transition flex items-center gap-1.5">
                     <span>🔄</span> Executar Ciclo de Varredura (t_k)
                 </button>
+            </div>
+
+            <div class="card p-4 space-y-3">
+                <h3 class="font-bold text-sm text-slate-200">Modelos comerciais no mesmo header</h3>
+                <p class="text-xs text-slate-400">A combinação é validada por pressão, FAD, qualidade do ar, controle e proteções individuais. A seleção ajusta identificação e capacidade; não infere a geometria do airend.</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="md:col-span-2">
+                        <label for="modelos-header" class="text-xs text-slate-400 block mb-1">Unidades selecionadas (Ctrl/Cmd para múltiplas)</label>
+                        <select id="modelos-header" multiple size="4" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200"></select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="text-xs text-slate-400">Setpoint [bar]<input id="setpoint-header" type="number" value="8.6" min="1" max="13" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-slate-200"></label>
+                        <label class="text-xs text-slate-400">Demanda [m³/min]<input id="demanda-header" type="number" value="20" min="0.1" max="200" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-slate-200"></label>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs text-slate-300">
+                    <label><input id="controle-header" type="checkbox" checked> Controle comum</label>
+                    <label><input id="retencao-header" type="checkbox" checked> Retenção individual</label>
+                    <label><input id="isolamento-header" type="checkbox" checked> Isolamento individual</label>
+                    <label><input id="protecao-header" type="checkbox" checked> Proteções individuais</label>
+                </div>
+                <button onclick="aplicarModelosComerciais()" class="bg-blue-600 hover:bg-blue-500 text-xs px-3 py-2 rounded font-bold text-white">Validar e aplicar à frota</button>
+                <div id="validacao-header" class="text-xs"></div>
+                <div id="fontes-header" class="text-[11px] text-slate-400"></div>
             </div>
 
             <!-- Resumo Rápido -->
@@ -1269,7 +1488,54 @@ async fn index_handler() -> Html<&'static str> {
         </section>
 
         <!-- ============================================================== -->
-        <!-- ABA 6: CONFIGURAÇÕES & TRENS DE COMPRESSORES -->
+        <!-- ABA 6: TRILHA DIDÁTICA -->
+        <!-- ============================================================== -->
+        <section id="view-trilha" class="hidden space-y-6">
+            <div class="card p-6 border-emerald-800">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2"><span>📚</span> Trilha Didática: Anatomia e Diagnóstico</h2>
+                        <p class="text-xs text-slate-400">Módulos teóricos e quizzes para operadores e técnicos de manutenção.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <select id="trilha-filtro-topico" onchange="filtrarTrilha()" class="bg-slate-900 border border-slate-700 text-xs rounded px-3 py-1.5 text-white">
+                            <option value="">Todos os tópicos</option>
+                            <option value="anatomia">Anatomia</option>
+                            <option value="operacao">Operação</option>
+                            <option value="diagnostico">Diagnóstico</option>
+                        </select>
+                        <button onclick="atualizarProgressoTrilha()" class="bg-emerald-600 hover:bg-emerald-500 text-xs px-4 py-1.5 rounded font-bold text-white shadow">📊 Progresso</button>
+                    </div>
+                </div>
+
+                <div id="trilha-progresso-card" class="hidden mb-6 p-4 bg-slate-900/70 rounded border border-slate-800">
+                    <h3 class="text-sm font-bold text-white mb-2">Progresso da Trilha</h3>
+                    <div class="grid grid-cols-4 gap-4 text-xs font-mono mb-2">
+                        <div><span class="text-slate-400">Total:</span> <span id="tp-total" class="text-white font-bold">--</span></div>
+                        <div><span class="text-slate-400">Concluídos:</span> <span id="tp-concluidos" class="text-emerald-400 font-bold">--</span></div>
+                        <div><span class="text-slate-400">% Concluídos:</span> <span id="tp-pct" class="text-blue-400 font-bold">--</span></div>
+                        <div><span class="text-slate-400">Score Médio:</span> <span id="tp-score" class="text-amber-400 font-bold">--</span></div>
+                    </div>
+                    <div class="progress-bar-outer"><div id="tp-bar" class="progress-bar-inner bg-emerald-500" style="width:0%;"></div></div>
+                    <div id="tp-modulos" class="mt-3 space-y-1 text-xs"></div>
+                </div>
+
+                <div id="trilha-modulos-lista" class="space-y-4"></div>
+
+                <div id="trilha-quiz-painel" class="hidden mt-6 p-5 bg-slate-900/70 rounded border border-slate-800 space-y-4">
+                    <div class="flex justify-between items-start">
+                        <h3 id="trilha-quiz-titulo" class="text-base font-bold text-white">--</h3>
+                        <button onclick="fecharQuizTrilha()" class="text-xs bg-slate-700 hover:bg-slate-600 text-white px-2 py-1 rounded">✕ Fechar</button>
+                    </div>
+                    <div id="trilha-quiz-conteudo" class="space-y-4"></div>
+                    <button onclick="submeterQuizTrilha()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-lg text-white shadow">🏁 Submeter Respostas</button>
+                    <div id="trilha-quiz-resultado" class="hidden p-4 rounded-lg text-sm border space-y-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- ABA 7: CONFIGURAÇÕES & TRENS DE COMPRESSORES -->
         <!-- ============================================================== -->
         <section id="view-config" class="hidden space-y-6">
             <div class="flex justify-between items-center">
@@ -1521,12 +1787,14 @@ async fn index_handler() -> Html<&'static str> {
         let chartNos = null, chartShap = null, chartEkf = null, chartPso = null;
         let chartDin = null, chartPsaGantt = null, chartPsaCap = null, chartPsaPdp = null, chartMpc = null;
         let chartFrotaHi = null, chartFrotaRul = null;
+        let catalogoModelosComerciais = [];
+        let frotaComercialAtiva = false;
 
         let csvPiGerado = "";
         let catalogoPiGlobal = [];
 
         function setTab(name) {
-            ['frota', 'dashboard', 'pi', 'diagnostico', 'sistema', 'treinamento', 'config'].forEach(t => {
+            ['frota', 'dashboard', 'pi', 'diagnostico', 'sistema', 'treinamento', 'trilha', 'config'].forEach(t => {
                 const viewEl = document.getElementById(`view-${t}`);
                 const tabEl = document.getElementById(`tab-${t}`);
                 if (viewEl) viewEl.classList.add('hidden');
@@ -1537,10 +1805,11 @@ async fn index_handler() -> Html<&'static str> {
             if (targetView) targetView.classList.remove('hidden');
             if (targetTab) targetTab.classList.add('active');
 
-            if (name === 'frota') carregarFrota();
+            if (name === 'frota') { carregarModelosComerciais(); carregarFrota(); }
             if (name === 'dashboard') carregarDashboard();
             if (name === 'pi') { carregarCatalogoCompletoTags(); }
             if (name === 'sistema') { rodarDinamica('VSD'); }
+            if (name === 'trilha') { carregarTrilha(); }
         }
 
         function setSubTabPi(name) {
@@ -1971,6 +2240,7 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
         }
 
         function aplicarPresetTrem(nComp, fadUnit, red) {
+            frotaComercialAtiva = false;
             document.getElementById('cfg-ncomp').value = nComp;
             document.getElementById('cfg-fad').value = fadUnit.toFixed(1);
             document.getElementById('cfg-redundancia').value = red;
@@ -1992,11 +2262,69 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             document.getElementById('res-trem-arranjo').innerText = `${n} Unidades (${red})`;
         }
 
+        async function carregarModelosComerciais() {
+            if (catalogoModelosComerciais.length > 0) return;
+            const r = await fetch('/api/modelos-comerciais');
+            const data = await r.json();
+            catalogoModelosComerciais = data.modelos || [];
+            const select = document.getElementById('modelos-header');
+            select.innerHTML = '';
+            catalogoModelosComerciais.forEach((modelo, indice) => {
+                const option = document.createElement('option');
+                option.value = modelo.id;
+                option.innerText = `${modelo.fabricante} — ${modelo.modelo}`;
+                option.selected = indice < 2;
+                select.appendChild(option);
+            });
+        }
+
+        async function aplicarModelosComerciais() {
+            const ids = Array.from(document.getElementById('modelos-header').selectedOptions)
+                .map(option => option.value);
+            const payload = {
+                ids,
+                setpoint_bar: parseFloat(document.getElementById('setpoint-header').value),
+                demanda_m3_min: parseFloat(document.getElementById('demanda-header').value),
+                qualidade_requerida: 'ISO 8573-1 Classe 0',
+                controlador_comum: document.getElementById('controle-header').checked,
+                retencao_individual: document.getElementById('retencao-header').checked,
+                isolamento_individual: document.getElementById('isolamento-header').checked,
+                protecao_individual: document.getElementById('protecao-header').checked
+            };
+            const r = await fetch('/api/frota/modelos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await r.json();
+            const validacao = data.validacao;
+            const destino = document.getElementById('validacao-header');
+            const mensagens = [
+                ...(validacao.erros || []),
+                ...(validacao.avisos || [])
+            ];
+            destino.innerHTML = (validacao.compativel
+                ? `<div class="text-emerald-400 font-bold">Combinação preliminar compatível. FAD agregada: ${validacao.fad_total_m3_min.toFixed(2)} m³/min.</div>`
+                : '<div class="text-red-400 font-bold">Combinação não aceita.</div>')
+                + mensagens.map(mensagem => `<div class="text-amber-300">${mensagem}</div>`).join('');
+            const selecionados = catalogoModelosComerciais.filter(modelo => ids.includes(modelo.id));
+            document.getElementById('fontes-header').innerHTML = selecionados.map(modelo =>
+                `<div><b>${modelo.fabricante} ${modelo.modelo}</b>: <a href="${modelo.fonte_url}" target="_blank" rel="noopener" class="text-blue-400 underline">fonte oficial</a> (consulta ${modelo.data_consulta}).</div>'
+            ).join('');
+            if (validacao.compativel) {
+                frotaComercialAtiva = true;
+                await carregarFrota();
+            }
+        }
+
         async function carregarFrota() {
             const nComp = parseInt(document.getElementById('cfg-ncomp') ? document.getElementById('cfg-ncomp').value : 4) || 4;
             const fadUnit = parseFloat(document.getElementById('cfg-fad') ? document.getElementById('cfg-fad').value : 10.0) || 10.0;
 
-            const r = await fetch(`/api/frota?n_compressores=${nComp}&fad_unitario=${fadUnit}`);
+            const urlFrota = frotaComercialAtiva
+                ? '/api/frota'
+                : `/api/frota?n_compressores=${nComp}&fad_unitario=${fadUnit}`;
+            const r = await fetch(urlFrota);
             const data = await r.json();
             const grid = document.getElementById('frota-grid');
             grid.innerHTML = '';
@@ -2429,6 +2757,143 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
         // Detecta preferência salva
         const savedTheme = localStorage.getItem('theme_preference') || 'auto';
         setTheme(savedTheme);
+
+        // ── TRILHA DIDÁTICA ─────────────────────────────────────────────────
+        let trilhaModulosCache = [];
+        let trilhaModuloAtual = null;
+        let trilhaRespostasAtuais = {};
+        let trilhaRespostasPorModulo = {};
+
+        async function carregarTrilha() {
+            const topico = document.getElementById('trilha-filtro-topico').value;
+            const url = topico ? `/api/trilha/modulos?topico=${encodeURIComponent(topico)}` : '/api/trilha/modulos';
+            const r = await fetch(url);
+            const data = await r.json();
+            trilhaModulosCache = data.modulos || [];
+            renderizarTrilha(trilhaModulosCache);
+        }
+
+        function filtrarTrilha() {
+            carregarTrilha();
+        }
+
+        function renderizarTrilha(modulos) {
+            const cont = document.getElementById('trilha-modulos-lista');
+            cont.innerHTML = '';
+            if (!modulos.length) {
+                cont.innerHTML = '<div class="text-xs text-slate-400">Nenhum módulo encontrado.</div>';
+                return;
+            }
+            modulos.forEach(m => {
+                const cenario = m.cenario_relacionado_id ? `🔗 Cenário: ${m.cenario_relacionado_id}` : '';
+                const card = document.createElement('div');
+                card.className = 'card p-4 text-xs';
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">${m.topico}</div>
+                            <h4 class="text-sm font-bold text-white">${m.titulo}</h4>
+                        </div>
+                        <button onclick="abrirQuizTrilha('${m.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded font-bold text-xs shadow">Iniciar Quiz</button>
+                    </div>
+                    <p class="text-slate-300 mb-2">${m.objetivo}</p>
+                    <div class="text-[11px] text-slate-400 mb-2">${m.conceitos.length} conceitos · ${m.quiz.length} perguntas ${cenario ? '· ' + cenario : ''}</div>
+                    <details class="text-xs">
+                        <summary class="cursor-pointer text-slate-400 hover:text-white font-semibold">Ver conceitos</summary>
+                        <ul class="mt-2 space-y-1 text-slate-300 list-disc list-inside">${m.conceitos.map(c => `<li>${c}</li>`).join('')}</ul>
+                    </details>
+                `;
+                cont.appendChild(card);
+            });
+        }
+
+        function abrirQuizTrilha(moduloId) {
+            const m = trilhaModulosCache.find(x => x.id === moduloId);
+            if (!m) return;
+            trilhaModuloAtual = m;
+            trilhaRespostasAtuais = { ...(trilhaRespostasPorModulo[moduloId] || {}) };
+
+            document.getElementById('trilha-quiz-painel').classList.remove('hidden');
+            document.getElementById('trilha-quiz-titulo').innerText = m.titulo;
+            document.getElementById('trilha-quiz-resultado').classList.add('hidden');
+
+            const cont = document.getElementById('trilha-quiz-conteudo');
+            cont.innerHTML = '';
+            m.quiz.forEach((q, idx) => {
+                const div = document.createElement('div');
+                div.className = 'bg-slate-900/60 p-3 rounded border border-slate-800';
+                div.innerHTML = `
+                    <div class="font-semibold text-slate-200 mb-2">${idx + 1}. ${q.pergunta}</div>
+                    <div class="space-y-1">
+                        ${q.opcoes.map((op, opIdx) => `
+                            <label class="flex items-center gap-2 text-slate-300 cursor-pointer hover:text-white">
+                                <input type="radio" name="trilha-q-${idx}" value="${opIdx}" onchange="trilhaRespostasAtuais[${idx}] = ${opIdx}" ${trilhaRespostasAtuais[idx] === opIdx ? 'checked' : ''} class="accent-emerald-500">
+                                <span>${op}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                cont.appendChild(div);
+            });
+            document.getElementById('trilha-quiz-painel').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function fecharQuizTrilha() {
+            document.getElementById('trilha-quiz-painel').classList.add('hidden');
+            trilhaModuloAtual = null;
+            trilhaRespostasAtuais = {};
+        }
+
+        async function submeterQuizTrilha() {
+            if (!trilhaModuloAtual) return;
+            trilhaRespostasPorModulo[trilhaModuloAtual.id] = { ...trilhaRespostasAtuais };
+            const r = await fetch(`/api/trilha/modulos/${trilhaModuloAtual.id}/avaliar`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ respostas: trilhaRespostasAtuais })
+            });
+            const res = await r.json();
+            const box = document.getElementById('trilha-quiz-resultado');
+            box.classList.remove('hidden');
+            box.className = `p-4 rounded-lg text-sm border space-y-2 ${res.aprovado ? 'bg-emerald-900/30 border-emerald-700' : 'bg-red-900/30 border-red-700'}`;
+            box.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <span class="font-bold text-white">Resultado: ${res.acertos}/${res.total} acertos (${res.score_pct.toFixed(1)}%)</span>
+                    <span class="text-xs px-2 py-0.5 rounded font-bold ${res.aprovado ? 'bg-emerald-800 text-emerald-100' : 'bg-red-800 text-red-100'}">${res.aprovado ? 'APROVADO' : 'REPROVADO'}</span>
+                </div>
+                <div class="progress-bar-outer"><div class="progress-bar-inner ${res.aprovado ? 'bg-emerald-500' : 'bg-red-500'}" style="width:${res.score_pct}%;"></div></div>
+                <div class="text-xs text-slate-300 mt-2 space-y-1">
+                    ${res.detalhes.map(d => `<div><b>P${d.pergunta_idx + 1}:</b> ${d.acertou ? '✅' : '❌'} ${d.explicacao}</div>`).join('')}
+                </div>
+            `;
+        }
+
+        async function atualizarProgressoTrilha() {
+            const r = await fetch('/api/trilha/progresso', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ respostas_por_modulo: trilhaRespostasPorModulo })
+            });
+            const p = await r.json();
+
+            const card = document.getElementById('trilha-progresso-card');
+            card.classList.remove('hidden');
+            document.getElementById('tp-total').innerText = p.total_modulos;
+            document.getElementById('tp-concluidos').innerText = p.concluidos;
+            document.getElementById('tp-pct').innerText = p.pct_concluidos.toFixed(1) + '%';
+            document.getElementById('tp-score').innerText = p.score_medio_pct.toFixed(1) + '%';
+            document.getElementById('tp-bar').style.width = p.pct_concluidos + '%';
+            document.getElementById('tp-modulos').innerHTML = p.modulos.map(m => {
+                const iniciado = Object.prototype.hasOwnProperty.call(trilhaRespostasPorModulo, m.modulo_id);
+                const status = iniciado ? `${m.score_pct.toFixed(0)}%` : 'Não iniciado';
+                return `
+                    <div class="flex justify-between p-2 bg-slate-800/60 rounded">
+                        <span class="text-slate-300">${m.titulo}</span>
+                        <span class="font-mono font-bold ${m.aprovado ? 'text-emerald-400' : 'text-slate-400'}">${m.aprovado ? '✅ ' : ''}${status}</span>
+                    </div>
+                `;
+            }).join('');
+        }
 
         // Relógio e Inicialização
         setInterval(() => {

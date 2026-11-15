@@ -1,0 +1,158 @@
+\section{Módulo 4B --- Acionamento, lubrificação e refrigeração}
+
+\begin{frame}{Bloco 4B --- Acionamento e sistemas auxiliares \tempo{80 minutos}}
+  \textbf{Objetivo:} acompanhar a energia até os rotores e o calor até sua rejeição.
+  \vspace{0.7em}
+  \begin{itemize}
+    \item Painel, relés, VSD e motor elétrico.
+    \item Acoplamento flexível, caixa multiplicadora e sincronismo.
+    \item Reservatório, bomba, deaerador, filtro e válvula termostática.
+    \item Resfriador de óleo, intercooler e aftercooler.
+    \item Base/\textit{skid}, invólucro acústico e ventilação forçada.
+  \end{itemize}
+  \vfill
+  \textbf{Prática:} rastreio separado dos circuitos de potência, óleo e calor.
+  \note{Tempo sugerido: 45 min de exposição/demonstração, 20 min de rastreio e 15 min de síntese.}
+\end{frame}
+
+\begin{frame}{Aplicação comercial GHH RAND / Ingersoll Rand}
+  \begin{columns}[T]
+    \column{0.56\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/comerciais/ghh_rand_silo_compressor.jpg}
+    \credito{Foto: Wiki-wiki-user, \href{https://commons.wikimedia.org/wiki/File:Silo_truck_with_dry_bulk_screw_compressor.jpg}{Wikimedia Commons}, CC BY-SA 4.0; sem alterações.}
+    \column{0.44\textwidth}
+    \begin{itemize}
+      \item Compressor de parafuso aplicado à descarga pneumática de produto a granel.
+      \item Reconhecer a integração entre acionamento, compressor e estrutura do veículo.
+      \item Monitorar pressão, temperatura, corrente/carga e vibração conforme a instrumentação disponível.
+      \item Aplicação móvel distinta do trem offshore de dois estágios deste curso.
+    \end{itemize}
+  \end{columns}
+  \note{Usar a foto para discutir como a mesma classe de máquina muda de arranjo conforme a aplicação.}
+\end{frame}
+
+\begin{frame}{Exemplo histórico Gardner Denver: skid e degradação}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/comerciais/gardner_denver_skid.jpg}
+    \credito{Foto: The Greater Southwestern Exploration Company, \href{https://commons.wikimedia.org/wiki/File:Parashant_Canyon_201810_0025_(42064792940).jpg}{Wikimedia Commons}, CC BY 2.0; sem alterações.}
+    \column{0.48\textwidth}
+    \begin{itemize}
+      \item Identificar base/\textit{skid}, grades de ventilação e conjunto acionado.
+      \item Observar corrosão e degradação de superfícies e acessórios.
+      \item Discutir inspeção estrutural, alinhamento e obstrução da refrigeração.
+      \item Unidade histórica fora de operação: a condição mostrada não representa aceitação para serviço.
+    \end{itemize}
+  \end{columns}
+  \note{Foto de unidade histórica. O objetivo é reconhecer montagem e mecanismos de degradação, não apresentar um pacote atual.}
+\end{frame}
+
+\begin{frame}{Painel, VSD e motor elétrico}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig_4_1_motor.pdf}
+    \credito{Esquema ilustrativo do motor; não é desenho de projeto.}
+    \column{0.5\textwidth}
+    \begin{itemize}
+      \item \textbf{Painel e relés:} alimentação, comando e proteção.
+      \item \textbf{VSD:} ajusta frequência, rotação e capacidade.
+      \item \textbf{Motor:} converte energia elétrica em torque e rotação.
+      \item Aletas, ventilação e aquecedor anticondensação controlam a temperatura e a umidade.
+      \item Aterramento de eixo e rolamento isolado podem mitigar correntes de eixo.
+    \end{itemize}
+  \end{columns}
+  \note{Apontar caixa de ligação, aletas, pés e lado de acoplamento. Corrente alta exige comparar carga elétrica, mecânica e processo.}
+\end{frame}
+
+\begin{frame}{Acoplamento, gearbox e sincronismo: funções distintas}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig_8_1_gearbox.pdf}
+    \column{0.48\textwidth}
+    \begin{itemize}
+      \item \textbf{Acoplamento flexível:} transmite torque e acomoda pequenos desalinhamentos dentro do projeto.
+      \item \textbf{Coroa e pinhões:} multiplicam a rotação e distribuem potência a LP e HP.
+      \item \textbf{Mancais da gearbox:} apoiam os eixos da transmissão.
+      \item \textbf{Timing gears:} mantêm a fase macho--fêmea; não substituem a caixa multiplicadora.
+    \end{itemize}
+  \end{columns}
+  \note{Relacionar com a manhã: agora o foco é a montagem e a interface entre os elementos, não apenas a assinatura de desgaste.}
+\end{frame}
+
+\begin{frame}{Circuito de óleo: componentes e percurso}
+  \centering
+  \includegraphics[width=0.66\textwidth]{figuras/fig_12_1_circuito_oleo.pdf}
+  \vspace{0.3em}
+  {\small Reservatório $\rightarrow$ bomba $\rightarrow$ deaerador/filtro $\rightarrow$ válvula termostática\par
+  $\rightarrow$ resfriador ou \textit{bypass} $\rightarrow$ mancais/gearbox $\rightarrow$ retorno.\par}
+  \note{Percorrer alimentação e retorno na figura. Reforçar que esse óleo não é injetado no ar de processo.}
+\end{frame}
+
+\slidepausa{componentes do óleo, refrigeração e invólucro.}
+
+\begin{frame}{O que cada elemento do circuito de óleo faz}
+  \small
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \begin{itemize}
+      \item \textbf{Reservatório/cárter:} armazena, recebe o retorno e permite acomodação térmica.
+      \item \textbf{Bomba:} garante circulação, pré-lubrificação e pós-lubrificação.
+      \item \textbf{Deaerador:} retira ar incorporado antes da recirculação.
+      \item \textbf{Filtro:} retém partículas; $\Delta P$ cresce com colmatagem.
+    \end{itemize}
+    \column{0.5\textwidth}
+    \begin{itemize}
+      \item \textbf{Válvula termostática:} reparte o fluxo entre resfriador e \textit{bypass}.
+      \item \textbf{Resfriador:} remove calor e ajuda a preservar a viscosidade.
+      \item \textbf{Linhas e retorno:} alimentam os pontos e reconduzem o óleo sem restrição indevida.
+      \item \textbf{Análise do óleo:} viscosidade, água e partículas complementam os sensores.
+    \end{itemize}
+  \end{columns}
+  \vfill
+  \begin{alertblock}{Falha compartilhada}
+    Óleo quente, pressão baixa ou filtro saturado podem afetar vários componentes ao mesmo tempo.
+  \end{alertblock}
+  \note{Não resumir a saúde do circuito à temperatura. Pressão, vazão, viscosidade, filtro e refrigeração formam um conjunto.}
+\end{frame}
+
+\begin{frame}{Refrigeração, base e invólucro do pacote}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{Três trocadores, três funções}
+    \begin{itemize}
+      \item \textbf{Intercooler:} resfria o ar entre LP e HP.
+      \item \textbf{Aftercooler:} resfria a descarga final e favorece a condensação.
+      \item \textbf{Resfriador de óleo:} protege a lubrificação da gearbox e dos mancais.
+    \end{itemize}
+    \column{0.5\textwidth}
+    \textbf{Estrutura e ambiente}
+    \begin{itemize}
+      \item \textbf{Base/\textit{skid}:} suporta componentes e mantém referências de alinhamento.
+      \item \textbf{Invólucro acústico:} reduz ruído e confina calor.
+      \item \textbf{Filtros, venezianas e exaustor:} renovam o ar interno e protegem motor e eletrônica.
+    \end{itemize}
+  \end{columns}
+  \vfill
+  \begin{block}{Leitura integrada}
+    Ventilação obstruída pode elevar a temperatura de vários componentes sem que cada um tenha falhado.
+  \end{block}
+  \note{Distinguir o resfriamento do fluido de processo, do óleo e do ar interno do invólucro.}
+\end{frame}
+
+\begin{frame}{Prática 4B --- Potência, óleo e calor \tempo{20 minutos}}
+  \begin{enumerate}
+    \item Desenhar o circuito de potência do painel aos rotores LP/HP.
+    \item Desenhar o circuito de óleo do reservatório ao retorno.
+    \item Marcar onde o calor nasce e onde é rejeitado.
+    \item Escolher um desvio e indicar componente, evidência e verificação.
+  \end{enumerate}
+  \vfill
+  \begin{block}{Regra}
+    Não misturar os três circuitos: uma mesma temperatura alta pode ter origens diferentes.
+  \end{block}
+  \note{Na síntese, confrontar hipóteses em motor, acoplamento, engrenagens, mancais, bomba e refrigeração.}
+\end{frame}

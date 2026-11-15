@@ -1,0 +1,126 @@
+\section{Comparação de fabricantes e compatibilidade do header}
+
+\begin{frame}{Módulo comercial --- Projeto, operação e manutenção \tempo{60 minutos}}
+  \textbf{Objetivo:} comparar arquiteturas documentadas sem transformar marca em regra geral.
+  \begin{itemize}
+    \item Atlas Copco ZR/ZT: refrigeração, pacote e controle.
+    \item Ingersoll Rand Sierra/Nirvana: proteção, vedação e acionamento.
+    \item Gardner Denver Ultima: estágios independentes e recuperação de calor.
+    \item Kaeser CSG e i.HOC: acesso de manutenção e secagem integrada.
+    \item HBR: papel de distribuidora/integradora e suporte local.
+  \end{itemize}
+  \vfill
+  \textbf{Prática:} selecionar unidades diferentes para um header e justificar a compatibilidade.
+  \note{Usar as páginas oficiais indicadas sob cada slide. As diferenças pertencem às famílias citadas, não a todo o catálogo do fabricante.}
+\end{frame}
+
+\begin{frame}{Comparar arquitetura, não apenas marca}
+  \small
+  \begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.0cm}}
+    \toprule
+    \textbf{Dimensão} & \textbf{Pergunta de projeto} & \textbf{Consequência para operação/manutenção} \\
+    \midrule
+    Airend e estágios & Seco, lubrificado, um ou dois estágios? & Folga, revestimento, temperatura e qualidade do ar \\
+    Acionamento & Motor único, independente, VSD, HPM? & Modulação, partidas, perdas e itens sujeitos a desgaste \\
+    Refrigeração & Ar, água, circuito fechado? & Limpeza, controle térmico e recuperação de calor \\
+    Tratamento & Integrado ou externo? PSA, frigorífico, i.HOC? & PDP, purga, drenos e perda de carga \\
+    Controle e serviço & Controlador, conectividade, suporte local? & Alarmes, histórico, peças e procedimento específico \\
+    \bottomrule
+  \end{tabular}
+  \note{A mesma marca oferece tecnologias diferentes. Identificar modelo, variante, ano e manual antes de comparar.}
+\end{frame}
+
+\begin{frame}{Atlas Copco ZR/ZT: pacote e flexibilidade térmica}
+  \begin{itemize}
+    \item \textbf{Projeto:} ZR resfriado a água; ZT resfriado a ar; opções VSD e pacote \textit{Full Feature} com secador integrado.
+    \item \textbf{Operação:} Elektronikon, algoritmos de controle e monitoramento SMARTLINK; recuperação de calor em unidades a água.
+    \item \textbf{Manutenção:} coolers, filtros, secador, VSD e instrumentação conforme a variante instalada.
+    \item \textbf{Predição:} acompanhar temperatura, pressão, PDP, tendências de carga e disponibilidade dos utilitários.
+  \end{itemize}
+  \vfill
+  \credito{Fonte técnica: \href{https://www.atlascopco.com/en-us/compressors/products/air-compressor/oil-free-air-compressors/rotary-screw-air-compressors-zr-zt}{Atlas Copco, página oficial ZR/ZT}, consulta em 15/11/2026.}
+  \note{ZR/ZT inclui diferentes tecnologias e configurações. Não transportar automaticamente uma característica de uma variante para outra.}
+\end{frame}
+
+\begin{frame}{Ingersoll Rand Sierra e Nirvana: proteção e acionamento}
+  \begin{itemize}
+    \item \textbf{Sierra:} componentes inoxidáveis, selos com dupla ventilação, UltraCoat, controlador Xe-145 e plataforma Helix.
+    \item \textbf{Nirvana:} VSD e motor híbrido de imã permanente; elimina rolamentos de motor, polias, correias, acoplamento e selo de eixo do motor.
+    \item \textbf{Manutenção:} menos itens no motor não significa isenção de manutenção de airend, coolers, válvulas, inversor e sensores.
+    \item \textbf{Predição:} revestimento, vedação, temperatura e qualidade dos dados continuam essenciais.
+  \end{itemize}
+  \vfill
+  \credito{Fontes: \href{https://www.ingersollrand.com/en-lac/products/air-compressors/oil-free-air-compressors/sierra-190-300-kw-250-400-hp/}{Ingersoll Rand Sierra} e \href{https://www.ingersollrand.com/en/air-compressor/oil-free-air-compressors/nirvana-55-75-kw-75-100-hp}{Nirvana}, consulta em 15/11/2026.}
+  \note{Contrastar a retórica de ``livre de manutenção'' com o escopo real: ela se refere a itens específicos do motor, não ao pacote inteiro.}
+\end{frame}
+
+\begin{frame}{Gardner Denver Ultima: dois estágios independentes}
+  \begin{itemize}
+    \item \textbf{Projeto:} airends LP e HP independentes, cada um acionado por motor de imã permanente, resfriado a água e com velocidade variável.
+    \item \textbf{Operação:} o \textit{Digital Gearbox} coordena os dois estágios na faixa de demanda; versões a ar ou a água.
+    \item \textbf{Manutenção:} dois motores/inversores e dois airends exigem diagnóstico por estágio; refrigeração e revestimento são críticos.
+    \item \textbf{Predição:} comparar LP/HP e monitorar o circuito fechado e a recuperação de calor.
+  \end{itemize}
+  \vfill
+  \credito{Fonte técnica: \href{https://www.gardnerdenver.com/en-emeia/air-compressors/oil-free-air-compressors/ultima-series-u75-u160/}{Gardner Denver, página oficial Ultima U75--U160}, consulta em 15/11/2026.}
+  \note{Não apresentar a arquitetura como motor único com gearbox mecânica. A coordenação eletrônica é parte central do projeto.}
+\end{frame}
+
+\begin{frame}{Kaeser CSG e i.HOC: acesso e calor de compressão}
+  \begin{itemize}
+    \item \textbf{CSG:} versões a ar/água; trocadores basculantes facilitam limpeza; SIGMA CONTROL 2 monitora e integra o sistema.
+    \item \textbf{i.HOC:} secador rotativo integrado usa calor do segundo estágio e regeneração em fluxo pleno.
+    \item \textbf{Manutenção:} acesso ao cooler, filtros de ar de refrigeração, separação de condensado, tambor e sensor de PDP.
+    \item \textbf{Predição:} PDP estável depende também de carga, refrigeração, condensado e condição do secador.
+  \end{itemize}
+  \vfill
+  \credito{Fontes: \href{https://www.kaeser.com/ie-en/products/rotary-screw-compressors/oil-free-compression-rotary-screw-compressors/air-cooled}{Kaeser, refrigeração a ar} e \href{https://www.kaeser.com/int-en/products/rotary-screw-compressors/oil-free-compression-rotary-screw-compressors/integrated-compressed-air-dryer-options}{i.HOC}, consulta em 15/11/2026.}
+  \note{Distinguir i.HOC de PSA e de secador frigorífico. O princípio de secagem muda o que deve ser inspecionado e monitorado.}
+\end{frame}
+
+\begin{frame}{HBR: distribuidora, integradora e suporte}
+  \begin{itemize}
+    \item A página HBR apresenta o Nirvana da Ingersoll Rand e oferece equipamentos, engenharia, aluguel e serviços.
+    \item \textbf{Projeto:} confirmar o fabricante e o modelo real de cada item do pacote fornecido.
+    \item \textbf{Operação:} integrar documentação, treinamento, peças, responsabilidades e canais de suporte.
+    \item \textbf{Manutenção:} aproveitar o centro de serviços sem perder a rastreabilidade do manual do fabricante original.
+  \end{itemize}
+  \vfill
+  \credito{Fontes: \href{https://hbr.net/}{HBR, página institucional} e \href{https://hbr.net/equipamentos-industriais/ar-comprimido/compressores-de-parafuso/isentos-de-oleo/}{página Nirvana/HBR}, consulta em 15/11/2026.}
+  \note{Não atribuir à HBR a fabricação do Nirvana. A diferença relevante para o usuário inclui integração e suporte, não apenas o airend.}
+\end{frame}
+
+\begin{frame}{Síntese comparativa para operação e manutenção}
+  \scriptsize
+  \begin{tabular}{>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{3.1cm}}
+    \toprule
+    \textbf{Família} & \textbf{Projeto distintivo} & \textbf{Operação} & \textbf{Manutenção} \\
+    \midrule
+    Atlas ZR/ZT & Água/ar; VSD; pacote integrado & Elektronikon e SMARTLINK & Coolers, secador e utilitários \\
+    IR Sierra/Nirvana & UltraCoat; HPM no Nirvana & Xe-145/Helix; VSD & Selos, coating, inversor e sensores \\
+    GD Ultima & LP/HP com motores independentes & Digital Gearbox & Dois estágios e circuito térmico \\
+    Kaeser CSG/i.HOC & Cooler basculante; secador integrado & SIGMA CONTROL 2 & Limpeza, condensado, tambor e PDP \\
+    HBR & Integração e fornecimento & Suporte e serviço & Rastrear OEM, modelo e manual \\
+    \bottomrule
+  \end{tabular}
+  \vfill
+  \textbf{Regra:} o manual da variante instalada prevalece sobre qualquer generalização desta tabela.
+  \note{Usar a tabela como roteiro de perguntas, não como substituto de especificação ou plano de manutenção.}
+\end{frame}
+
+\begin{frame}{Prática: modelos diferentes no mesmo header}
+  \begin{enumerate}
+    \item Selecionar modelos no aplicativo e registrar suas fontes.
+    \item Verificar interseção de pressão e setpoint comum.
+    \item Conferir demanda contra a FAD agregada e a modulação disponível.
+    \item Confirmar qualidade do ar, sequenciamento, retenção, isolamento e proteções.
+    \item Aplicar à frota simulada e comparar os resultados por unidade.
+  \end{enumerate}
+  \vfill
+  \begin{alertblock}{Compatibilidade preliminar}
+    A aceitação no aplicativo é uma triagem didática, não liberação de engenharia ou autorização de operação.
+  \end{alertblock}
+  \note{Testar um caso compatível e depois elevar o setpoint ou a demanda até produzir uma rejeição. Discutir qual requisito foi violado.}
+\end{frame}
+
+\slidepausa{prática integradora avançada e avaliação final.}

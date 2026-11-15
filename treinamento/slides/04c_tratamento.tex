@@ -1,0 +1,281 @@
+\section{Módulo 4C --- Admissão, tratamento e proteção}
+
+\begin{frame}{Bloco 4C --- Ar, tratamento e proteção \tempo{80 minutos}}
+  \textbf{Objetivo:} percorrer todos os elementos do ar admitido à distribuição, incluindo controle e segurança.
+  \begin{itemize}
+    \item Duto, filtro, silenciador e válvula de admissão.
+    \item Válvulas de bloqueio, retenção, \textit{blow-down} e PSV.
+    \item Aftercooler, separador, drenos e filtros coalescentes/de partículas.
+    \item Torres, válvulas de comutação e purga do PSA.
+    \item Vaso pulmão, bocais, suportes, \textit{header} e instrumentação.
+  \end{itemize}
+  \vfill
+  \textbf{Fixação:} prática de diagnóstico e questões 7 e 8.
+  \note{Tempo sugerido: 35 min de exposição/demonstração, 25 min de prática e 20 min de questões.}
+\end{frame}
+
+\begin{frame}{Instalação real: geração, reservação e tratamento}
+  \begin{columns}[T]
+    \column{0.57\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/comerciais/central_ar_comprimido.jpg}
+    \credito{Foto: Didier Homna, \href{https://commons.wikimedia.org/wiki/File:Centrale_air_comprim\%C3\%A9_7_bars_1200m3h.jpg}{Wikimedia Commons}, CC BY-SA 4.0; sem alterações.}
+    \column{0.43\textwidth}
+    \begin{itemize}
+      \item Localizar compressores, vasos, secadores, tubulação, drenos e painéis.
+      \item Comparar esta arquitetura lubrificada e com secadores frigoríficos ao sistema oil-free/PSA do curso.
+      \item Monitorar pressão, PDP, perda de carga, drenagem e sequenciamento.
+    \end{itemize}
+  \end{columns}
+  \note{A foto contém uma legenda original em francês. A instalação usa compressores lubrificados e secadores frigoríficos, não a arquitetura oil-free/PSA do curso.}
+\end{frame}
+
+\begin{frame}{Admissão: preparar e dosar o ar de entrada}
+  \small
+  \begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.0cm}}
+    \toprule
+    \textbf{Elemento} & \textbf{Função} & \textbf{Desvio característico} \\
+    \midrule
+    Duto e conexões & Conduzir o ar sem restrição ou entrada indevida & Vazamento, obstrução ou dano \\
+    Filtro de admissão & Reter partículas e proteger os rotores & $\Delta P$ aumenta; sucção e vazão caem \\
+    Silenciador & Atenuar pulsação e ruído de admissão & Obstrução adiciona perda de carga \\
+    Válvula de admissão & Modular a entrada entre carga e alívio & Travamento altera pressurização e consumo \\
+    \bottomrule
+  \end{tabular}
+  \vfill
+  \begin{block}{Ordem física}
+    Atmosfera $\rightarrow$ duto/filtro/silenciador $\rightarrow$ válvula de admissão $\rightarrow$ sucção LP.
+  \end{block}
+  \note{Comparar filtro obstruído com válvula parcialmente fechada: ambos restringem, mas a causa e a verificação são diferentes.}
+\end{frame}
+
+\begin{frame}{Válvulas: controlar, isolar, aliviar e proteger}
+  \begin{columns}[T]
+    \column{0.38\textwidth}
+    \centering
+    \includegraphics[width=0.82\textwidth]{figuras/fig_13_1_valvulas.pdf}
+    \credito{PSV esquemática; não é desenho de projeto.}
+    \column{0.62\textwidth}
+    \small
+    \begin{itemize}
+      \item \textbf{Admissão/controle:} modulam a entrada ou a capacidade.
+      \item \textbf{Bloqueio:} isolam trechos para manutenção.
+      \item \textbf{Retenção:} impedem refluxo da rede ou do vaso para o compressor.
+      \item \textbf{Blow-down:} despressurizam o volume interno no alívio e na partida em vazio.
+      \item \textbf{PSV:} proteção mecânica contra sobrepressão; não é válvula de regulagem rotineira.
+    \end{itemize}
+  \end{columns}
+  \note{Apontar corpo, mola e flanges da PSV. Qualquer teste ou intervenção segue o procedimento da instalação.}
+\end{frame}
+
+\slidepausa{aftercooler, separação, filtros e secador PSA.}
+
+\begin{frame}{Aftercooler: resfriar antes de separar e secar}
+  \begin{columns}[T]
+    \column{0.56\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/fig_14_1_aftercooler.pdf}
+    \credito{Trocador casco-tubo esquemático, com feixe exposto.}
+    \column{0.44\textwidth}
+    \begin{itemize}
+      \item Recebe o ar quente da descarga HP.
+      \item Remove calor por feixe de tubos e fluido refrigerante.
+      \item Reduz a temperatura antes dos filtros e do secador.
+      \item Favorece a condensação da umidade.
+      \item Incrustação ou água quente reduzem o resfriamento efetivo.
+    \end{itemize}
+  \end{columns}
+  \note{Apontar bocais de ar e água, cabeçote e espelho tubular. Relacionar à distinção de falha interna e condição externa da manhã.}
+\end{frame}
+
+\begin{frame}{Separador, dreno e filtros: remover contaminantes}
+  \begin{columns}[T]
+    \column{0.36\textwidth}
+    \centering
+    \includegraphics[width=0.75\textwidth]{figuras/fig_14_2_separador.pdf}
+    \column{0.64\textwidth}
+    \small
+    \begin{itemize}
+      \item \textbf{Separador ciclônico:} entrada tangencial, gotas na parede, ar pelo topo e líquido na base.
+      \item \textbf{Dreno automático:} remove condensado; aberto perde ar, fechado acumula água.
+      \item \textbf{Filtro coalescente:} reúne e retém aerossóis líquidos antes do PSA.
+      \item \textbf{Filtro de partículas:} retém sólidos e protege o leito e as válvulas.
+      \item \textbf{Perda de carga:} deve ser comparada na mesma condição de operação.
+    \end{itemize}
+  \end{columns}
+  \vfill
+  \begin{alertblock}{Efeito a jusante}
+    Dreno fechado ou separação deficiente pode carregar água para o secador e degradar o dessecante.
+  \end{alertblock}
+  \note{Apontar entrada, saída e dreno. Separador de condensado do ar não é o deaerador do circuito de óleo.}
+\end{frame}
+
+\begin{frame}{Secagem por adsorção: o ciclo PSA}
+  \small
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \centering
+    \includegraphics[height=0.58\textheight]{figuras/fig_15_1_psa.pdf}
+    \credito{Adaptado de Cmglee, Wikimedia Commons, CC BY-SA 4.0.}
+    \column{0.48\textwidth}
+    \begin{itemize}
+      \item O leito dessecante retém vapor d'água por adsorção.
+      \item Uma torre produz ar seco enquanto outra regenera.
+      \item A alternância entre produção, regeneração e resfriamento permite operação contínua.
+      \item Purga consome ar já comprimido: também é uma perda energética.
+    \end{itemize}
+  \end{columns}
+  \note{Distinguir PSA de simples filtragem: há capacidade limitada e necessidade de regeneração.}
+\end{frame}
+
+\begin{frame}{Secadores por adsorção em instalação real}
+  \begin{columns}[T]
+    \column{0.58\textwidth}
+    \centering
+    \includegraphics[width=0.96\textwidth]{figuras/comerciais/secadores_adsorcao.jpg}
+    \credito{Foto: Didier Homna, \href{https://commons.wikimedia.org/wiki/File:S\%C3\%A9cheurs_par_adsorption.jpg}{Wikimedia Commons}, CC BY-SA 4.0; sem alterações.}
+    \column{0.42\textwidth}
+    \begin{itemize}
+      \item Reconhecer pares de torres, filtros, manômetros, válvulas e painel.
+      \item Localizar purga, drenos e linhas de entrada/saída.
+      \item Cruzar PDP, $\Delta P$, estado das válvulas e tempo de ciclo.
+      \item Inspecionar vazamentos e comutação sem abrir torre pressurizada.
+    \end{itemize}
+  \end{columns}
+  \note{Comparar os dois conjuntos da foto. Não presumir modelo ou parâmetros não documentados na fonte.}
+\end{frame}
+
+\begin{frame}{Ponto de orvalho sob pressão (PDP)}
+  \begin{columns}[T]
+    \column{0.54\textwidth}
+    \textbf{Definição prática}
+    \begin{itemize}
+      \item Temperatura em que o vapor começa a condensar à pressão de trabalho.
+      \item No projeto do livro, a Classe 2 da ISO 8573-1 exige PDP $\le -40\,^{\circ}\text{C}$.
+      \item PDP menos negativo indica ar mais úmido e perda de qualidade.
+    \end{itemize}
+    \column{0.46\textwidth}
+    \begin{block}{Leitura operacional}
+      \begin{itemize}
+        \item PDP alto pode indicar breakthrough.
+        \item PDP deve ser avaliado junto de $\Delta P$, purga e condição de entrada.
+        \item O VAE pode complementar, mas não comprovar a causa sozinho.
+      \end{itemize}
+    \end{block}
+  \end{columns}
+  \note{Evitar interpretar o PDP como temperatura ambiente do secador.}
+\end{frame}
+
+\slidepausa{saturação, colmatagem, armazenamento e instrumentação.}
+
+\begin{frame}{Saturação não é sinônimo de colmatagem}
+  \small
+  \begin{tabular}{>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}p{4cm}}
+    \toprule
+    \textbf{Aspecto} & \textbf{Saturação / breakthrough} & \textbf{Colmatagem} \\
+    \midrule
+    Mecanismo & Capacidade de adsorção esgotada & Restrição física ao escoamento \\
+    Evidência principal & PDP aumenta & $\Delta P$ aumenta \\
+    Efeito possível & Vapor ultrapassa o leito & Canalização e maior perda de carga \\
+    Conduta & Avaliar regeneração e dessecante & Investigar e manter o leito com segurança \\
+    \bottomrule
+  \end{tabular}
+  \vfill
+  \begin{block}{Índice combinado}
+    $HI_{des}$ reúne perda de carga e PDP (Equação 15.14). Os mecanismos podem coexistir, mas não são iguais.
+  \end{block}
+  \note{Não propor aumento de purga ou temperatura como solução universal para colmatagem.}
+\end{frame}
+
+\begin{frame}{Vaso pulmão e distribuição: armazenar e priorizar}
+  \begin{columns}[T]
+    \column{0.36\textwidth}
+    \centering
+    \includegraphics[width=0.85\textwidth]{figuras/fig_16_1_vaso_pulmao.pdf}
+    \credito{Vaso pulmão esquemático; não é desenho de projeto.}
+    \column{0.64\textwidth}
+    \small
+    \begin{itemize}
+      \item \textbf{Casco e cabeças:} contêm o ar sob pressão.
+      \item \textbf{Bocais e tubulação:} conectam entrada, saída, PSV, dreno e instrumentos.
+      \item \textbf{Pernas/suportes:} transferem o peso à estrutura.
+      \item \textbf{Vaso pulmão:} amortecer variações e fornecer autonomia limitada.
+      \item \textbf{Header e válvulas de isolamento:} distribuem e priorizam emergência, processo e serviços.
+      \item \textbf{Amortecedor de pulsação:} quando presente, reduz o risco acústico na descarga.
+    \end{itemize}
+  \end{columns}
+  \note{Localizar todos os bocais e acessórios. Vaso e PSV são equipamentos de segurança; inspeção e intervenção seguem procedimento formal.}
+\end{frame}
+
+\begin{frame}{Instrumentação e controle: observar e atuar}
+  \centering
+  \includegraphics[width=0.63\textwidth]{figuras/fig_18_1_instrumentacao.pdf}
+  \vspace{0.2em}
+  \small
+  \begin{itemize}
+    \item Pressão, temperatura, vazão, PDP, vibração, posição de válvulas e grandezas elétricas.
+    \item Sensores alimentam indicação, alarmes, controle e diagnóstico; atuadores executam os comandos.
+    \item \textbf{Pontos A--I} localizam instrumentação; não confundir com os \textbf{nós termodinâmicos A--G}.
+  \end{itemize}
+  \note{Fechar o inventário físico ligando cada sensor ao componente cuja condição ele permite observar.}
+\end{frame}
+
+\begin{frame}{Instrumento real: manômetro Atlas Copco XAHS 347}
+  \begin{columns}[T]
+    \column{0.40\textwidth}
+    \centering
+    \includegraphics[width=0.88\textwidth]{figuras/comerciais/atlas_copco_xahs347_manometro.jpg}
+    \credito{Foto: Cjp24, \href{https://commons.wikimedia.org/wiki/File:Atlas_Copco_XAHS_347-pic4-Manometer.jpg}{Wikimedia Commons}, CC BY-SA 4.0; sem alterações.}
+    \column{0.60\textwidth}
+    \begin{itemize}
+      \item Ler a escala em \textbf{bar} e reconhecer a escala auxiliar em psi.
+      \item Observar a classe de exatidão 1,6 impressa no mostrador.
+      \item Comparar indicação local e transmissor no mesmo ponto e condição.
+      \item Investigar vibração do ponteiro, pulsação, vazamento ou dano sem ultrapassar o procedimento de isolamento.
+    \end{itemize}
+  \end{columns}
+  \note{O instrumento pertence a um compressor portátil Atlas Copco XAHS 347. Não usar a foto como padrão de calibração.}
+\end{frame}
+
+\begin{frame}{Prática guiada --- secador PSA e acessórios \tempo{20 minutos}}
+  \begin{enumerate}
+    \item Localizar torres, válvulas de comutação, purga, filtros, dreno e sensores.
+    \item Executar saturação do leito e observar PDP e, quando disponível, erro de reconstrução.
+    \item Contrastar com o cenário de aumento de perda de carga.
+    \item Identificar a variável decisiva em cada mecanismo.
+    \item Indicar a verificação segura necessária antes da manutenção.
+  \end{enumerate}
+  \vfill
+  \begin{alertblock}{Intervenção real}
+    Isolamento, bloqueio, despressurização e instruções do fabricante vêm antes de abrir qualquer torre.
+  \end{alertblock}
+  \note{Separar claramente PDP de perda de carga. Registrar quando ambos mudam.}
+\end{frame}
+
+\begin{frame}{Questão 7 --- indício de saturação}
+  \textbf{O que é compatível com saturação do leito dessecante?}
+  \vspace{1em}
+  \begin{itemize}
+    \item[a)] Queda da descarga HP abaixo do nominal, sem alteração do PDP.
+    \item[b)] Elevação do PDP, podendo haver aumento do erro de reconstrução do VAE.
+    \item[c)] Aumento da rotação e redução da corrente elétrica.
+    \item[d)] Queda da temperatura ambiente ao redor do secador.
+  \end{itemize}
+  \vfill
+  \tempo{Por que o VAE é evidência complementar, não prova isolada?}
+  \note{Gabarito: b. Saturação favorece a passagem de vapor e eleva o PDP.}
+\end{frame}
+
+\begin{frame}{Questão 8 --- conduta diante de colmatagem}
+  \textbf{Qual conduta é adequada diante de colmatagem excessiva do leito PSA?}
+  \vspace{0.6em}
+  \begin{itemize}
+    \item[a)] Aumentar a purga até eliminar a perda de carga.
+    \item[b)] Isolar e despressurizar conforme procedimento, inspecionar o leito e substituir o dessecante conforme o fabricante.
+    \item[c)] Elevar indefinidamente a temperatura de regeneração.
+    \item[d)] Reduzir a pressão da planta sem investigar a restrição.
+  \end{itemize}
+  \vfill
+  \tempo{Justificar por que purga e temperatura não removem a restrição.}
+  \note{Gabarito: b. Colmatagem exige manutenção do leito sob procedimento seguro.}
+\end{frame}

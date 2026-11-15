@@ -4537,3 +4537,140 @@ o layout corrigido e foram reinspecionados. As somas conferem 360 + 360 = 720
 minutos. `README.md` e `CONTEXTO_kimi.md` foram sincronizados.
 
 **Nada commitado** — regra permanente, aguardando aprovação do autor na hora.
+
+
+## Tarde de elementos de máquina, módulos, pausas e referências comerciais (15/11/2026)
+
+Pedido do autor: reorganizar a tarde do treinamento para cobrir todos os
+elementos de máquina dos compressores; separar o Beamer em arquivos por módulo;
+prever pausas de 10--15 minutos por hora e documentá-las em arquivo próprio;
+continuar, em paralelo, a melhoria das figuras de acessórios e demais itens com
+as skills e os MCPs disponíveis.
+
+Pedido adicional: dar tangibilidade ao livro e ao treinamento com exemplos de
+equipamentos e componentes já existentes em sistemas comerciais de Atlas Copco,
+Ingersoll Rand, Gardner Denver, HBR e outros fabricantes, usando imagens reais
+com a fonte imediatamente abaixo. A finalidade declarada é capacitar operadores
+e mantenedores no reconhecimento dos equipamentos, na inspeção e no
+monitoramento preditivo, ligando cada imagem às tecnologias e aos mecanismos de
+falha estudados.
+
+**Decisões e limites de execução:** as imagens reais devem ter licença livre ou
+autorização explícita verificada na página de origem; citação de fonte não
+substitui direito de reprodução. Cada inclusão deve registrar fabricante, modelo
+quando documentado, autor/titular, URL e licença, sem sugerir endosso dos
+fabricantes nem equivalência entre construções distintas. As figuras e fotos
+devem responder a uma pergunta de operação ou manutenção e indicar componente,
+função, ponto de inspeção, mecanismo de falha e evidência monitorável. A manhã
+do treinamento foi preservada; a tarde foi reorganizada nos blocos 4A
+(estrutura, apoio e vedação), 4B (acionamento, lubrificação e refrigeração) e
+4C (admissão, tratamento e proteção). O conteúdo permanece com 720 minutos e
+recebe 120 minutos de pausas, totalizando 840 minutos. O Beamer foi separado em
+nove arquivos sob `treinamento/slides/`, e o roteiro detalhado fica em
+`treinamento.md`.
+
+**Implementado e verificado:** o Beamer foi dividido em nove arquivos sob
+`treinamento/slides/` e recebeu doze slides de pausa de 10 minutos. São 90
+slides no total; o plano tem 10 páginas. O detalhamento dos horários, módulos,
+pausas e fontes está em `treinamento.md`. A tarde cobre o inventário completo
+do pacote e liga componente, função, falha e evidência de monitoramento.
+
+Foram incluídas sete imagens comerciais no Volume II e no treinamento, todas
+inspecionadas e com autor, fonte e licença junto à figura: rotores Lysholm
+(Motorhead, CC BY-SA 2.5); airend Airpol ASU (Airpol PPS, CC BY-SA 4.0);
+aplicação móvel GHH RAND/Ingersoll Rand (Wiki-wiki-user, CC BY-SA 4.0); unidade
+histórica Gardner Denver sobre skid (The Greater Southwestern Exploration
+Company, CC BY 2.0); central de ar comprimido e secadores por adsorção (Didier
+Homna, CC BY-SA 4.0); e manômetro Atlas Copco XAHS 347 (Cjp24, CC BY-SA 4.0).
+Não foi encontrada fotografia HBR com licença livre verificada nesta seleção;
+nenhum material protegido foi reproduzido. As diferenças entre equipamentos
+lubrificados/isento de óleo, secadores frigoríficos/PSA e aplicações móveis ou
+históricas e o trem de referência ficaram explícitas.
+
+**Verificação:** apresentação e plano compilados 3×, sem erros, referências
+indefinidas ou overfull/underfull hbox; todos os 90 slides e as 10 páginas foram
+inspecionados, com correções na agenda, no circuito de óleo, na central real e
+na instrumentação. Volume II compilado 3×: 223 páginas, 228 equações, 35 figuras,
+36 overfulls (máx. 2,01 pt), mantendo o baseline. Edição Completa regenerada e
+compilada 3×: 339 páginas, 88 referências, 38 overfulls (máx. 4,79 pt), também
+no baseline. Nomenclatura `--check` sem escrita e outline da edição combinada
+verificado. As páginas das sete figuras foram inspecionadas no avulso e na
+edição combinada. A melhoria das demais ilustrações permanece como frente
+contínua, usando as skills e os MCPs quando uma nova geometria ou render for
+necessário.
+
+**Commit pendente** — regra permanente, aguardando aprovação do autor na hora.
+
+
+## Treinamento ampliado, fabricantes e prospecção Manus (15/11/2026)
+
+O autor pediu que as interações continuem sendo registradas nos arquivos `.md`
+e que a absorção pelos alunos tenha prioridade sobre o limite de tempo. O
+treinamento foi reconfigurado para três encontros e 16 horas de conteúdo, com
+2 h 40 min de pausas, totalizando 18 h 40 min. O terceiro encontro contém
+revisão espaçada, oficina de reconhecimento comercial, clínica de monitoramento
+preditivo, prática multicausal e avaliação final.
+
+Pedido adicional: acrescentar ao livro e ao treinamento módulos que expliquem
+diferenças de projeto, operação e manutenção entre os principais fabricantes.
+A pesquisa passou a usar páginas oficiais Atlas Copco ZR/ZT, Ingersoll Rand
+Sierra/Nirvana, Gardner Denver Ultima, Kaeser CSG/DSG/FSG e HBR. As comparações
+devem ser por família/modelo e aplicação, sem transformar marca em regra geral,
+sem copiar alegações comerciais como fatos independentes e sem recomendar
+intervalos de manutenção fora do manual da versão instalada. HBR deve ser
+identificada como distribuidora/integradora quando for o caso, não como
+fabricante do airend sem fonte.
+
+Pedido de coleta: extrair do Manus, aberto no Chrome, as demais informações
+prospectadas sobre compressores de parafuso e centralizá-las no projeto. Foi
+criada `prospeccao/manus/` e copiado o relatório local já existente. A sessão
+principal do Chrome não oferece depuração remota; a única sessão acessível
+pertence a outro aplicativo. Não se leu cookies, não se contornou autenticação
+e não se reiniciou o navegador. O restante da conversa on-line depende de
+exportação para essa pasta.
+
+Pedido para o aplicativo: oferecer seleção de modelos comerciais e permitir
+modelos diferentes ligados ao mesmo header, somente quando atendidos os
+requisitos técnicos de compatibilidade. A implementação deve validar faixa de
+pressão e setpoint comum, capacidade e faixa de modulação, qualidade do ar após
+tratamento, estratégia de controle/sequenciamento e acessórios de isolamento,
+retenção e proteção. Não basta somar FAD. O catálogo deve guardar fonte oficial,
+modelo, versão/data consultada e limites dos dados. A mesma regra deve ser
+explicada no livro e praticada no treinamento. Implementação e verificação em
+andamento nesta sessão.
+
+
+## Comparação de fabricantes e frota mista — entrega verificada (15/11/2026)
+
+Em continuidade às interações anteriores, foi acrescentado ao treinamento um
+módulo de 60 minutos sobre diferenças de projeto, operação e manutenção das
+famílias Atlas Copco ZR/ZT, Ingersoll Rand Sierra/Nirvana, Gardner Denver Ultima
+e Kaeser CSG/i.HOC, com o papel de distribuidora/integradora da HBR explicitado.
+Cada tópico tem fonte oficial e data de consulta. O módulo está no Capítulo 30,
+no plano e em `treinamento/slides/08_fabricantes.tex`.
+
+O treinamento final tem **17 h de conteúdo + 2 h 50 min de pausas = 19 h 50
+min**, em três encontros de 420, 370 e 400 minutos. A apresentação tem **110
+slides** (84 anteriores de conteúdo mais 9 novos de fabricantes, com 17 pausas),
+organizada em 11 arquivos modulares. O plano tem 11 páginas. O Volume II tem 225
+páginas, 228 equações e 35 figuras; a Edição Completa tem 341 páginas e 88
+referências. Todos compilaram 3×, sem erros/refs quebradas; slides e plano têm 0
+overfull hbox/vbox; Volume II e Enciclopédia preservam os baselines de 36 e 38
+overfulls. O Capítulo 30 foi inspecionado no avulso e na edição combinada.
+
+O catálogo compartilhado `catalogo/compressores_comerciais.json` contém quatro
+modelos com dados e fontes: Atlas Copco ZT 75 VSD-10.4, Ingersoll Rand Nirvana
+SH75, Gardner Denver Ultima U75 e Kaeser CSG 75 A T-8.6. Python e Rust validam
+setpoint comum, interseção de pressão, demanda × FAD, qualidade do ar,
+sequenciamento, retenção, isolamento e proteção antes de aplicar modelos à frota.
+A seleção altera identificação/capacidade, sem inferir geometria do airend. A
+compatibilidade é triagem didática, não liberação de engenharia.
+
+**Verificação dos apps:** Python `pytest tests/ -q` = **122 passed**; Rust
+`cargo test --workspace` passou, incluindo **50 testes no sim_core**. Streamlit
+`AppTest` executou sem exceções e encontrou o seletor comercial. A API Rust foi
+executada de verdade: catálogo com 4 modelos; POST com os quatro no mesmo header
+foi aceito e gerou 4 unidades identificadas; setpoint de 12 bar foi rejeitado.
+O servidor de teste foi encerrado. Temporários de inspeção removidos.
+
+**Commit pendente** — aguardando aprovação do autor na hora.
