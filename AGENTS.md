@@ -26,6 +26,8 @@ CAD paramétrico de rotores de parafuso (`cad/pecas/`).
    - `analise-estrutural` — resistência/rigidez/fadiga de peças, conta de mão × FEA
    - `mecanica-equipamentos-rotativos` — prática industrial de máquinas rotativas
      (perfis de rotor, folgas, deflexão, normas) — julgar desenhos de rotores
+   - `desenho-tecnico-mecanico` — engenharia e representação de figuras 2D/3D:
+     vistas, cortes, cotas, hierarquia visual e validação no PDF
    - `developing-with-streamlit` — app Python Streamlit
 
 ## Regras permanentes
@@ -52,4 +54,10 @@ CAD paramétrico de rotores de parafuso (`cad/pecas/`).
 - `freecad` / `freecad-mechanical` (`tools/freecad-mcp/`, portas
   9877/9878) — CAD paramétrico; staging de arquivos via
   `~/snap/freecad/common/freecad-mcp/io/` (snap strict não lê $HOME).
+- `freecad-robust` / `freecad-neka` — servidores externos em
+  `.tools/mcp/venvs/`; ambos usam a porta 9875, então não iniciar suas pontes
+  simultaneamente. O Robust usa XML-RPC e pareamento no perfil versionado do snap.
+- `blender-ahuja` (porta 9876) / `blender-sandra` (headless) — cena viva ou
+  automação em lote; não iniciar dois servidores para a mesma instância do Blender.
+- `cad-text-to-cad` — viewer e fluxos `cad` locais; telemetria desativada.
 - `blender-mcp` — cena Blender viva (GUI aberta).

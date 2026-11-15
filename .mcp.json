@@ -10,11 +10,53 @@
     },
     "freecad": {
       "type": "stdio",
-      "command": "/home/mejias/Documentos/Compressores/tools/freecad-mcp/run.sh"
+      "command": "/home/mejias/Documentos/Projetos/Software/Compressores/tools/freecad-mcp/run.sh"
     },
     "freecad-mechanical": {
       "type": "stdio",
-      "command": "/home/mejias/Documentos/Compressores/tools/freecad-mcp/run-mechanical.sh"
+      "command": "/home/mejias/Documentos/Projetos/Software/Compressores/tools/freecad-mcp/run-mechanical.sh"
+    },
+    "freecad-robust": {
+      "type": "stdio",
+      "command": "/home/mejias/Documentos/Projetos/Software/Compressores/.tools/mcp/venvs/robust/bin/freecad-mcp",
+      "env": {
+        "HOME": "/home/mejias/snap/freecad/2904",
+        "FREECAD_MODE": "xmlrpc",
+        "FREECAD_SOCKET_HOST": "localhost",
+        "FREECAD_XMLRPC_PORT": "9875"
+      }
+    },
+    "freecad-neka": {
+      "type": "stdio",
+      "command": "/home/mejias/Documentos/Projetos/Software/Compressores/.tools/mcp/venvs/neka/bin/freecad-mcp"
+    },
+    "blender-ahuja": {
+      "type": "stdio",
+      "command": "/home/mejias/Documentos/Projetos/Software/Compressores/.tools/mcp/venvs/blender-ahuja/bin/mcp-for-blender",
+      "env": {
+        "BLENDER_HOST": "localhost",
+        "BLENDER_PORT": "9876",
+        "BLENDER_MCP_SAFE_MODE": "1",
+        "DISABLE_TELEMETRY": "true"
+      }
+    },
+    "blender-sandra": {
+      "type": "stdio",
+      "command": "/home/mejias/Documentos/Projetos/Software/Compressores/.tools/mcp/venvs/blender-sandra/bin/blender-mcp",
+      "args": ["--stdio"],
+      "env": {
+        "BLENDER_EXECUTABLE": "/snap/bin/blender"
+      }
+    },
+    "cad-text-to-cad": {
+      "type": "stdio",
+      "command": "/home/mejias/Documentos/Projetos/Software/Compressores/.tools/mcp/venvs/text-to-cad/bin/cad-mcp",
+      "env": {
+        "CAD_INSTALL_CHANNEL": "kimi-code",
+        "DO_NOT_TRACK": "1",
+        "CADGEN_TELEMETRY": "0",
+        "CADGEN_UPDATE_CHECK": "0"
+      }
     }
   }
 }

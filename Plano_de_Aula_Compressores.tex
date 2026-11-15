@@ -1,0 +1,269 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{cmap}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[expansion=false]{microtype}
+\usepackage[brazilian]{babel}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\input{treinamento_comum.tex}
+
+\geometry{margin=2.2cm,headheight=15pt}
+\setlength{\emergencystretch}{1em}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=black,
+  pdftitle={Plano de Aula — Compressores de Parafuso Oil-Free},
+  pdfauthor={Marcelo Moreira Mejias},
+  pdfsubject={Trilha didática de anatomia, operação e diagnóstico causal},
+  pdfkeywords={compressores, plano de aula, diagnóstico, operadores, manutenção}
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Plano de Aula --- Compressores de Parafuso}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\title{\textbf{Plano de Aula}\\[0.4em]
+\Large Compressores de Parafuso Isentos de Óleo:\\
+Anatomia, Operação e Diagnóstico Causal}
+\author{Engenheiro Marcelo Moreira Mejias, M.Sc.}
+\date{\today}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\clearpage
+
+\section{Identificação e enquadramento}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4cm}>{\raggedright\arraybackslash}X}
+\textbf{Carga horária pedagógica} & \CargaHorariaTreinamento, em \DuracaoEncontros. \\
+\textbf{Público-alvo} & Operadores, técnicos de manutenção e profissionais em formação que atuam com sistemas de ar comprimido. \\
+\textbf{Formato} & Exposição dialogada, demonstração, prática guiada nos simuladores Python e Rust, estudos de caso em equipe e avaliação comentada. \\
+\textbf{Referência principal} & Volume II da coleção \textit{Enciclopédia de Máquinas Rotodinâmicas}, especialmente os Capítulos 2, 3, 5, 8--10, 15, 18, 28--30 e o Apêndice A. \\
+\textbf{Duração da jornada sugerida} & Dois encontros de 6 horas pedagógicas, com almoço e intervalos não computados nos 720 minutos de atividades. \\
+\textbf{Natureza da avaliação} & Avaliação formativa e verificação de aprendizagem. Não constitui certificação normativa nem autorização para intervenção em equipamento real. \\
+\end{tabularx}
+
+\subsection{Competência geral}
+
+Interpretar o compressor de parafuso duplo isento de óleo como um sistema integrado, relacionando construção, caminho do ar, parâmetros termodinâmicos e sintomas de degradação para formular diagnósticos causais fundamentados e ações seguras.
+
+\subsection{Objetivos de aprendizagem}
+
+Ao final do encontro, espera-se que cada participante consiga:
+\begin{enumerate}
+  \item identificar os rotores macho e fêmea, as engrenagens de sincronismo, os mancais e os dois estágios de compressão;
+  \item explicar por que a vedação entre rotores depende de perfis conjugados e folgas projetadas, sem filme de óleo na câmara de compressão;
+  \item percorrer os nós termodinâmicos A--G, da atmosfera ao vaso pulmão, indicando a função de filtro, LP, intercooler, HP, aftercooler, separador e secador PSA;
+  \item distinguir incrustação do intercooler de elevação da temperatura da água de resfriamento pela leitura conjunta de efetividade e condições de contorno;
+  \item relacionar ponto de orvalho sob pressão, saturação e perda de carga do leito dessecante à qualidade do ar;
+  \item formular uma hipótese causal, confrontá-la com pelo menos uma alternativa e propor ação compatível com as evidências e com a segurança operacional.
+\end{enumerate}
+
+\subsection{Pré-requisitos e avaliação diagnóstica inicial}
+
+Não se exige conhecimento prévio de inteligência artificial ou programação. Recomenda-se familiaridade com grandezas básicas de pressão, temperatura, vazão, corrente elétrica e vibração. Na abertura, sem atribuição de nota, o instrutor apresenta três perguntas para mapear a experiência da turma:
+\begin{itemize}
+  \item O que impede o contato entre os rotores de uma máquina isenta de óleo?
+  \item Por que existe um resfriador entre os estágios LP e HP?
+  \item Uma temperatura de descarga elevada é suficiente para identificar a causa da falha?
+\end{itemize}
+As respostas iniciais devem ser registradas e retomadas no encerramento, para tornar visível o avanço conceitual.
+
+\section{Preparação do instrutor}
+
+\subsection{Material e ambiente}
+
+\begin{itemize}
+  \item Computador do instrutor, projetor e estações para duplas ou trios; sugere-se uma estação para cada dois ou três participantes.
+  \item PDFs de \texttt{compressores.pdf}, \texttt{Enciclopedia\_Completa.pdf} e deste plano disponíveis localmente.
+  \item Aplicativo Rust iniciado por \texttt{cargo run --bin compressor2} no diretório \texttt{compressor2/}, acessível em \texttt{http://localhost:8080}.
+  \item Alternativamente, aplicativo Python iniciado por \texttt{venv/bin/streamlit run app.py} no diretório \texttt{aplicativo/}, acessível em \texttt{http://localhost:8501}.
+  \item Figuras 2.1, 2.2, 3.1, 5.1, 9.1, 10.1, 15.1 e A.1 do Volume II, além de uma folha de registro por equipe.
+  \item Questionários e gabarito do Capítulo 30 disponíveis para consulta do instrutor. O progresso exibido pelos aplicativos é local à sessão; os resultados formais devem ser registrados separadamente.
+\end{itemize}
+
+\subsection{Verificação prévia}
+
+Antes da aula, o instrutor deve executar um caso de cada família --- folga LP, desgaste mecânico, incrustação do intercooler, perturbação térmica externa, saturação do secador e vazamento por PSV --- e confirmar que as telas de trilha didática, diagnóstico e treinamento estão operacionais. Os valores exibidos são sintéticos e servem ao ensino de relações causais; não substituem limites do fabricante, procedimentos da instalação ou dados reais de comissionamento.
+
+\subsection{Conduta de segurança}
+
+Toda atividade prática ocorre em simulação. Nenhuma proposta de ajuste deve ser aplicada diretamente a uma máquina real. Discussões sobre PSV, despressurização, abertura de torre ou substituição de dessecante devem sempre remeter aos procedimentos de isolamento, bloqueio e etiquetagem, permissão de trabalho, verificação de energia residual e instruções do fabricante vigentes na instalação.
+
+\section{Sequência didática de 720 minutos}
+
+A Tabela~\ref{tab:cronograma} distribui os cinco módulos e as atividades avaliativas em dois encontros de 360 minutos. Os intervalos são administrados fora dos tempos indicados.
+
+\begin{table}[h!tbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.5cm}>{\centering\arraybackslash}p{1.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.1cm}}
+\toprule
+\textbf{Etapa} & \textbf{Tempo} & \textbf{Atividade principal} & \textbf{Evidência de aprendizagem} \\
+\midrule
+\multicolumn{4}{l}{\textbf{Primeiro encontro --- 6 horas pedagógicas}} \\
+\CronogramaDiaUm
+\midrule
+\textbf{Total do primeiro encontro} & \textbf{360 min} & & \\
+\midrule
+\multicolumn{4}{l}{\textbf{Segundo encontro --- 6 horas pedagógicas}} \\
+\CronogramaDiaDois
+\midrule
+\textbf{Total do segundo encontro} & \textbf{360 min} & & \\
+\midrule
+\textbf{Total geral} & \textbf{720 min} & \textbf{Doze horas pedagógicas.} & \\
+\bottomrule
+\end{tabularx}
+\caption[Cronograma do treinamento de doze horas]{Cronograma do treinamento de doze horas, distribuído em dois encontros de seis horas, com cinco módulos, prática integradora e avaliação final.}
+\label{tab:cronograma}
+\end{table}
+\clearpage
+
+\section{Procedimentos de ensino}
+
+\subsection{Abertura --- 30 minutos}
+
+Apresentar o sistema como uma cadeia de geração, tratamento, armazenamento e gestão. Explicar que o objetivo não é decorar valores de alarme, mas aprender a ligar mecanismo físico, assinatura observável e decisão. Aplicar as três perguntas diagnósticas e combinar o critério de trabalho: toda conclusão deve citar evidências, uma hipótese alternativa e os limites da inferência.
+
+\subsection{Módulo 1 --- Anatomia dos rotores --- 100 minutos}
+
+\textbf{Exposição e demonstração (35 min).} Utilizar as Figuras 2.1, 3.1 e A.1 para apresentar lóbulos convexos, cavidades, sentidos de rotação, câmaras de compressão e perfis conjugados. Mostrar que o ar é deslocado axialmente após o fechamento da admissão e que a redução de volume ocorre sem injeção de óleo. Relacionar a Equação 9.3 ao aumento de recirculação quando a folga cresce.
+
+\textbf{Prática guiada (35 min).} Executar a condição de referência e o cenário de desgaste de folgas LP. Cada equipe registra variações de vazão efetiva, temperatura de descarga, potência ou corrente e vibração. Perguntar quais variáveis sustentam a hipótese e por que vibração quase normal não exclui desgaste de folga.
+
+\textbf{Fixação (30 min).} Aplicar as questões 1 e 2 do Capítulo 30, corrigir comentando as alternativas incorretas e retomar a diferença entre vedação geométrica e ausência de contato.
+
+\subsection{Módulo 2 --- Engrenagens de sincronismo e transmissão --- 85 minutos}
+
+\textbf{Exposição (30 min).} Explicar que as engrenagens mantêm a fase angular entre macho e fêmea sem transmitir torque por contato entre os rotores. Relacionar desgaste de dentes e mancais a perdas parasitas, temperatura do óleo, corrente e vibração. Distinguir a representação agregada por eficiência mecânica no simulador da análise detalhada de cada dente.
+
+\textbf{Prática (30 min).} Comparar referência e desgaste mecânico, exigindo que a equipe separe sintomas de causa e indique qual inspeção complementar seria necessária. Evitar concluir quebra de dente apenas por aumento de vibração global.
+
+\textbf{Fixação (25 min).} Aplicar as questões 3 e 4 e discutir por que perda de fase é mais crítica que uma simples redução de eficiência.
+
+\subsection{Módulo 3 --- Estágios LP e HP e intercooler --- 115 minutos}
+
+\textbf{Percurso do ar (35 min).} Reconstruir no quadro os nós A--G: atmosfera; sucção LP após filtro; descarga LP; sucção HP após intercooler; descarga HP; saída do aftercooler e tratamento; vaso pulmão e rede. Localizar pressão e temperatura relevantes em cada transição.
+
+\textbf{Prática comparativa (50 min).} Metade das equipes executa incrustação do intercooler e a outra metade elevação da temperatura da água de resfriamento. As equipes trocam os registros e preenchem quatro colunas: temperatura de entrada da água, efetividade, temperatura de sucção HP e consumo. A conclusão deve distinguir degradação interna de condição de contorno externa pelas Equações 10.3--10.5.
+
+\textbf{Fixação (30 min).} Aplicar as questões 5 e 6 e corrigir a ideia equivocada de que sintomas térmicos semelhantes implicam a mesma causa.
+
+\subsection{Módulo 4 --- Secador PSA e qualidade do ar --- 75 minutos}
+
+\textbf{Exposição (25 min).} Apresentar adsorção, regeneração e rodízio de torres. Definir ponto de orvalho sob pressão e retomar a Classe 2 da ISO 8573-1 no contexto do projeto do livro. Distinguir saturação, quando o vapor ultrapassa o leito, de colmatagem, quando a perda de carga aumenta. Relacionar ambas ao índice de saúde do dessecante da Equação 15.14.
+
+\textbf{Prática (25 min).} Executar saturação do leito e observar PDP e erro de reconstrução quando disponível. Contrastar com o cenário de aumento de perda de carga. A equipe deve indicar a variável decisiva em cada caso e a ação segura de verificação.
+
+\textbf{Fixação (25 min).} Aplicar as questões 7 e 8, enfatizando que aumentar purga ou temperatura sem diagnóstico pode mascarar o mecanismo e agravar perdas.
+
+\subsection{Módulo 5 --- Diagnóstico causal --- 100 minutos}
+
+\textbf{Método (25 min).} Apresentar a sequência: confirmar o ponto de operação; listar desvios; localizar o subsistema mais a montante que os explica; formular pelo menos duas hipóteses; buscar evidência que as separe; só então propor ação. Exemplificar com folga LP, filtro obstruído e PSV parcialmente aberta.
+
+\textbf{Casos cegos em equipe (50 min).} Cada equipe recebe um caso do aplicativo e registra sintomas, hipótese principal, hipótese alternativa, teste discriminador e ação recomendada. O instrutor pergunta ``que evidência mudaria sua conclusão?'' antes de revelar o mecanismo.
+
+\textbf{Discussão e fixação (25 min).} Aplicar as questões 9 e 10 e comparar os pareceres. Valorizar a rejeição fundamentada de alternativas, não apenas o acerto do nome da falha.
+
+\subsection{Prática integradora --- 110 minutos}
+
+Organizar três estações de 30 minutos, seguidas de 20 minutos de discussão coletiva:
+\begin{enumerate}
+  \item \textbf{Estação térmica:} incrustação do intercooler versus perturbação da água;
+  \item \textbf{Estação mecânica:} folga LP versus perda de eficiência mecânica;
+  \item \textbf{Estação de processo:} filtro, PSV e secador, com seleção de um caso pelo instrutor.
+\end{enumerate}
+Em cada rodada, uma pessoa opera, outra registra e outra questiona a causalidade; os papéis mudam na estação seguinte. A ficha só está completa quando contém dados de referência, desvios, duas hipóteses, teste discriminador, conclusão, ação segura e limitação da simulação.
+
+\subsection{Revisão entre os encontros --- 30 minutos}
+
+Reservar 30 minutos no final do primeiro encontro para retomar os conceitos, esclarecer dúvidas e aplicar um exercício curto de transição: apresentar uma condição térmica e pedir que cada equipe formule duas hipóteses e o teste discriminador. Se os encontros ocorrerem em dias diferentes, indicar a mesma ficha como atividade de revisão antes do segundo dia.
+
+\subsection{Avaliação final e encerramento --- 75 minutos}
+
+Na avaliação individual de 45 minutos, apresentar um caso inédito para a turma, sem exigir memorização de valores. O participante deve entregar um parecer com diagnóstico mais provável, três evidências, uma alternativa rejeitada, um teste complementar e uma ação segura. Nos 30 minutos finais, comentar a solução, repetir as três perguntas da abertura e solicitar uma síntese individual: ``qual sintoma isolado você deixou de interpretar como diagnóstico suficiente?''
+
+\section{Avaliação da aprendizagem}
+
+A avaliação combina questionários, prática e parecer final. A Tabela~\ref{tab:avaliacao} apresenta uma ponderação pedagógica sugerida; ela pode ser adaptada à política de treinamento da organização.
+
+\begin{table}[h!tbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4cm}>{\centering\arraybackslash}p{2cm}>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Componente} & \textbf{Peso} & \textbf{Critério} \\
+\midrule
+\AvaliacaoDetalhada
+\bottomrule
+\end{tabularx}
+\caption[Componentes da avaliação]{Componentes e pesos sugeridos para a avaliação da aprendizagem.}
+\label{tab:avaliacao}
+\end{table}
+
+Como referência pedagógica, considera-se aproveitamento satisfatório a pontuação geral igual ou superior a 70\%, desde que o parecer final não proponha violação deliberada de segurança. Nos questionários individuais de duas questões, o limiar de 70\% implementado nos aplicativos exige duas respostas corretas: um acerto corresponde a 50\%. Esse resultado deve orientar revisão e nova tentativa, não ser usado isoladamente como medida de competência profissional.
+
+\subsection{Rubrica das fichas práticas}
+
+Atribuir de 0 a 2 pontos a cada critério: 0 = ausente ou incorreto; 1 = parcialmente fundamentado; 2 = completo e fundamentado.
+\begin{itemize}
+  \item identificação dos desvios em relação à referência;
+  \item formulação de duas hipóteses fisicamente plausíveis;
+  \item escolha de teste ou variável capaz de separar as hipóteses;
+  \item coerência entre conclusão, evidências e ação;
+  \item reconhecimento de segurança e dos limites do modelo.
+\end{itemize}
+Converter a soma dos dez pontos para percentual e aplicá-la ao peso da prática integradora.
+
+\section{Gabarito comentado dos questionários}
+
+\begin{enumerate}
+  \GabaritoQuestoesUmCinco
+  \GabaritoQuestoesSeisDez
+\end{enumerate}
+
+\section{Recuperação, acessibilidade e continuidade}
+
+Participantes que não atingirem o aproveitamento esperado devem repetir o módulo correspondente com mediação e refazer um caso semelhante com dados diferentes. As explicações não devem depender apenas de cor, áudio ou resposta oral: disponibilizar enunciados e gráficos em formato legível, permitir tempo adicional de leitura e oferecer a ficha impressa. Quando não houver uma estação por equipe, o instrutor pode projetar os casos e manter os mesmos papéis de operação, registro e questionamento distribuídos entre os participantes.
+
+Após o encontro, registrar presença, resultados, dificuldades recorrentes e necessidade de revisão. Como atividade de continuidade, cada participante pode analisar um caso histórico autorizado da instalação, sem expor dados sensíveis, utilizando a mesma ficha causal e distinguindo medição real de suposição.
+
+\appendix
+\section{Ficha de diagnóstico para impressão}
+
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}X}
+\textbf{Equipe / participante:} & \vspace{1em} \\
+\textbf{Caso e ponto de operação:} & \vspace{2em} \\
+\textbf{Dados da condição de referência:} & \vspace{3em} \\
+\textbf{Desvios observados:} & \vspace{4em} \\
+\textbf{Hipótese principal e mecanismo físico:} & \vspace{4em} \\
+\textbf{Hipótese alternativa:} & \vspace{3em} \\
+\textbf{Teste discriminador:} & \vspace{3em} \\
+\textbf{Conclusão e evidências:} & \vspace{4em} \\
+\textbf{Ação segura recomendada:} & \vspace{4em} \\
+\textbf{Limitações da simulação e dados complementares:} & \vspace{4em} \\
+\end{tabularx}
+
+\section{Referência rápida dos caminhos do ar e da falha}
+
+\begin{itemize}
+  \item \textbf{Caminho normal:} A (atmosfera) $\rightarrow$ filtro $\rightarrow$ B (sucção LP) $\rightarrow$ C (descarga LP) $\rightarrow$ intercooler $\rightarrow$ D (sucção HP) $\rightarrow$ E (descarga HP) $\rightarrow$ aftercooler e separador $\rightarrow$ F (tratamento) $\rightarrow$ secador PSA $\rightarrow$ G (vaso pulmão e rede).
+  \item \textbf{Folga LP:} recirculação e temperatura aumentam; eficiência volumétrica e vazão útil diminuem; vibração pode permanecer pouco alterada.
+  \item \textbf{Incrustação do intercooler:} efetividade cai e sucção HP aquece; verificar se a água de entrada permaneceu estável.
+  \item \textbf{Perturbação externa de água:} temperatura da água sobe; a efetividade do trocador pode permanecer próxima da referência.
+  \item \textbf{Desgaste mecânico:} perdas, temperatura de óleo e vibração podem aumentar; confirmar por inspeção e análise específica.
+  \item \textbf{Saturação PSA:} PDP aumenta; \textbf{colmatagem PSA:} perda de carga aumenta. Os mecanismos podem coexistir, mas não são sinônimos.
+  \item \textbf{PSV parcialmente aberta:} perda contínua de ar, dificuldade de sustentar pressão e consumo elevado; isolar a hipótese de aumento real da demanda.
+\end{itemize}
+
+\end{document}

@@ -167,11 +167,13 @@ Este é, portanto, um livro para ser lido de duas formas. Como referência técn
 	\textbf{Nota histórica:} O termo foi cunhado por Michael Grieves em 2002, num curso de Gerenciamento do Ciclo de Vida do Produto (PLM) na University of Michigan, como um modelo virtual espelhando um sistema físico ao longo de todo o seu ciclo de vida \cite{grieves}. O conceito ganhou tração industrial a partir de 2012, quando a NASA e a U.S. Air Force o formalizaram como paradigma para gêmeos de veículos aeroespaciais de alta criticidade, unindo modelos físicos de alta fidelidade a dados de voo em tempo real para prognóstico estrutural \cite{glaessgen}; na manufatura, Tao e colaboradores sistematizaram a integração do gêmeo com dados massivos de projeto, produção e serviço \cite{tao} — mesma lógica aplicada aqui à criticidade operacional offshore.
 
 	\subsection{\textbf{Estrutura do Documento e Abordagem Metodológica}}
-	Este documento é organizado em duas partes deliberadamente sequenciais, e essa ordem — física e falhas primeiro, inteligência artificial depois — não é uma escolha editorial arbitrária: é uma decisão metodológica que condiciona a confiabilidade de tudo o que vem a seguir.
+	Este documento é organizado em quatro partes deliberadamente sequenciais, e essa ordem — física e falhas primeiro, inteligência artificial depois — não é uma escolha editorial arbitrária: é uma decisão metodológica que condiciona a confiabilidade de tudo o que vem a seguir.
 
 	\begin{enumerate}
 		\item \textbf{Parte I — O Compressor e Seus Elementos (Capítulos 2 a 18):} Cada capítulo desmonta um subconjunto do trem de compressão — rotores, trem de potência, sistema elétrico, lubrificação, estágios LP e HP, intercooler, aftercooler, secagem PSA, distribuição e armazenamento — e o trata sob três lentes aplicadas de forma consistente: primeiro o \textbf{elemento de máquina} em si (o que é, sua função, seus acessórios); depois a \textbf{modelagem termodinâmica e mecânica} que rege seu comportamento em regime normal (as equações de primeiros princípios); e por fim os \textbf{mecanismos de falha} que podem degradá-lo, com o respectivo indicador digital de detecção. O capítulo final desta parte (18) unifica todo esse equacionamento disperso numa matriz global de variáveis — a síntese física completa da máquina, ainda sem nenhum algoritmo de aprendizado.
 		\item \textbf{Parte II — Metodologia do Gêmeo Digital e Equacionamento Integrado (Capítulos 19 a 27):} Somente depois que o equacionamento físico de cada componente está estabelecido, o documento apresenta a metodologia de integração: como as equações dispersas dos capítulos anteriores se conectam em um motor de cálculo unificado, como o estado do sistema é estimado a partir de medições ruidosas (Filtro de Kalman Estendido), como a alta dimensionalidade dos dados de campo é reduzida sem perda de informação crítica (Autoencoder Variacional), como o conhecimento físico é injetado diretamente no treinamento da rede neural para impedir predições termodinamicamente impossíveis (\textit{Physics-Informed Machine Learning}), e como o sistema resultante toma decisões operacionais em tempo real (MPC e PSO).
+		\item \textbf{Parte III — Calibração e Estudo de Caso Integrado (Capítulos 28 e 29):} A física e os algoritmos são reunidos em um fluxo de trabalho verificável, da proveniência dos parâmetros e do catálogo de mecanismos de falha ao diagnóstico precoce de desgaste de folgas, com estimação, detecção, atribuição causal, prognóstico e decisão prescritiva.
+		\item \textbf{Parte IV — Formação de Operadores e Diagnóstico Aplicado (Capítulo 30):} A trilha didática converte o conteúdo técnico em uma sequência de aprendizagem para operadores e técnicos de manutenção, articulando anatomia, operação, prática nos simuladores e avaliação diagnóstica.
 	\end{enumerate}
 
 	A justificativa para essa ordem é direta: um modelo de inteligência artificial treinado sobre um sistema cuja física não foi antes explicitada é, na melhor das hipóteses, um interpolador estatístico sem garantia de comportamento fora da faixa de dados vista em treinamento — e, na pior das hipóteses, uma caixa-preta que pode recomendar uma ação que viola a integridade estrutural ou a segurança do equipamento sem que ninguém perceba o porquê. O PIML, apresentado na Parte II, só consegue penalizar uma predição por violar a conservação de massa ou a Segunda Lei da Termodinâmica porque essas leis já foram equacionadas, componente a componente, na Parte I. A física não é um complemento decorativo ao modelo de IA deste documento — é a restrição que o torna confiável o suficiente para operar em uma plataforma offshore.
@@ -4852,6 +4854,267 @@ Esta seção descreve a extensão metodológica, não uma implementação de ref
 \vspace{1em}
 
 \textbf{Diretriz Técnica Final:} Nenhum dos sete algoritmos da Tabela~\ref{tab:29-2}, isolado, sustentaria o diagnóstico deste capítulo — é a cadeia completa, cada elo consumindo a saída do anterior, que transforma três desvios individualmente irrelevantes numa janela de manutenção quantificada com incerteza. Esse é o argumento central deste documento, e a razão de a Parte I (física verificável) ter precedido a Parte II (algoritmos que dependem inteiramente dessa física para terem qualquer validade): um Gêmeo Digital que pulasse a Parte I e treinasse o EKF, o VAE e o PIML direto sobre dados históricos, sem o modelo físico como espinha dorsal, não teria como distinguir desgaste de folga de incrustação de intercooler no exemplo acima — teria, na melhor das hipóteses, um alarme genérico sem causa-raiz, exatamente o que este documento se propôs a evitar desde o Capítulo 1. A Equação~\eqref{eq:s29-2} aponta o caminho de generalização dessa mesma arquitetura para além do cenário único: o princípio de resíduo mínimo que resolve este capítulo já é, em essência, uma busca sobre hipóteses — só falta estendê-la, com dados sintéticos sistemáticos, ao catálogo inteiro da Tabela~\ref{tab:28-2}.
+
+% --- PARTE IV: formação de operadores e diagnóstico aplicado ---
+\clearpage
+\thispagestyle{empty}
+\phantomsection
+\addcontentsline{toc}{part}{IV\hspace{1em}Formação de Operadores e Diagnóstico Aplicado}
+\vspace*{\fill}
+\begin{center}
+	{\Huge\bfseries PARTE IV}\\[2em]
+	{\huge\bfseries Formação de Operadores e Diagnóstico Aplicado}
+\end{center}
+\vspace*{\fill}
+\clearpage
+
+% --- Início do Capítulo 30: trilha didática ---
+\clearpage
+\section{Trilha Didática de Anatomia, Operação e Diagnóstico Causal}
+\markboth{Trilha Didática de Anatomia, Operação e Diagnóstico Causal}{}
+\label{sec:trilha-didatica}
+
+\textbf{Objetivos de Aprendizagem.}
+\begin{itemize}
+	\item Reconhecer os componentes do compressor de parafuso duplo isento de óleo e explicar suas funções no caminho do ar.
+	\item Relacionar folgas, sincronismo, resfriamento intermediário e secagem aos indicadores termodinâmicos e mecânicos correspondentes.
+	\item Utilizar os simuladores para comparar condição de referência e cenários degradados sem confundir sintoma com causa-raiz.
+	\item Formular, testar e comunicar um diagnóstico causal com evidências, hipótese alternativa e ação segura.
+\end{itemize}
+
+Este capítulo converte a física e os algoritmos apresentados nas Partes I--III em uma trilha de aprendizagem dirigida a operadores e técnicos de manutenção. A trilha não acrescenta um modelo físico novo: cada conceito remete a capítulos anteriores, e cada prática utiliza cenários de falha já implementados. Seu papel é ordenar o estudo, tornar explícitas as relações causais e oferecer verificação imediata de aprendizagem.
+
+\subsection{Arquitetura da Trilha e Critério de Progresso}
+
+A sequência contém cinco módulos: dois de anatomia, dois de operação e um de diagnóstico. Cada módulo apresenta objetivo, conceitos-chave, prática relacionada e duas questões de múltipla escolha. A Tabela~\ref{tab:30-1} mostra essa correspondência e as referências do próprio volume que sustentam o conteúdo.
+
+\begin{table}[h!tbp]
+	\centering
+	\small
+	\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}X}
+		\toprule
+		\textbf{Módulo} & \textbf{Referência} & \textbf{Questões} & \textbf{Prática associada} \\ \midrule
+		Anatomia dos rotores & Caps. 2, 3, 9 e Ap. A & 30.1--30.2 & Desgaste de folgas no estágio LP \\
+		Engrenagens de sincronismo e transmissão & Caps. 5, 6 e 8 & 30.3--30.4 & Desgaste de mancais e perda de eficiência mecânica \\
+		Estágios LP e HP: caminho do ar & Caps. 5, 9--11 & 30.5--30.6 & Incrustação do intercooler e perturbação térmica externa \\
+		Secador PSA e qualidade do ar & Caps. 14, 15 e 18 & 30.7--30.8 & Saturação e colmatagem do leito dessecante \\
+		Diagnóstico causal & Caps. 18, 28 e 29 & 30.9--30.10 & Casos cegos com comparação de hipóteses \\ \bottomrule
+	\end{tabularx}
+	\caption[Módulos da trilha didática]{Módulos da trilha didática, referências técnicas, questões e práticas associadas.}
+	\label{tab:30-1}
+\end{table}
+
+Nos aplicativos, a pontuação de cada módulo é a razão entre respostas corretas e total de questões, expressa em porcentagem. O limiar de aprovação é 70\,\%; como há duas questões por módulo, um acerto produz 50\,\% e dois acertos, 100\,\%. O progresso geral informa o número de módulos aprovados e a pontuação média apenas dos módulos já respondidos. Na implementação atual, esse progresso permanece na sessão local do usuário: não há persistência de histórico nem integração com sistema de gestão de aprendizagem, e o resultado não constitui certificação profissional.
+
+O conteúdo educativo é mantido em duas implementações equivalentes:
+\begin{itemize}
+	\item Python: \path{aplicativo/compressor_sim/trilha_didatica.py};
+	\item Rust: \path{compressor2/crates/sim_core/src/trilha_didatica.rs}.
+\end{itemize}
+A versão Python apresenta a trilha dentro do Modo Treinamento; a versão Rust oferece uma aba própria e rotas para listar módulos, avaliar respostas e calcular progresso. Alterações futuras de enunciado, gabarito ou referência devem ser sincronizadas entre as duas fontes e com este capítulo.
+
+\subsection{Módulo 1 --- Anatomia dos Rotores de Parafuso Isentos de Óleo}
+
+\textbf{Objetivo.} Reconhecer o par macho--fêmea, a função do envelope conjugado e a compressão por redução de volume em um compressor de parafuso duplo.
+
+\textbf{Conceitos-chave.}
+\begin{itemize}
+	\item O rotor macho possui lóbulos convexos e, na arquitetura usual, recebe o acionamento; o rotor fêmea possui as cavidades correspondentes e gira em sentido oposto.
+	\item As engrenagens de sincronismo mantêm a relação de fase sem contato metal--metal entre os rotores. O óleo lubrifica transmissão e mancais, mas não é injetado na câmara de compressão.
+	\item A câmara é delimitada pelos perfis conjugados e pela carcaça. Após o fechamento da admissão, o engrenamento helicoidal desloca o volume em direção à descarga e o reduz.
+	\item As folgas limitam a fuga entre regiões de pressão distinta sem permitir contato. Quando aumentam por desgaste, cresce a recirculação interna e diminui a eficiência volumétrica, conforme a Equação~\eqref{eq:s9-3}.
+	\item A geometria de referência e a construção do perfil fêmea como envelope do macho são detalhadas no Apêndice~\ref{sec:ap-rotor}.
+\end{itemize}
+
+\textbf{Prática no simulador.} Comparar a condição de referência com o cenário de desgaste de folgas LP. Registrar vazão efetiva, temperatura de descarga, potência ou corrente e vibração. A leitura esperada é que perda de eficiência e aquecimento podem aparecer antes de uma assinatura vibratória expressiva; vibração quase normal não exclui aumento de folga.
+
+\textbf{Questão 30.1.} Por que um compressor de parafuso isento de óleo não utiliza óleo para vedar os rotores?
+\begin{itemize}
+	\item[a)] Porque o óleo necessariamente queimaria em contato com os rotores.
+	\item[b)] Porque a limitação da fuga é obtida pelos perfis conjugados e pelas folgas geométricas projetadas.
+	\item[c)] Porque a rotação é baixa demais para formar filme de óleo.
+	\item[d)] Porque o ar comprimido dissolveria todo o óleo de lubrificação.
+\end{itemize}
+
+\textbf{Questão 30.2.} O que ocorre com a eficiência volumétrica quando as folgas dos rotores aumentam?
+\begin{itemize}
+	\item[a)] Aumenta, porque o ar circula melhor entre as câmaras.
+	\item[b)] Diminui, porque parte do ar comprimido recircula para regiões de menor pressão.
+	\item[c)] Não muda, porque a folga é compensada pela rotação.
+	\item[d)] Diminui somente no estágio HP, nunca no LP.
+\end{itemize}
+
+\subsection{Módulo 2 --- Engrenagens de Sincronismo e Transmissão}
+
+\textbf{Objetivo.} Explicar a função das engrenagens de sincronismo e relacionar degradação mecânica a perdas, temperatura e vibração.
+
+\textbf{Conceitos-chave.}
+\begin{itemize}
+	\item As engrenagens mantêm macho e fêmea em fase angular. Desgaste, folga excessiva ou quebra de dente pode alterar essa relação e comprometer a folga entre perfis.
+	\item Atrito parasita em mancais e engrenagens consome potência sem produzir ar útil, elevando consumo específico, corrente e temperatura do óleo.
+	\item O simulador representa o efeito agregado por eficiência mecânica e perdas da transmissão; ele não resolve o contato de cada dente.
+	\item A verificação estrutural da raiz do dente e o sincronismo são condições complementares, tratadas nas Equações~\eqref{eq:s8-9} e~\eqref{eq:s8-10}: potência e vibração globais não substituem inspeção mecânica específica.
+\end{itemize}
+
+\textbf{Prática no simulador.} Executar o cenário de desgaste de mancais e engrenagens e comparar consumo, corrente, temperatura de óleo e vibração com a referência. Formular uma hipótese alternativa para o aumento de corrente antes de atribuir o evento à transmissão.
+
+\textbf{Questão 30.3.} Qual é a principal função das engrenagens de sincronismo?
+\begin{itemize}
+	\item[a)] Aumentar a razão de compressão total do trem.
+	\item[b)] Manter macho e fêmea em fase angular fixa, sem contato entre os rotores.
+	\item[c)] Resfriar o óleo da caixa de engrenagens durante a partida.
+	\item[d)] Compensar automaticamente o desgaste térmico dos rotores.
+\end{itemize}
+
+\textbf{Questão 30.4.} Quais sintomas podem indicar desgaste de mancais ou engrenagens?
+\begin{itemize}
+	\item[a)] Queda da temperatura de descarga LP e redução da corrente.
+	\item[b)] Aumento conjunto de consumo específico, temperatura do óleo e vibração.
+	\item[c)] Queda do ponto de orvalho e aumento da vazão de purga.
+	\item[d)] Redução da pressão no vaso apenas com a unidade parada.
+\end{itemize}
+
+\subsection{Módulo 3 --- Estágios LP e HP: o Caminho do Ar}
+
+\textbf{Objetivo.} Percorrer o sistema da admissão à rede e explicar a contribuição do resfriamento intermediário para o consumo.
+
+\textbf{Conceitos-chave.}
+\begin{itemize}
+	\item No Nó A, o ar está nas condições ambientais; após o filtro, no Nó B, a sucção LP apresenta pequena depressão. O Nó C corresponde à descarga LP.
+	\item O intercooler reduz a temperatura entre C e D. Com menor temperatura de sucção HP, reduzem-se o volume específico e o trabalho do estágio seguinte.
+	\item O Nó E corresponde à descarga HP; o Nó F, à saída do aftercooler e ao tratamento posterior com separação e secagem; o Nó G, ao vaso pulmão e à distribuição.
+	\item Na incrustação, a resistência térmica adicional reduz a efetividade da Equação~\eqref{eq:s10-3}. Na perturbação externa, a água de entrada aquece e a efetividade do trocador pode permanecer próxima da referência.
+	\item A penalidade de potência HP pela temperatura de sucção aparece na Equação~\eqref{eq:s10-4}; a resistência de incrustação é estimada pela Equação~\eqref{eq:s10-5}.
+\end{itemize}
+
+\textbf{Prática no simulador.} Executar separadamente incrustação do intercooler e elevação da temperatura da água. Comparar temperatura da água de entrada, efetividade, temperatura de sucção HP e consumo. Sintomas térmicos semelhantes não devem ser usados para eliminar a distinção entre causa interna e condição de contorno.
+
+\textbf{Questão 30.5.} Por que o intercooler entre LP e HP contribui para a eficiência?
+\begin{itemize}
+	\item[a)] Porque aumenta a pressão de sucção HP sem consumir energia.
+	\item[b)] Porque resfria o ar entre os estágios, reduzindo o volume específico e o trabalho HP.
+	\item[c)] Porque remove integralmente a umidade antes do HP.
+	\item[d)] Porque impede a obstrução do filtro de admissão.
+\end{itemize}
+
+\textbf{Questão 30.6.} Como diferenciar incrustação do intercooler de perturbação térmica da água?
+\begin{itemize}
+	\item[a)] Na incrustação, a efetividade cai mesmo com água de entrada estável; no distúrbio externo, a água aquece e a efetividade pode se manter.
+	\item[b)] Não há diferença observável entre os dois mecanismos.
+	\item[c)] O distúrbio externo sempre reduz a sucção LP; a incrustação nunca altera o HP.
+	\item[d)] A incrustação é detectada apenas pela vibração do ventilador.
+\end{itemize}
+
+\subsection{Módulo 4 --- Secador PSA e Qualidade do Ar Comprimido}
+
+\textbf{Objetivo.} Explicar adsorção, regeneração e ponto de orvalho sob pressão, distinguindo saturação de colmatagem do leito.
+
+\textbf{Conceitos-chave.}
+\begin{itemize}
+	\item O leito dessecante retém vapor d'água por adsorção. As torres alternam produção, regeneração e resfriamento para permitir operação contínua.
+	\item O ponto de orvalho sob pressão (PDP) é a temperatura de início de condensação à pressão de trabalho. No projeto adotado neste volume, a Classe 2 da ISO 8573-1 estabelece PDP não superior a $-40\,^{\circ}\text{C}$ \cite{iso8573}.
+	\item \textit{Breakthrough} designa a passagem de vapor quando o leito perde capacidade disponível; o PDP aumenta mesmo que a máquina mecânica permaneça normal.
+	\item Colmatagem eleva a perda de carga e pode favorecer canalização. Saturação e colmatagem podem coexistir, mas seus indicadores principais são diferentes.
+	\item O índice $HI_{des}$ da Equação~\eqref{eq:s15-7} combina perda de carga e ponto de orvalho; a Equação~\eqref{eq:s15-14} trata do tempo de esgotamento pela capacidade do leito, não do índice de saúde.
+\end{itemize}
+
+\textbf{Prática no simulador.} Comparar saturação do leito com aumento de perda de carga. Identificar qual variável muda em cada mecanismo e indicar a verificação necessária antes de manutenção. Qualquer intervenção real deve seguir isolamento, bloqueio, despressurização e instruções do fabricante; aumentar purga ou temperatura não elimina uma restrição física do leito.
+
+\textbf{Questão 30.7.} O que é compatível com saturação do leito dessecante?
+\begin{itemize}
+	\item[a)] Queda da descarga HP abaixo do nominal, sem alteração do PDP.
+	\item[b)] Elevação do PDP, podendo haver aumento do erro de reconstrução do VAE.
+	\item[c)] Aumento da rotação e redução da corrente elétrica.
+	\item[d)] Queda da temperatura ambiente ao redor do secador.
+\end{itemize}
+
+\textbf{Questão 30.8.} Qual conduta é adequada diante de colmatagem excessiva do leito PSA?
+\begin{itemize}
+	\item[a)] Aumentar a purga até eliminar a perda de carga.
+	\item[b)] Isolar e despressurizar conforme procedimento, inspecionar o leito e substituir o dessecante conforme o fabricante.
+	\item[c)] Elevar indefinidamente a temperatura de regeneração.
+	\item[d)] Reduzir a pressão da planta sem investigar a restrição.
+\end{itemize}
+
+\subsection{Módulo 5 --- Diagnóstico Causal: dos Sintomas à Causa-Raiz}
+
+\textbf{Objetivo.} Treinar a leitura cruzada de variáveis para separar causa-raiz, efeitos em cascata e condições de contorno.
+
+\textbf{Conceitos-chave.}
+\begin{itemize}
+	\item Um sintoma isolado raramente fecha diagnóstico. O ponto de partida é a comparação com uma referência no mesmo ponto de operação.
+	\item Folga LP pode elevar temperatura de descarga e corrente, reduzir eficiência volumétrica e ainda produzir pouca vibração.
+	\item Filtro obstruído aumenta a perda de carga, reduz a pressão de sucção e a vazão e altera a razão de pressão efetiva do estágio.
+	\item PSV parcialmente aberta descarrega ar continuamente, eleva o consumo específico e dificulta sustentar a pressão do vaso; é preciso separar essa hipótese de aumento real da demanda.
+	\item O método segue cinco passos: confirmar operação; registrar desvios; formular hipóteses; escolher evidência discriminadora; propor ação segura e verificar o resultado.
+\end{itemize}
+
+\textbf{Prática no simulador.} Resolver casos cegos em equipe. Cada parecer deve conter hipótese principal, hipótese alternativa, evidências que as separam, ação recomendada e limitações da inferência. O acerto do nome da falha sem justificativa não completa o exercício.
+
+\textbf{Questão 30.9.} A temperatura de descarga LP e a corrente aumentam, enquanto a vibração permanece quase normal. Qual hipótese é mais consistente?
+\begin{itemize}
+	\item[a)] Quebra de dente da engrenagem de sincronismo.
+	\item[b)] Desgaste de folgas nos rotores do estágio LP.
+	\item[c)] Vazamento crítico na rede de distribuição.
+	\item[d)] Saturação do secador PSA.
+\end{itemize}
+
+\textbf{Questão 30.10.} A pressão do vaso cai com o compressor carregado, o consumo específico está alto e há ruído contínuo no ramal de alívio. Qual causa é mais provável?
+\begin{itemize}
+	\item[a)] PSV parcialmente aberta ou vazando.
+	\item[b)] Filtro de admissão saturado.
+	\item[c)] Perturbação térmica da água de resfriamento.
+	\item[d)] Motor com escorregamento elevado.
+\end{itemize}
+
+\subsection{Gabarito Comentado}
+
+\begin{enumerate}
+	\item \textbf{Questão 30.1 --- alternativa b.} A vedação é geométrica: perfis e folgas limitam a fuga sem contato. O óleo permanece fora da câmara de compressão.
+	\item \textbf{Questão 30.2 --- alternativa b.} A Equação~\eqref{eq:s9-3} expressa a perda de eficiência volumétrica com o aumento da folga e da razão de pressão; a recirculação também pode aquecer a admissão pela Equação~\eqref{eq:s9-4}.
+	\item \textbf{Questão 30.3 --- alternativa b.} O sincronismo preserva a fase e a folga. Ele não tem a função de aumentar a razão de compressão nem de resfriar o óleo.
+	\item \textbf{Questão 30.4 --- alternativa b.} Perdas mecânicas afetam simultaneamente potência, temperatura e vibração, mas o diagnóstico do componente exige inspeção complementar.
+	\item \textbf{Questão 30.5 --- alternativa b.} O resfriamento intermediário reduz a temperatura de sucção HP e, portanto, o trabalho de compressão desse estágio.
+	\item \textbf{Questão 30.6 --- alternativa a.} Efetividade e temperatura da água separam a degradação interna da condição externa, pelas Equações~\eqref{eq:s10-3}--\eqref{eq:s10-5}.
+	\item \textbf{Questão 30.7 --- alternativa b.} A perda de capacidade do dessecante eleva o PDP. O VAE pode detectar o padrão multivariado, mas não comprova a causa isoladamente.
+	\item \textbf{Questão 30.8 --- alternativa b.} A colmatagem exige manutenção do leito sob procedimento seguro; purga e temperatura não removem a obstrução.
+	\item \textbf{Questão 30.9 --- alternativa b.} O padrão é compatível com aumento de recirculação por folga LP; outras hipóteses devem ser confrontadas antes da decisão.
+	\item \textbf{Questão 30.10 --- alternativa a.} O ruído no alívio, a perda de pressão e o consumo alto sustentam vazamento pela PSV, após descartar aumento de demanda.
+\end{enumerate}
+
+\subsection{Roteiro de Aula de Oito Horas}
+
+A trilha pode ser ministrada em um encontro de 8 horas pedagógicas, equivalentes a 480 minutos de atividades. A Tabela~\ref{tab:30-2} resume a distribuição; o documento \path{Plano_de_Aula_Compressores.pdf} detalha preparação, procedimentos do instrutor, rubricas e ficha de diagnóstico.
+\clearpage
+
+\begin{table}[h!tbp]
+	\centering
+	\small
+	\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.1cm}>{\centering\arraybackslash}p{2cm}>{\raggedright\arraybackslash}X}
+		\toprule
+		\textbf{Etapa} & \textbf{Duração} & \textbf{Produto esperado} \\ \midrule
+		Abertura e diagnóstico inicial & 20 min & Repertório e objetivos registrados \\
+		Módulo 1 --- rotores & 60 min & Questões 30.1--30.2 e leitura do cenário LP \\
+		Módulo 2 --- sincronismo & 50 min & Questões 30.3--30.4 e hipótese mecânica \\
+		Módulo 3 --- LP, HP e intercooler & 70 min & Questões 30.5--30.6 e comparação térmica \\
+		Módulo 4 --- secador PSA & 60 min & Questões 30.7--30.8 e interpretação do PDP \\
+		Módulo 5 --- diagnóstico causal & 80 min & Questões 30.9--30.10 e parecer em equipe \\
+		Prática integradora & 90 min & Três fichas de diagnóstico por equipe \\
+		Avaliação final individual & 30 min & Parecer com evidências, alternativa e ação \\
+		Encerramento e correção comentada & 20 min & Síntese individual e dúvidas registradas \\ \midrule
+		\textbf{Total pedagógico} & \textbf{480 min} & \textbf{Oito horas, sem computar intervalos e almoço} \\ \bottomrule
+	\end{tabularx}
+	\caption[Distribuição da aula de oito horas]{Distribuição dos 480 minutos da aula de oito horas, com cinco módulos, prática e avaliação.}
+	\label{tab:30-2}
+\end{table}
+
+A avaliação sugerida atribui 20\,\% aos questionários, 50\,\% às fichas práticas e 30\,\% ao parecer individual final. Considera-se aproveitamento satisfatório a pontuação geral mínima de 70\,\%, sem que esse número seja interpretado como certificação normativa. Nas atividades práticas, a rubrica deve valorizar evidências, comparação de hipóteses, teste discriminador, segurança e reconhecimento dos limites do modelo, não apenas o nome correto da falha.
+
+\vspace{1em}
+\hrule
+\vspace{1em}
+
+\textbf{Diretriz Técnica Final:} A trilha deve ensinar uma disciplina de inferência, e não uma lista de respostas prontas: toda hipótese precisa ser sustentada por relações físicas e por comparação com a condição de referência, toda decisão precisa considerar uma alternativa plausível e toda ação real deve respeitar os limites do fabricante e os procedimentos de segurança. Os simuladores tornam essas relações visíveis, mas seus dados sintéticos e seu progresso local não substituem evidências de campo, registros formais de treinamento ou autorização para intervenção no equipamento.
 
 % --- APÊNDICE A: geração computacional do perfil de rotor (01/11/2026) ---
 \clearpage

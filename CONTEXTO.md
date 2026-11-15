@@ -4418,3 +4418,122 @@ dentro do Volume II. O script de nomenclatura não precisou de alteração
 
 **Commit pendente** — regra de 01/11/2026: proposto ao autor, aguardando
 aprovação na hora.
+
+
+## Capítulo 30 — trilha didática e plano de aula de 8 horas (14/11/2026)
+
+Pedido do autor: atualizar a Enciclopédia e os volumes avulsos com a trilha
+didática já presente nos aplicativos Python e Rust, e criar um plano de aula
+separado de 8 horas para operadores e técnicos de manutenção.
+
+**Implementado:** nova Parte IV do Volume II, "Formação de Operadores e
+Diagnóstico Aplicado", com o Capítulo 30, "Trilha Didática de Anatomia, Operação
+e Diagnóstico Causal". O capítulo preserva toda a numeração anterior e reúne os
+cinco módulos (rotores; sincronismo; caminho LP/HP; secador PSA; diagnóstico
+causal), práticas nos simuladores, dez questões de múltipla escolha com gabarito
+comentado, critério de progresso e roteiro de 480 minutos. O Capítulo 1 passou a
+descrever explicitamente as quatro partes. As referências às equações usam
+`\eqref{}`; o caminho do ar segue os nós A–G do livro. O plano separado
+`Plano_de_Aula_Compressores.tex`/`.pdf` tem 8 páginas e detalha objetivos,
+preparação, segurança, cronograma, procedimentos de ensino, avaliação, rubrica,
+gabarito, recuperação e ficha para impressão. `README.md` e `CONTEXTO_kimi.md`
+foram sincronizados.
+
+**Verificação:** os três volumes, o plano e a edição combinada foram compilados
+3× com `pdflatex`, sem erros, referências/citações indefinidas ou labels
+duplicados. Volume 0: 42 páginas e 0 overfull; Volume I: 94 páginas e 2
+overfulls (máx. 4,79 pt); Volume II: **217 páginas** (era 207), 228 equações,
+28 figuras e 36 overfulls (máx. 2,01 pt), mantendo o baseline; plano: 8 páginas
+e 0 overfull; Edição Completa regenerada pelo script: **334 páginas** (era 326),
+88 referências únicas e 38 overfulls (máx. 4,79 pt), também no baseline. O
+gerador de nomenclatura passou com `--check`. O outline confirma os três volumes
+e a Parte IV/Capítulo 30 corretamente aninhados. Todas as páginas do plano e do
+Capítulo 30 foram inspecionadas por `pdftoppm` no avulso e na edição combinada,
+além do sumário, da estrutura em quatro partes e da transição para o Apêndice A.
+Duas quebras de caminho longo e duas flutuações de tabela encontradas na inspeção
+foram corrigidas antes da verificação final.
+
+**Nada commitado** — regra permanente, aguardando aprovação do autor na hora.
+
+
+## Nova skill `desenho-tecnico-mecanico` (14/11/2026)
+
+Pedido do autor: criar uma skill de engenharia mecânica e desenho técnico para
+melhorar as imagens e ilustrações. Foi criada
+`.agents/skills/desenho-tecnico-mecanico/SKILL.md`, sem alterar figuras nesta
+etapa, e registrada no `AGENTS.md`.
+
+A skill cobre classificação da figura (esquema, didática, representação técnica
+ou fabricação), fluxo fonte→rascunho→revisão mecânica→produção→PDF, escolha de
+vistas/cortes/detalhes/explodidos, linhas e hachuras, cotas/datums/tolerâncias,
+legibilidade na largura final (rótulos principais ≥8 pt), acessibilidade sem
+dependência de cor, gráficos, CAD/Blender e checklist de aceite. O princípio
+central é bloquear realismo estético que encubra erro físico. O pipeline registra
+o caminho antigo possível em `OUTDIR` de `scripts/gen_figuras.py`, mantém a
+proibição de reativar `fig_rotores()`/`fig_psa()` e separa os nós termodinâmicos
+A–G dos pontos de instrumentação A–I.
+
+Referências verificadas antes da escrita: família ABNT NBR 16752/16861/17006/
+17067/17068 (material de atualização 2020–22 do Departamento de Design/UFRN) e
+ISO 128-2/-3, ISO 129-1, ISO 5455, ISO 3098-1 e ISO 1101, com links oficiais na
+própria skill. As regras foram coordenadas com as skills já existentes de
+máquinas rotativas, CAD, análise estrutural, redação e QA, sem duplicar seus
+escopos.
+
+**Nada commitado** — regra permanente, aguardando aprovação do autor na hora.
+
+
+## Instalação de cinco servidores MCP externos (14/11/2026)
+
+Pedido do autor: instalar todos os MCPs apresentados e recomendados. Foram
+instalados, em venvs separados sob `.tools/mcp/venvs/`: Robust FreeCAD 0.7.0,
+neka-nat FreeCAD 0.1.31, ahujasid/mcp-for-blender 2.2.9,
+sandraschi/blender-mcp 0.11.1 (fonte, commit 5bd6426) e text-to-cad 0.11.10.
+SolidCraft, OpenTikZ e howitworks não entraram por não terem sido recomendados
+como servidores MCP.
+
+Addons instalados no snap FreeCAD (Robust 0.7.2 e neka) e no Blender 5.3
+(ahujasid), preservando backups. O Robust exigiu pareamento no perfil real do
+snap (`~/snap/freecad/2904`), pois o snap sobrescreve HOME. O servidor
+`sandraschi` precisou ser instalado do repositório: o pacote PyPI `blender-mcp`
+é apenas wrapper do ahujasid, não o servidor headless desejado.
+
+Todos os servidores passaram por handshake MCP real (`initialize` + `tools/list`):
+Robust 170 tools, neka 17, ahujasid 10, sandraschi 72 e cad 1 tool de viewer.
+A ponte temporária do Robust foi encerrada depois do teste. Telemetria desativada
+no Blender ahujasid e no text-to-cad; atualizações automáticas do text-to-cad
+também desativadas.
+
+`.mcp.json` recebeu `freecad-robust`, `freecad-neka`, `blender-ahuja`,
+`blender-sandra` e `cad-text-to-cad`, com comandos absolutos e sem credenciais.
+Os caminhos antigos dos servidores personalizados foram corrigidos para a raiz
+atual. `AGENTS.md` e `tools/freecad-mcp/README.md` documentam versões e a regra:
+Robust e neka compartilham 9875 e não devem ter pontes simultâneas.
+
+**Nada commitado** — regra permanente, aguardando aprovação do autor na hora.
+
+
+## Plano de aula e apresentação Beamer de 12 horas (14/11/2026)
+
+Pedido do autor: criar uma apresentação tipo PowerPoint para o treinamento,
+mantendo plano e slides sincronizados e com a identidade do livro. Depois, a
+carga inicial de 8 h foi reavaliada para **12 h**, por causa das 49 páginas de
+conteúdo e do tempo de prática.
+
+**Implementado:** `apresentacao_treinamento_compressores.tex`/`.pdf`, com 49
+slides, paleta e tipografia serifada do livro, cinco módulos, práticas, dez
+questões, prática integradora, avaliação e fechamento. O cronograma tem dois
+encontros de 360 minutos, com mais tempo para exercícios, discussão e revisão.
+O plano `Plano_de_Aula_Compressores.pdf` foi atualizado para 9 páginas. O arquivo
+`treinamento_comum.tex` centraliza agenda, pesos e gabarito, de modo que uma
+alteração futura chegue aos dois documentos sem divergência. Não há marcas de
+coautoria por IA na varredura dos `.tex`.
+
+**Verificação:** plano e apresentação compilados 3×, com 0 erros, 0 referências
+ou citações indefinidas, 0 labels duplicados e 0 overfull hbox no Beamer (plano
+também 0). Todos os 49 slides e as 9 páginas do plano foram inspecionados por
+`pdftoppm`. As tabelas da agenda, a rubrica e os dois slides de gabarito tiveram
+o layout corrigido e foram reinspecionados. As somas conferem 360 + 360 = 720
+minutos. `README.md` e `CONTEXTO_kimi.md` foram sincronizados.
+
+**Nada commitado** — regra permanente, aguardando aprovação do autor na hora.
