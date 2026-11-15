@@ -16,7 +16,13 @@
     "fonte_url": "https://www.atlascopco.com/content/dam/atlas-copco/compressor-technique/oil-free-air/documents/ZRZT%2055-90%20(VSD)%20(FF).pdf",
     "fonte_descricao": "Atlas Copco ZR/ZT 55-90 (VSD) (FF), tabela ZT 75 VSD - 10.4",
     "data_consulta": "2026-11-15",
-    "manutencao": "Coolers, filtros, secador integrado, VSD e instrumentação conforme manual da versão instalada"
+    "manutencao": "Coolers, filtros, secador integrado, VSD e instrumentação conforme manual da versão instalada",
+    "dimensoes_m": { "comprimento": 2.88, "largura": 1.45, "altura": 2.184 },
+    "massa_kg": 2630.0,
+    "potencia_nominal_kw": 75.0,
+    "ruido_db_a": 76.0,
+    "fonte_dimensoes_url": "https://www.atlascopco.com/content/dam/atlas-copco/local-countries/thailand/documents/ct/product-brochure/ofa/ZRZT%2055-90%20FF%20and%20ZRZT%2075-90%20VSD%20FF%20leaflet%20EN%20Antwerp%202935%200438%2020.pdf",
+    "fonte_dimensoes_descricao": "Atlas Copco ZT 75-90 VSD Full Feature, tabela Dimensions e peso Full Feature"
   },
   {
     "id": "ingersoll_nirvana_sh75",
@@ -35,7 +41,13 @@
     "fonte_url": "https://hbr.net/en/industrial-equipment/compressed-air/screw-compressors/oil-free/",
     "fonte_descricao": "Página HBR/Ingersoll Rand Nirvana Oil-Free, tabela 50 Hz, modelo SH75",
     "data_consulta": "2026-11-15",
-    "manutencao": "Airend, UltraCoat, coolers, válvulas, inversor e sensores; ausência de itens de motor não elimina manutenção do restante"
+    "manutencao": "Airend, UltraCoat, coolers, válvulas, inversor e sensores; ausência de itens de motor não elimina manutenção do restante",
+    "dimensoes_m": { "comprimento": 2.248, "largura": 1.372, "altura": 1.914 },
+    "massa_kg": 2682.0,
+    "potencia_nominal_kw": 75.0,
+    "ruido_db_a": null,
+    "fonte_dimensoes_url": "https://hbr.net/en/industrial-equipment/compressed-air/screw-compressors/oil-free/",
+    "fonte_dimensoes_descricao": "HBR/Ingersoll Rand Nirvana Oil-Free, tabela 50 Hz, modelo SH75, versão refrigerada a ar"
   },
   {
     "id": "gardner_ultima_u75",
@@ -54,7 +66,13 @@
     "fonte_url": "https://www.gardnerdenver.com/en-emeia/air-compressors/oil-free-air-compressors/ultima-series-u75-u160/",
     "fonte_descricao": "Página oficial Ultima U75-U160 e brochura técnica associada; faixa U75 a 8 bar",
     "data_consulta": "2026-11-15",
-    "manutencao": "Dois airends, motores/inversores, refrigeração, revestimento e recuperação de calor conforme manual"
+    "manutencao": "Dois airends, motores/inversores, refrigeração, revestimento e recuperação de calor conforme manual",
+    "dimensoes_m": { "comprimento": 2.044, "largura": 1.394, "altura": 1.992 },
+    "massa_kg": 2500.0,
+    "potencia_nominal_kw": 75.0,
+    "ruido_db_a": 63.0,
+    "fonte_dimensoes_url": "https://www.clevelandbrothers.com/hubfs/uploads/2018/08/Ultima-U75-U90-U110-U132-U160-Variable-Speed-Oil-Free-Rotary-Screw-Compressor-Brochure.pdf",
+    "fonte_dimensoes_descricao": "Gardner Denver Ultima Technical Data, envelope L×W×H comum à família U75-U160, versão refrigerada a água"
   },
   {
     "id": "kaeser_csg75_at_8_6",
@@ -73,6 +91,12 @@
     "fonte_url": "https://fr.kaeser.com/produits/compresseurs-a-vis/compresseurs-a-vis-sans-huile/avec-refroidissement-par-air/",
     "fonte_descricao": "Tabela oficial Kaeser CSG 75 A T, variante de 8,6 bar",
     "data_consulta": "2026-11-15",
-    "manutencao": "Coolers, filtro de ar de refrigeração, separador de condensado, válvulas e SIGMA CONTROL 2 conforme manual"
+    "manutencao": "Coolers, filtro de ar de refrigeração, separador de condensado, válvulas e SIGMA CONTROL 2 conforme manual",
+    "dimensoes_m": { "comprimento": 2.58, "largura": 1.53, "altura": 2.125 },
+    "massa_kg": 2750.0,
+    "potencia_nominal_kw": 45.0,
+    "ruido_db_a": 69.0,
+    "fonte_dimensoes_url": "https://fr.kaeser.com/produits/compresseurs-a-vis/compresseurs-a-vis-sans-huile/avec-refroidissement-par-air/",
+    "fonte_dimensoes_descricao": "Kaeser CSG 75 A T, tabela Version T, dimensões e peso"
   }
 ]

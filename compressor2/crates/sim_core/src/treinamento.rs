@@ -8,6 +8,7 @@
 
 use rand::prelude::*;
 use serde::{Deserialize, Serialize};
+use crate::pi_telemetry;
 use crate::sistema::{self, Params, ResultadoSistema};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -337,51 +338,258 @@ pub fn avaliar_resposta(
     }
 }
 
+pub fn aplicar_falha(
+    params_base: &Params,
+    mecanismo_id: &str,
+    severidade: f64,
+) -> Result<Params, String> {
+    if !severidade.is_finite() || !(0.0..=1.0).contains(&severidade) {
+        return Err("A severidade deve ser um número entre 0 e 1.".to_string());
+    }
+    let catalogo = catalogo_falhas();
+    let mec = catalogo
+        .iter()
+        .find(|m| m.id == mecanismo_id)
+        .ok_or_else(|| format!("Mecanismo não simulável no laboratório Rust: {mecanismo_id}"))?;
+    let mut params = params_base.clone();
+    let interpolar = |inicial: f64| inicial + severidade * (mec.valor_severo - inicial);
+    match mec.parametro.as_str() {
+        "folga_rel" => params.folga_rel = interpolar(params.folga_rel),
+        "r_f_equiv" => params.r_f_equiv = interpolar(params.r_f_equiv),
+        "t_agua" => params.t_agua = interpolar(params.t_agua),
+        "zeta_filtro" => params.zeta_filtro = interpolar(params.zeta_filtro),
+        "m_dot_vent" => params.m_dot_vent = interpolar(params.m_dot_vent),
+        "pdp_real_c" => params.pdp_real_c = interpolar(params.pdp_real_c),
+        "eta_mec" => params.eta_mec = interpolar(params.eta_mec),
+        "dp_real_psa" => params.dp_real_psa = interpolar(params.dp_real_psa),
+        parametro => return Err(format!("Parâmetro sem modelo no núcleo Rust: {parametro}")),
+    }
+    Ok(params)
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ContribuicaoResiduo {
+    pub tag: String,
+    pub descricao: String,
+    pub unidade: String,
+    pub observado: f64,
+    pub previsto: f64,
+    pub contribuicao_j: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct HipoteseDiagnostico {
+    pub mecanismo_id: String,
+    pub mecanismo_nome: String,
+    pub custo_j: f64,
+    pub peso_relativo: f64,
+    pub contribuicoes: Vec<ContribuicaoResiduo>,
+}
+
+fn sigma_tag(sufixo: &str) -> f64 {
+    match sufixo {
+        "LP_PSUC" => 0.01,
+        "LP_TDISC" => 1.5,
+        "LP_CLEARANCE" => 0.5,
+        "IC_TW_IN" => 0.8,
+        "IC_PINT" => 0.05,
+        "IC_DP" => 5.0,
+        "IC_MCOND" => 0.5,
+        "HP_PDISC" => 0.08,
+        "HP_TDISC" => 1.8,
+        "HP_AXIAL" => 2.0,
+        "AC_TAC_OUT" => 1.0,
+        "PSA_TDP" => 2.0,
+        "PSA_MPURGE" => 0.005,
+        "FLT_DP" => 8.0,
+        "TK_PTK" => 0.05,
+        "TK_LTK" => 2.0,
+        "HDR_MTOT" => 0.01,
+        "ELE_VL" => 20.0,
+        "ELE_I" => 0.8,
+        "ELE_FREQ" => 0.2,
+        "MEC_RPM" => 15.0,
+        "MEC_TORQ" => 10.0,
+        "MEC_VIB_RMS" => 0.2,
+        "OIL_TT_RET" => 1.2,
+        "OIL_PT_SUP" => 0.05,
+        _ => 1.0,
+    }
+}
+
+pub fn classificar_falha_detalhado(
+    params_base: &Params,
+    params_observado: &Params,
+    res_obs: &ResultadoSistema,
+) -> Vec<HipoteseDiagnostico> {
+    let snap_obs = pi_telemetry::extrair_snapshot_pi(
+        res_obs,
+        params_observado,
+        "CMP01",
+        false,
+        None,
+    );
+    let mut hipoteses: Vec<HipoteseDiagnostico> = catalogo_falhas()
+        .iter()
+        .map(|mec| {
+            let p_test = aplicar_falha(params_base, &mec.id, 1.0)
+                .expect("o catálogo do laboratório deve conter apenas mecanismos simuláveis");
+            let res_test = sistema::simular(&p_test);
+            let snap_test = pi_telemetry::extrair_snapshot_pi(
+                &res_test,
+                &p_test,
+                "CMP01",
+                false,
+                None,
+            );
+            let mut contribuicoes: Vec<ContribuicaoResiduo> = snap_obs
+                .values()
+                .filter_map(|obs| {
+                    snap_test.get(&obs.tag).map(|prev| {
+                        let residuo = (obs.valor - prev.valor) / sigma_tag(&obs.sufixo);
+                        ContribuicaoResiduo {
+                            tag: obs.tag.clone(),
+                            descricao: obs.descricao.clone(),
+                            unidade: obs.unidade.clone(),
+                            observado: obs.valor,
+                            previsto: prev.valor,
+                            contribuicao_j: residuo * residuo,
+                        }
+                    })
+                })
+                .collect();
+            let n_tags = contribuicoes.len().max(1) as f64;
+            let custo_j = contribuicoes
+                .iter()
+                .map(|contribuicao| contribuicao.contribuicao_j)
+                .sum::<f64>()
+                / n_tags;
+            for contribuicao in &mut contribuicoes {
+                contribuicao.contribuicao_j /= n_tags;
+            }
+            contribuicoes.sort_by(|a, b| {
+                b.contribuicao_j
+                    .total_cmp(&a.contribuicao_j)
+                    .then_with(|| a.tag.cmp(&b.tag))
+            });
+            HipoteseDiagnostico {
+                mecanismo_id: mec.id.clone(),
+                mecanismo_nome: mec.nome.clone(),
+                custo_j,
+                peso_relativo: 0.0,
+                contribuicoes,
+            }
+        })
+        .collect();
+
+    hipoteses.sort_by(|a, b| {
+        a.custo_j
+            .total_cmp(&b.custo_j)
+            .then_with(|| a.mecanismo_id.cmp(&b.mecanismo_id))
+    });
+    let custo_minimo = hipoteses.first().map(|h| h.custo_j).unwrap_or(0.0);
+    let pesos: Vec<f64> = hipoteses
+        .iter()
+        .map(|h| (-(h.custo_j - custo_minimo) / 2.0).exp())
+        .collect();
+    let soma_pesos: f64 = pesos.iter().sum();
+    for (hipotese, peso) in hipoteses.iter_mut().zip(pesos) {
+        hipotese.peso_relativo = if soma_pesos > 0.0 {
+            peso / soma_pesos
+        } else {
+            0.0
+        };
+    }
+    hipoteses
+}
+
 pub fn classificar_falha(
     params_base: &Params,
     res_obs: &ResultadoSistema,
 ) -> Vec<(String, f64)> {
-    let catalogo = catalogo_falhas();
-    let mut scores = Vec::new();
+    classificar_falha_detalhado(params_base, params_base, res_obs)
+        .into_iter()
+        .map(|hipotese| (hipotese.mecanismo_id, hipotese.peso_relativo))
+        .collect()
+}
 
-    let obs_tdisc_lp = if res_obs.nos.len() > 1 { res_obs.nos[1].t_c } else { 120.0 };
-    let obs_tdisc_hp = res_obs.kpis.t_descarga_hp_c;
-    let obs_dp_filtro = res_obs.kpis.dp_filtro_mbar;
-    let obs_hi_des = res_obs.kpis.hi_des;
-    let obs_spc = res_obs.kpis.spc;
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ResultadoLaboratorio {
+    pub mecanismo: MecanismoFalha,
+    pub severidade: f64,
+    pub params_com_falha: Params,
+    pub resultado_base: ResultadoSistema,
+    pub resultado_com_falha: ResultadoSistema,
+    pub hipoteses: Vec<HipoteseDiagnostico>,
+    pub diagnostico_confere: bool,
+    pub kpi_nome: String,
+    pub kpi_unidade: String,
+    pub kpi_base: f64,
+    pub kpi_falha: f64,
+    pub kpi_delta_pct: f64,
+}
 
-    for mec in &catalogo {
-        let mut p_test = params_base.clone();
-        match mec.id.as_str() {
-            "folga_lp" => p_test.folga_rel = 0.010,
-            "fouling_intercooler" => p_test.r_f_equiv = 0.001,
-            "offloading_termico" => p_test.t_agua = 308.15,
-            "filtro_admissao" => p_test.zeta_filtro = 6.0,
-            "exaustor_hood" => p_test.m_dot_vent = 0.2,
-            "psa_breakthrough" => p_test.pdp_real_c = -20.0,
-            "desgaste_mancais" => p_test.eta_mec = 0.90,
-            "leito_psa_colmatado" => p_test.dp_real_psa = 0.8e5,
-            _ => {}
-        }
-        let res_test = sistema::simular(&p_test);
-
-        let t_lp_diff = (obs_tdisc_lp - res_test.nos[1].t_c).abs() / 20.0;
-        let t_hp_diff = (obs_tdisc_hp - res_test.kpis.t_descarga_hp_c).abs() / 20.0;
-        let dp_f_diff = (obs_dp_filtro - res_test.kpis.dp_filtro_mbar).abs() / 50.0;
-        let hi_diff = (obs_hi_des - res_test.kpis.hi_des).abs() / 0.5;
-        let spc_diff = (obs_spc - res_test.kpis.spc).abs() / 1.0;
-
-        let residuo_ponderado = t_lp_diff + t_hp_diff + dp_f_diff + hi_diff + spc_diff;
-        let prob = (-residuo_ponderado).exp();
-        scores.push((mec.id.clone(), prob));
+fn valor_kpi(mecanismo: &str, params: &Params, resultado: &ResultadoSistema) -> (f64, &'static str) {
+    match mecanismo {
+        "eta_v_lp" => (resultado.kpis.eta_v_lp, "-"),
+        "efetividade_intercooler" => (resultado.kpis.efetividade_intercooler, "-"),
+        "w_hp_kw" => (resultado.potencias.w_hp / 1000.0, "kW"),
+        "dp_filtro_mbar" => (resultado.kpis.dp_filtro_mbar, "mbar"),
+        "t_hood_c" => (resultado.kpis.t_hood_c, "°C"),
+        "hi_des" => (resultado.kpis.hi_des, "-"),
+        "spc" => (resultado.kpis.spc, "kW·min/m³"),
+        "dp_psa_bar" => (params.dp_real_psa / 1.0e5, "bar"),
+        _ => (resultado.kpis.spc, "kW·min/m³"),
     }
+}
 
-    let sum_prob: f64 = scores.iter().map(|s| s.1).sum();
-    for s in &mut scores {
-        s.1 = if sum_prob > 0.0 { s.1 / sum_prob } else { 0.0 };
-    }
-    scores.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
-    scores
+pub fn simular_laboratorio(
+    params_base: &Params,
+    mecanismo_id: &str,
+    severidade: f64,
+) -> Result<ResultadoLaboratorio, String> {
+    let params_com_falha = aplicar_falha(params_base, mecanismo_id, severidade)?;
+    let mecanismo = catalogo_falhas()
+        .into_iter()
+        .find(|m| m.id == mecanismo_id)
+        .ok_or_else(|| format!("Mecanismo desconhecido: {mecanismo_id}"))?;
+    let resultado_base = sistema::simular(params_base);
+    let resultado_com_falha = sistema::simular(&params_com_falha);
+    let hipoteses = classificar_falha_detalhado(
+        params_base,
+        &params_com_falha,
+        &resultado_com_falha,
+    );
+    let diagnostico_confere = hipoteses
+        .first()
+        .map(|hipotese| hipotese.mecanismo_id == mecanismo_id)
+        .unwrap_or(false);
+    let (kpi_base, kpi_unidade) = valor_kpi(&mecanismo.kpi_chave, params_base, &resultado_base);
+    let (kpi_falha, _) = valor_kpi(
+        &mecanismo.kpi_chave,
+        &params_com_falha,
+        &resultado_com_falha,
+    );
+    let kpi_delta_pct = if kpi_base.abs() > f64::EPSILON {
+        100.0 * (kpi_falha - kpi_base) / kpi_base.abs()
+    } else {
+        0.0
+    };
+
+    Ok(ResultadoLaboratorio {
+        kpi_nome: mecanismo.kpi_chave.clone(),
+        mecanismo,
+        severidade,
+        params_com_falha,
+        resultado_base,
+        resultado_com_falha,
+        hipoteses,
+        diagnostico_confere,
+        kpi_unidade: kpi_unidade.to_string(),
+        kpi_base,
+        kpi_falha,
+        kpi_delta_pct,
+    })
 }
 
 #[cfg(test)]
@@ -409,5 +617,44 @@ mod tests {
         let ranking = classificar_falha(&base, &res);
         assert!(!ranking.is_empty());
         assert!(ranking[0].1 > 0.0);
+    }
+
+    #[test]
+    fn test_aplicar_falha_interpola_e_rejeita_entradas() {
+        let base = Params::default();
+        let falha = aplicar_falha(&base, "folga_lp", 0.5).unwrap();
+        let esperado = base.folga_rel + 0.5 * (0.020 - base.folga_rel);
+        assert!((falha.folga_rel - esperado).abs() < 1e-12);
+        assert!((falha.r_f_equiv - base.r_f_equiv).abs() < 1e-12);
+        assert!(aplicar_falha(&base, "folga_lp", -0.1).is_err());
+        assert!(aplicar_falha(&base, "folga_lp", f64::NAN).is_err());
+        assert!(aplicar_falha(&base, "mecanismo_inexistente", 0.5).is_err());
+    }
+
+    #[test]
+    fn test_laboratorio_severidade_altera_resultado_observado() {
+        let base = Params::default();
+        let leve = simular_laboratorio(&base, "filtro_admissao", 0.25).unwrap();
+        let severa = simular_laboratorio(&base, "filtro_admissao", 0.75).unwrap();
+        assert!(severa.resultado_com_falha.kpis.dp_filtro_mbar
+            > leve.resultado_com_falha.kpis.dp_filtro_mbar);
+        assert_eq!(leve.mecanismo.id, "filtro_admissao");
+        assert_eq!(leve.severidade, 0.25);
+        assert!(leve.kpi_falha > leve.kpi_base);
+        assert!(leve.hipoteses.iter().any(|h| h.mecanismo_id == "filtro_admissao"));
+    }
+
+    #[test]
+    fn test_contribuicoes_recompoem_custo_e_pesos_somam_um() {
+        let base = Params::default();
+        let laboratorio = simular_laboratorio(&base, "fouling_intercooler", 0.5).unwrap();
+        let soma_pesos: f64 = laboratorio.hipoteses.iter().map(|h| h.peso_relativo).sum();
+        assert!((soma_pesos - 1.0).abs() < 1e-12);
+        assert!(laboratorio.hipoteses.windows(2).all(|par| par[0].custo_j <= par[1].custo_j));
+        for hipotese in laboratorio.hipoteses {
+            let soma: f64 = hipotese.contribuicoes.iter().map(|c| c.contribuicao_j).sum();
+            assert!((soma - hipotese.custo_j).abs() < 1e-9);
+            assert!(hipotese.contribuicoes.iter().any(|c| c.contribuicao_j > 0.0));
+        }
     }
 }

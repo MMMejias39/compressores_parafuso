@@ -41,6 +41,16 @@ pub use ekf::simular_ekf;
 pub use calib_lm::{calibrar_parametros_lm, ResultadoCalibLm};
 pub use pi_telemetry::{extrair_snapshot_pi, exportar_csv, SnapshotTag, TagPI};
 pub use frota::{criar_frota_padrao_offshore, criar_frota_com_capacidade, executar_ciclo_supervisorio_frota, MaquinaFrota, PainelMaquina};
-pub use modelos_comerciais::{carregar_catalogo, configurar_frota_comercial, modelos_por_ids, validar_header, ModeloComercial, RequisitosHeader, ResultadoCompatibilidade};
-pub use treinamento::{gerar_caso_cego, avaliar_resposta, classificar_falha, CasoCego, MecanismoFalha};
+pub use modelos_comerciais::{
+    carregar_catalogo, configurar_frota_comercial, configurar_frota_composicao,
+    exportar_layout_dxf, layout_automatico, limites_layout, modelos_por_ids,
+    posicoes_vasos, validar_composicao, validar_header, validar_layout, vasos_padrao,
+    ComposicaoFrota, ComposicaoValidada, DimensoesEnvelope, LayoutFrota, ModeloComercial,
+    PosicaoLayout, RequisitosHeader, ResultadoCompatibilidade, UnidadeFrota, VasoLayout,
+};
+pub use treinamento::{
+    aplicar_falha, avaliar_resposta, classificar_falha, classificar_falha_detalhado,
+    gerar_caso_cego, simular_laboratorio, CasoCego, ContribuicaoResiduo,
+    HipoteseDiagnostico, MecanismoFalha, ResultadoLaboratorio,
+};
 

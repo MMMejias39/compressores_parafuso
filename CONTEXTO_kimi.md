@@ -34,7 +34,7 @@ implementações de referência que a acompanham:
    mais o Modo Treinamento ativado pela barra lateral.
 5. **O aplicativo Rust 2.0** (`compressor2/`): reimplementação de alta
    performance (workspace Cargo, `sim_core` + servidor Axum/Tokio com SPA),
-   criada em 27/08/2026. 31 testes unitários, conformidade WCAG 2.1 AA
+   criada em 27/08/2026. 77 testes unitários e de API, conformidade WCAG 2.1 AA
    auditada.
 
 Objetivo declarado: menor consumo energético, menor CO2eq e manutenção preditiva
@@ -160,7 +160,7 @@ redação genérica, são convenção de organização de arquivo):
 
 ### App Rust (`compressor2/`)
 
-- `cargo test --workspace` (31 testes) e `cargo run --bin compressor2`
+- `cargo test --workspace` (77 testes) e `cargo run --bin compressor2`
   (servidor em `localhost:8080`).
 - Física espelhada do Python: `sistema.rs` e `sistema.py` devem concordar.
 

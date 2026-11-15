@@ -18,6 +18,10 @@ __pycache__/
 # Aplicativo simulador (regenerável via aplicativo/requirements.txt)
 aplicativo/venv/
 
+# Composições de frota criadas pelo usuário no aplicativo
+catalogo/frotas_salvas.json
+catalogo/frotas_salvas.json.tmp
+
 # Credenciais locais — nunca versionar
 **/.env
 **/.env.*

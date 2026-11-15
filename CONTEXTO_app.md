@@ -1852,3 +1852,227 @@ rótulo físico do dataset. `diagnostico_id` é saída de auditoria, nunca gabar
 a melhoria da discriminação multicausal permanece fora deste incremento.
 
 **Nada commitado nesta frente.**
+
+
+## Auditoria de paridade funcional Rust × Python (15/11/2026)
+
+O autor esclareceu que Python pode permanecer, mas deve acompanhar as
+funcionalidades solicitadas, e reconheceu que há gaps nas duas versões. A Rust
+fica como referência de execução e apresentação. A comparação abaixo foi feita
+contra o código atual; não é uma declaração de paridade.
+
+**Funcionalidades presentes nas duas implementações:** catálogo comercial e
+validação preliminar de modelos no mesmo header; supervisório de frota; EKF,
+MPC e PSO; dinâmica VSD/carga-alívio; arena e trilha didática. Isso não implica
+que todos os parâmetros, resultados e visualizações sejam equivalentes.
+
+**Gaps prioritários confirmados no Rust:**
+
+1. A subaba é intitulada `EKF · VAE · PIML · MPC · PSO`, mas a interface de
+   motores só apresenta EKF e PSO; MPC fica em Sistema & Dinâmica. VAE/PIML não
+   existem no `sim_core`, e o EHI da frota está explicitamente não implementado
+   em `sim_core/src/frota.rs`.
+2. O laboratório permite escolher mecanismo e severidade, mas
+   `simularLocalmenteComFalha()` devolve um resultado fixo sem usar essas
+   escolhas. O status é sempre `HIPÓTESE CONSISTENTE`, e o gráfico denominado
+   SHAP usa cinco valores constantes. Portanto, essa tela ainda é demonstrativa,
+   não um laboratório de injeção e explicabilidade equivalente ao Python.
+3. O importador PI apenas conta linhas e mostra NIS, folga, fouling e estado
+   fixos; não executa o mapeamento, o EKF ou o balanço anunciados. O catálogo de
+   tags exibido no navegador também é uma lista JavaScript parcial e separada do
+   catálogo do núcleo.
+4. A API PSA aceita número de vasos e tempos de fase, mas a UI envia somente o
+   horizonte e desenha duas torres. O Python permite configurar de duas a seis
+   torres, topologia, adsorção, regeneração, resfriamento e horizonte.
+5. O núcleo Rust fornece os limites do IC 95% de RUL, mas o gráfico da frota só
+   mostra o valor central; o Python apresenta as barras de incerteza.
+
+**Gaps e limites confirmados no Python e nos dois aplicativos:**
+
+1. `gerar_dataset_multi_mecanismo()` existe e está testado no núcleo Python, mas
+   não tem fluxo de geração/exportação na UI nem equivalente Rust.
+2. O importador Python lê CSV/XLSX e mostra a tabela, porém também não conecta o
+   arquivo carregado ao EKF/diagnóstico. Nenhuma das duas versões deve anunciar
+   validação de telemetria externa como fluxo já implementado.
+3. A discriminação do classificador continua sem validação multicausal: na
+   execução exploratória documentada, cinco de nove diagnósticos coincidiram em
+   severidade 0,5 sem ruído. `diagnostico_id` é auditoria, não gabarito.
+
+**Critério para trabalhos futuros:** primeiro eliminar saídas fixas apresentadas
+como cálculo real; depois alinhar os fluxos de diagnóstico, VAE/PIML, telemetria
+e PSA, com o mesmo caso de verificação exercitado nas duas interfaces/APIs.
+
+
+## Correção do travamento da interface Rust (15/11/2026)
+
+O aplicativo Rust aparentava estar travado, mas a API Axum respondia
+normalmente. O Chrome reportou `Uncaught SyntaxError: Unexpected token '{'`, que
+interrompia todo o JavaScript e impedia os cliques e a atualização do dashboard.
+A causa era o fechamento de um template literal com aspa simples, em vez de
+crase, no HTML das fontes comerciais em `crates/app/src/main.rs`.
+
+O delimitador foi corrigido. Verificação: `cargo test --workspace` com 63 testes
+aprovados; JavaScript extraído da página aprovado por `node --check`; dashboard
+com 42,5 kW e sete nós; navegação por Frota, Telemetria, Diagnóstico e Dashboard;
+quatro modelos comerciais carregados; aplicação real de Atlas Copco + Ingersoll
+Rand aceita com FAD agregada de 22,70 m³/min, duas fontes exibidas e dois cartões
+de ativos. Nenhuma exceção de JavaScript nas interações. O servidor foi
+reiniciado e a tela corrigida foi aberta no Chrome.
+
+
+## Editor visual e persistência de composições de frota (15/11/2026)
+
+Foi implementado na versão Rust um editor para montar a frota antes da etapa de
+dados dos sensores. Cada linha contém modelo comercial, quantidade e setpoint do
+grupo. A composição é expandida em até 16 unidades reais da simulação, com nomes,
+FAD e `pi_total` individuais. O setpoint do header permanece como referência
+comum da validação; diferenças de grupo superiores a 0,2 bar geram aviso de
+cascata/anti-ciclagem. Continuam valendo pressão, demanda × FAD, qualidade do ar,
+controle comum, retenção, isolamento e proteções.
+
+A interface mostra cada unidade como um bloco ligado graficamente ao header e
+separa as ações de aplicar à simulação, salvar e carregar para editar. Salvar ou
+carregar não altera a frota ativa. Há criação, atualização, cópia, consulta e
+exclusão de composições nomeadas. A biblioteca fica em
+`catalogo/frotas_salvas.json`, com escrita atômica e recarga na inicialização;
+o arquivo é local e está no `.gitignore`. A frota ativa e o histórico dinâmico
+não são restaurados automaticamente: após reiniciar, o usuário carrega e aplica
+a composição desejada.
+
+Novas rotas: `POST /api/frota/composicao`, `GET/POST /api/frotas-salvas` e
+`GET/DELETE /api/frotas-salvas/:id`. O fluxo anterior
+`POST /api/frota/modelos` foi preservado.
+
+**Verificação:** 67 testes Rust aprovados, incluindo expansão 2+1, setpoints,
+entradas inválidas, persistência editada e integração da API. JavaScript validado
+por `node --check`. No Chrome: frota 2+1 aplicada com três cartões e FAD de
+35,90 m³/min; salvamento; edição para 3× Atlas + 1× Ultima e setpoint 8,5 bar sem
+alterar os três ativos antes de aplicar; reinicialização do servidor; composição
+recuperada do JSON; aplicação resultando em quatro ativos; exclusão apenas da
+frota de teste. Zero exceções de JavaScript e inspeção visual do desenho em
+paralelo. `README.md`, `compressor2/README.md` e `treinamento.md` foram
+sincronizados.
+
+
+## Layout de alocação 2D/3D e exportação DXF (15/11/2026)
+
+Foi acrescentada à versão Rust a aba `Layout 2D/3D`, ligada ao editor de frota.
+Cada unidade usa um envelope em metros com comprimento, largura e altura
+catalogados. O usuário pode gerar arranjo automático, arrastar máquinas na
+planta, girar e dar zoom no 3D, editar afastamento/corredor, verificar colisões,
+consultar área e exportar DXF. Posições e premissas fazem parte da composição
+salva e são recuperadas com ela. Não foi adicionada biblioteca JavaScript: os
+desenhos usam Canvas nativo.
+
+**Dimensões e fontes:**
+
+- Atlas Copco ZT 75 VSD Full Feature: 2,880 × 1,450 × 2,184 m, 2630 kg, 75 kW;
+  brochura Atlas ZR/ZT 55-90 FF e ZR/ZT 75-90 VSD FF, tabela `Dimensions`.
+- Ingersoll Rand Nirvana SH75 a ar: 2,248 × 1,372 × 1,914 m, 2682 kg, 75 kW;
+  tabela HBR/Ingersoll Rand 50 Hz.
+- Gardner Denver Ultima: 2,044 × 1,394 × 1,992 m, 2500 kg, 75 kW; envelope
+  documentado como comum à família U75-U160 na brochura `Ultima Technical Data`.
+- Kaeser CSG 75 A T: 2,580 × 1,530 × 2,125 m, 2750 kg, 45 kW; tabela `Version T`
+  da página oficial Kaeser de unidades refrigeradas a ar.
+
+Os URLs estão nos campos `fonte_dimensoes_url` de
+`catalogo/compressores_comerciais.json`. O dataclass Python foi ajustado apenas
+para aceitar os campos novos, preservando a compatibilidade do catálogo
+compartilhado; o layout 2D/3D não foi implementado no Streamlit.
+
+O endpoint `POST /api/layout/dxf` valida a composição e devolve DXF em metros com
+camadas `MAQUINAS`, `AFASTAMENTOS`, `HEADER` e `TEXTOS`. O núcleo calcula layout
+automático, limites e colisões entre envelopes ampliados pelo afastamento. Os
+blocos são estudo preliminar de ocupação, não modelos de fabricação nem substitutos
+do CAD da estrutura. Afastamentos são premissas editáveis; ventilação, extração de
+componentes, acesso de manutenção, tubulações, carga do piso e normas precisam ser
+confirmados no manual da variante instalada e na estrutura real.
+
+**Verificação:** 69 testes Rust e 125 testes Python aprovados. `node --check` sem
+erros. No Chrome: três envelopes renderizados em planta/3D; arraste alterou a
+posição; rotação e zoom alteraram a câmera; colisão detectada e DXF rejeitado;
+arranjo automático restaurado e DXF aceito; posição personalizada salva e
+recuperada em outra aba. A frota de teste foi excluída. A renderização foi
+inspecionada visualmente. `README.md`, `compressor2/README.md` e `treinamento.md`
+foram sincronizados.
+
+
+## Laboratório Rust com injeção e resíduo efetivamente calculados (15/11/2026)
+
+Foi fechado o gap prioritário do laboratório Rust descrito na auditoria de
+paridade. A função JavaScript `simularLocalmenteComFalha()` e sua telemetria
+fixa foram removidas. A nova rota `POST /api/diagnostico/laboratorio` recebe
+parâmetros de referência, mecanismo e severidade; `simular_laboratorio()` e
+`aplicar_falha()` interpolam o parâmetro físico e executam a cascata real do
+`sim_core` para os oito mecanismos disponíveis na interface.
+
+O classificador passou a comparar as 32 tags do snapshot PI por resíduo
+quadrático normalizado e a calcular a contribuição de cada tag para `J(m)` da
+hipótese. A tela apresenta KPI de referência/com falha, variação percentual,
+ranking e contribuições da hipótese líder. O antigo gráfico com cinco valores
+constantes denominado SHAP foi substituído por contribuições efetivas ao
+resíduo, sem essa denominação. Os pesos relativos são identificados como não
+calibrados, e a interface distingue diagnóstico coincidente, divergente e
+operação sem falha injetada. A discriminação multicausal continua sem validação
+abrangente; a divergência é informação de auditoria, não falha da interface.
+
+**Verificação:** `cargo test --workspace` com **74 testes aprovados** (57 no
+`sim_core`, 11 no app e 6 no `rotor_design`), incluindo interpolação/validação
+de severidade, alteração do KPI, recomposição de `J(m)` pelas contribuições,
+soma unitária dos pesos e API. JavaScript aprovado por `node --check` e
+`git diff --check` sem erros. Na API real, obstrução do filtro elevou o ΔP de
+11,47 mbar (25%) para 21,31 mbar (75%); fouling e breakthrough também variaram
+seus KPIs e recuperaram o mecanismo injetado em 75%. No Chrome, filtro a 25%
+produziu divergência e a 75% coincidência, com cinco hipóteses e oito maiores
+contribuições exibidas, sem exceções de JavaScript. A página foi inspecionada
+visualmente. O servidor foi reiniciado com a implementação nova.
+
+Permanecem abertos os demais gaps já listados: importador PI com indicadores
+fixos, VAE/PIML ausentes no Rust, EHI não implementado, configuração PSA
+incompleta na UI e IC 95% de RUL não exibido no gráfico.
+
+
+## Sincronização da frota e layout com vasos/utilidades (15/11/2026)
+
+O autor apontou divergência entre três compressores aplicados e quatro exibidos
+em outras partes do monitoramento, ausência das interligações de água e
+lubrificação e falta de posicionamento/dimensões dos vasos.
+
+**Causa da contagem.** `carregarFrota()` usava `cfg-ncomp`/`cfg-fad` e um flag
+local do navegador para decidir se chamava `/api/frota` com parâmetros de
+reconfiguração. Após recarga, o flag podia indicar frota genérica e a simples
+atualização do supervisório substituir a composição comercial ativa. A leitura
+foi separada da alteração: o monitoramento usa sempre `GET /api/frota` sem
+parâmetros; somente presets explícitos passam quantidade/FAD. A API devolve
+`total_unidades`, e contador, cartões, seletor e `cfg-ncomp` são sincronizados
+com esse valor. Não houve necessidade de alterar o modelo físico da frota.
+
+**Vasos e utilidades.** `LayoutFrota` passou a persistir `VasoLayout`: tag,
+nome, tipo, diâmetro, altura, volume opcional e posição opcional. Layouts
+antigos sem o campo recebem três equipamentos preliminares: vaso pulmão
+TK-AR-01 de 2 m³, Ø 1,20 × H 2,40 m, e torres PSA-A/B com Ø 0,30 × H 2,80 m.
+Essas dimensões são premissas editáveis de alocação, não desenhos ASME nem
+dados de um OEM. Separadores internos permanecem dentro dos envelopes dos
+pacotes comerciais.
+
+A planta e o 3D mostram os vasos, seus ramais de ar, alimentação e retorno de
+água de resfriamento e um circuito de lubrificação local em cada pacote. Não foi
+criado coletor de óleo comum entre fabricantes: reservatório, bomba, filtro,
+resfriador, mancais/engrenagens e retorno devem seguir o P&ID do OEM. As rotas
+são esquemáticas, não isométricos. Vasos são arrastáveis e têm dimensões e
+coordenadas editáveis/recuperáveis. Colisões e limites do layout incluem
+máquinas e vasos. O DXF contém `VASOS`, `AR_COMPRIMIDO`,
+`AR_SECO`, `AGUA_ALIMENTACAO`, `AGUA_RETORNO`, `LUBRIFICACAO`, além das camadas anteriores. Na auditoria de desenho técnico, a sequência foi explicitada como compressores → coletor de ar úmido → PSA-A/B em paralelo → coletor de ar seco → vaso pulmão; as cotas ficaram na planta/tabela, não na axonométrica.
+
+**Verificação.** `cargo test --workspace`: **77 testes aprovados** (60 no
+`sim_core`, 11 no app e 6 no `rotor_design`), incluindo colisão vaso-compressor,
+vasos padrão em layout antigo, persistência dimensional e camadas DXF.
+JavaScript e `git diff --check` sem erros. No Chrome, a frota 2+1 ficou com 3 no
+contador, 3 cartões, 3 ativos no seletor e configuração 3; uma segunda aba
+manteve exatamente esses valores. O layout mostrou três máquinas e três vasos,
+sem colisão inicial. Edição do TK-AR-01 para Ø 1,35 × H 2,60 m, colisão
+proposital e arraste foram exercitados. Uma posição com colisão foi corretamente
+rejeitada ao salvar; após reposicionamento para X 0,75 m, a composição foi salva
+e recuperada com dimensões e posição, e então excluída. DXF real aceito com as
+camadas de processo e utilidades e as três tags de vaso. Nenhuma exceção de JavaScript; planta,
+3D e tabela foram inspecionados visualmente.

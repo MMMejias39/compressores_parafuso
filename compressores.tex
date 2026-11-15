@@ -958,17 +958,17 @@ Este é, portanto, um livro para ser lido de duas formas. Como referência técn
 	\hrule
 	\vspace{1em}
 
-	\subsection{\textbf{Exemplo Histórico de Montagem sobre Skid}}
-	A unidade Gardner Denver da Figura~\ref{fig:6-1}, preservada fora de operação, torna visíveis a base sobre \textit{skid}, as grades de ventilação e a integração entre acionamento e compressor. Também expõe corrosão e degradação de superfícies e acessórios. Como exercício de manutenção, a imagem orienta a inspeção da estrutura, do alinhamento e das passagens de refrigeração; sua condição histórica não representa aceitação para serviço nem a arquitetura atual do trem deste volume.
+	\subsection{\textbf{Arquitetura Industrial Atual: Gardner Denver Ultima}}
+	A Figura~\ref{fig:6-1} esquematiza a arquitetura da família Gardner Denver Ultima: dois \textit{airends} secos independentes, cada um acionado por um motor de imã permanente com velocidade variável, sob coordenação eletrônica do \textit{Digital Gearbox}. A ausência de uma caixa multiplicadora central não elimina as engrenagens de sincronismo entre macho e fêmea dentro de cada \textit{airend}. O circuito fechado de refrigeração e a recuperação de calor fazem parte do conjunto e exigem monitoramento próprio. Para o Gêmeo Digital, correntes, rotações, temperaturas e potências devem ser separadas por estágio, sem reduzir a máquina a um único torque de motor. Fonte técnica: \href{https://www.gardnerdenver.com/en-emeia/air-compressors/oil-free-air-compressors/ultima-series-u75-u160/}{Gardner Denver, página oficial Ultima U75--U160}, consulta em 15/11/2026.
 
 	\begin{figure}[h!tbp]
 		\centering
-		\includegraphics[width=0.60\textwidth]{figuras/comerciais/gardner_denver_skid.jpg}
-		\caption[Unidade histórica Gardner Denver sobre skid]{Unidade histórica Gardner Denver acionada a motor e montada sobre \textit{skid}, preservada fora de operação. Foto: The Greater Southwestern Exploration Company, \href{https://commons.wikimedia.org/wiki/File:Parashant_Canyon_201810_0025_(42064792940).jpg}{Wikimedia Commons}, licença CC BY 2.0; imagem sem alterações.}
+		\includegraphics[width=0.75\textwidth]{figuras/fig_6_1_ultima_arquitetura.pdf}
+		\caption[Arquitetura Gardner Denver Ultima de acionamento independente]{Esquema simplificado da arquitetura Gardner Denver Ultima, com acionamento independente dos estágios LP e HP, coordenação eletrônica e recuperação de calor. Representação própria baseada na \href{https://www.gardnerdenver.com/en-emeia/air-compressors/oil-free-air-compressors/ultima-series-u75-u160/}{fonte oficial do fabricante}; não é desenho de montagem.}
 		\label{fig:6-1}
 	\end{figure}
 
-	\textbf{Diretriz Técnica Final:} O torque de referência da Equação~\eqref{eq:s6-8} é o valor teórico esperado a partir das condições de processo; o resíduo mecânico ($r_{\text{mec}}$) desta seção só é um diagnóstico útil se comparado continuamente contra esse torque de referência recalculado em tempo real — nunca contra um valor de projeto fixo.
+	\textbf{Diretriz Técnica Final:} O torque de referência da Equação~\eqref{eq:s6-8} aplica-se ao trem convencional com um motor e uma caixa multiplicadora; o resíduo mecânico ($r_{\text{mec}}$) só é útil se comparado continuamente contra esse torque recalculado em tempo real, nunca contra um valor de projeto fixo. Em arquiteturas com acionamentos independentes, como a Ultima, o resíduo deve ser avaliado por estágio e as potências elétricas devem ser somadas sem atribuir uma perda de \textit{gearbox} central inexistente.
 
 	% --- Fim do Capítulo 6 ---
 	
@@ -1274,13 +1274,13 @@ Este é, portanto, um livro para ser lido de duas formas. Como referência técn
 	\hrule
 	\vspace{1em}
 
-	\subsection{\textbf{Aplicação Comercial Móvel GHH RAND / Ingersoll Rand}}
-	A Figura~\ref{fig:8-4} mostra um compressor de parafuso GHH RAND aplicado à descarga pneumática de produto a granel em veículo. O exemplo liga o trem de transmissão a uma aplicação comercial concreta, com acionamento, compressor e estrutura integrados ao veículo. A inspeção deve considerar as conexões mecânicas e o suporte; o monitoramento usa pressão, temperatura, carga e vibração conforme a instrumentação disponível. A aplicação móvel é distinta do trem offshore de dois estágios deste volume e não deve ser usada para inferir sua arquitetura.
+	\subsection{\textbf{Acionamento em Central Industrial de Ar Comprimido}}
+	A Figura~\ref{fig:8-4} apresenta uma central industrial fixa com dois compressores de parafuso lubrificados. No contexto deste capítulo, o interesse está nos pacotes de compressão, nos quais acionamento, transmissão e elemento compressor compartilham base e invólucro. A inspeção deve percorrer suporte, conexões mecânicas, painel e ventilação; o monitoramento combina pressão, temperatura, corrente ou carga e vibração conforme a instrumentação disponível. A arquitetura comercial é distinta do trem \textit{oil-free} de dois estágios deste volume e não deve ser usada para inferir sua configuração interna.
 
 	\begin{figure}[h!tbp]
 		\centering
-		\includegraphics[width=0.60\textwidth]{figuras/comerciais/ghh_rand_silo_compressor.jpg}
-		\caption[Compressor GHH RAND em aplicação móvel]{Compressor de parafuso GHH RAND / Ingersoll Rand aplicado à descarga pneumática de produto a granel em veículo. Foto: Wiki-wiki-user, \href{https://commons.wikimedia.org/wiki/File:Silo_truck_with_dry_bulk_screw_compressor.jpg}{Wikimedia Commons}, licença CC BY-SA 4.0; imagem sem alterações.}
+		\includegraphics[width=0.75\textwidth]{figuras/comerciais/central_ar_comprimido.jpg}
+		\caption[Acionamento em central industrial de ar comprimido]{Central industrial fixa com dois compressores de parafuso lubrificados; os pacotes à esquerda e à direita ilustram a integração entre acionamento, compressão, base e invólucro. Foto: Didier Homna, \href{https://commons.wikimedia.org/wiki/File:Centrale_air_comprim\%C3\%A9_7_bars_1200m3h.jpg}{Wikimedia Commons}, licença CC BY-SA 4.0; imagem sem alterações.}
 		\label{fig:8-4}
 	\end{figure}
 
@@ -5107,7 +5107,7 @@ Identificar carcaça dupla, portas de sucção/descarga, rotores, tocos de eixo,
 
 \subsubsection{Bloco 4B --- Acionamento, Lubrificação e Refrigeração}
 
-Percorrer painel, relés, VSD, motor, acoplamento flexível, coroa, pinhões e engrenagens de sincronismo, diferenciando transmissão de potência de sincronismo angular. No circuito de óleo, localizar reservatório/cárter, bomba, deaerador, filtro, válvula termostática, resfriador, alimentação e retorno. Comparar intercooler, aftercooler e resfriador de óleo; incluir base/\textit{skid}, invólucro acústico, filtros de ventilação e exaustor. As Figuras~\ref{fig:6-1} e~\ref{fig:8-4} mostram uma montagem histórica e uma aplicação móvel, com suas diferenças explicitadas em relação ao trem de referência.
+Percorrer painel, relés, VSD, motor, acoplamento flexível, coroa, pinhões e engrenagens de sincronismo, diferenciando transmissão de potência de sincronismo angular. No circuito de óleo, localizar reservatório/cárter, bomba, deaerador, filtro, válvula termostática, resfriador, alimentação e retorno. Comparar intercooler, aftercooler e resfriador de óleo; incluir base/\textit{skid}, invólucro acústico, filtros de ventilação e exaustor. As Figuras~\ref{fig:6-1} e~\ref{fig:8-4} mostram uma arquitetura atual de acionamento independente e uma central industrial fixa, com suas diferenças explicitadas em relação ao trem de referência.
 
 \textbf{Prática de rastreio.} Desenhar separadamente os circuitos de potência, óleo e calor. Associar a cada trecho um sintoma, uma hipótese alternativa e uma verificação segura, sem transformar corrente, temperatura ou vibração em diagnóstico isolado.
 

@@ -4770,3 +4770,45 @@ indefinidas, labels duplicados ou overfull vertical. As páginas impressas
 revisão, sem cortes, sobreposição ou alteração dos baselines.
 
 **Commit pendente** — aguardando aprovação do autor na hora.
+
+
+## Escopo industrial e paridade dos aplicativos (15/11/2026)
+
+O autor registrou três diretrizes para as próximas sessões:
+
+1. **Executar a versão Rust por padrão.** Não voltar automaticamente ao
+   Streamlit/Python quando o pedido for abrir o aplicativo. A versão Rust é a
+   referência de apresentação e uso do simulador; a versão Python pode continuar
+   existindo, mas somente como implementação que acompanhe as funcionalidades
+   solicitadas, não como substituto automático.
+2. **Reconhecer e verificar os gaps das duas implementações.** Os modelos de
+   programação e as funcionalidades atualmente visíveis em Python e Rust são
+   diferentes. Não pressupor equivalência entre eles: comparar telas, fluxos,
+   cálculos e testes, registrar as lacunas de cada versão e verificar qualquer
+   paridade alegada no comportamento real da interface/API.
+3. **Manter o escopo em compressores de parafuso industriais.** Exemplos e
+   imagens de veículos, incluindo aplicações móveis em caminhões, não representam
+   o foco do livro, do treinamento ou dos aplicativos. A fotografia de veículo
+   silo usada no Capítulo 8 e no módulo 4B foi substituída por uma central
+   industrial fixa com dois compressores de parafuso; a referência cruzada do
+   Capítulo 30 e os créditos foram ajustados no mesmo bloco de trabalho.
+
+
+### Modernização dos exemplos industriais
+
+O autor reforçou que o treinamento é de tecnologia em compressores de ar
+industriais, não de história. Os exemplos devem priorizar equipamentos
+estacionários atuais, arquiteturas de acionamento, controle eletrônico,
+eficiência, recuperação de calor, monitoramento e manutenção. Fotografias de
+catálogo continuam condicionadas a licença de reutilização verificada; na
+ausência dela, usar esquema próprio e indicar a fonte técnica oficial, sem copiar
+a imagem.
+
+Foram consultadas as páginas oficiais Atlas Copco ZR/ZT, Ingersoll Rand Nirvana,
+Gardner Denver Ultima e Kaeser CSG. O exemplo histórico Gardner Denver do
+Capítulo 6 e do módulo 4B foi substituído pela arquitetura Ultima, com estágios
+LP/HP acionados independentemente por motores de imã permanente e VSD,
+coordenação eletrônica Digital Gearbox, circuito fechado de refrigeração e
+recuperação de calor. O esquema próprio é gerado por
+`scripts/gen_figuras.py::fig_ultima_arquitetura()` e sua fonte técnica é citada
+no livro, no slide e em `treinamento.md`.

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Iterable
@@ -34,6 +34,12 @@ class ModeloComercial:
     fonte_descricao: str
     data_consulta: str
     manutencao: str
+    dimensoes_m: dict[str, float] = field(default_factory=dict)
+    massa_kg: float | None = None
+    potencia_nominal_kw: float | None = None
+    ruido_db_a: float | None = None
+    fonte_dimensoes_url: str | None = None
+    fonte_dimensoes_descricao: str | None = None
 
     @property
     def rotulo(self) -> str:

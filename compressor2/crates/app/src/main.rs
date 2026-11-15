@@ -3,6 +3,8 @@
 //! Interface Web fiel à identidade visual industrial, parâmetros normativos
 //! (API 619, ISO 1217, ISO 8573-1, ASME VIII) e fluxos operacionais completos.
 
+mod frotas_salvas;
+
 use axum::{
     extract::{Path, Query, State},
     http::{Method, StatusCode},
@@ -11,30 +13,40 @@ use axum::{
     Router,
 };
 use serde::Deserialize;
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use tower_http::cors::{Any, CorsLayer};
 
 use sim_core::{
     avaliar_resposta, classificar_falha, criar_frota_padrao_offshore,
     executar_ciclo_supervisorio_frota, extrair_snapshot_pi, gerar_caso_cego,
-    pso_otimizar, simular, simular_ciclo_psa, simular_ekf, simular_mpc,
-    simular_transiente, trilha_didatica, CasoCego, MaquinaFrota, Params,
+    pso_otimizar, simular, simular_ciclo_psa, simular_ekf, simular_laboratorio,
+    simular_mpc, simular_transiente, trilha_didatica, CasoCego, MaquinaFrota, Params,
     ResultadoSistema,
 };
 
 #[derive(Clone)]
 struct AppState {
     frota: Arc<Mutex<Vec<MaquinaFrota>>>,
+    frotas_salvas: Arc<Mutex<Vec<sim_core::ComposicaoFrota>>>,
+    caminho_frotas: Arc<PathBuf>,
 }
 
 #[tokio::main]
 async fn main() {
     let frota = Arc::new(Mutex::new(criar_frota_padrao_offshore(4)));
-    let state = AppState { frota };
+    let caminho_frotas = Arc::new(frotas_salvas::caminho_padrao());
+    let salvas = frotas_salvas::carregar(&caminho_frotas)
+        .unwrap_or_else(|erro| panic!("Não foi possível carregar as frotas salvas: {erro}"));
+    let state = AppState {
+        frota,
+        frotas_salvas: Arc::new(Mutex::new(salvas)),
+        caminho_frotas,
+    };
 
     let cors = CorsLayer::new()
         .allow_origin(Any)
-        .allow_methods([Method::GET, Method::POST])
+        .allow_methods([Method::GET, Method::POST, Method::DELETE])
         .allow_headers(Any);
 
     let app = Router::new()
@@ -45,12 +57,23 @@ async fn main() {
         .route("/api/frota", get(frota_handler))
         .route("/api/modelos-comerciais", get(modelos_comerciais_handler))
         .route("/api/frota/modelos", post(frota_modelos_handler))
+        .route("/api/frota/composicao", post(frota_composicao_handler))
+        .route("/api/layout/dxf", post(layout_dxf_handler))
+        .route(
+            "/api/frotas-salvas",
+            get(frotas_salvas_listar_handler).post(frotas_salvas_salvar_handler),
+        )
+        .route(
+            "/api/frotas-salvas/:id",
+            get(frotas_salvas_obter_handler).delete(frotas_salvas_excluir_handler),
+        )
         .route("/api/pi/snapshot", get(pi_snapshot_handler))
         .route("/api/telemetria", post(telemetria_handler))
         .route("/api/treinamento/catalogo", get(treinamento_catalogo_handler))
         .route("/api/treinamento/caso", post(treinamento_caso_handler))
         .route("/api/treinamento/avaliar", post(treinamento_avaliar_handler))
         .route("/api/diagnostico/classificar", post(diagnostico_classificar_handler))
+        .route("/api/diagnostico/laboratorio", post(diagnostico_laboratorio_handler))
         .route("/api/psa/simular", post(psa_simular_handler))
         .route("/api/dinamica/simular", post(dinamica_simular_handler))
         .route("/api/mpc/simular", post(mpc_simular_handler))
@@ -100,13 +123,17 @@ async fn frota_handler(
             *frota = sim_core::criar_frota_com_capacidade(n_clamped, fad);
         }
     }
+    let total_unidades = frota.len();
     let painel = sim_core::executar_ciclo_supervisorio_frota(&mut frota, 1.0);
-    Json(serde_json::json!({ "painel": painel }))
+    Json(serde_json::json!({ "painel": painel, "total_unidades": total_unidades }))
 }
 
 async fn modelos_comerciais_handler() -> Json<serde_json::Value> {
     match sim_core::carregar_catalogo() {
-        Ok(catalogo) => Json(serde_json::json!({ "modelos": catalogo })),
+        Ok(catalogo) => Json(serde_json::json!({
+            "modelos": catalogo,
+            "vasos_padrao": sim_core::vasos_padrao()
+        })),
         Err(erro) => Json(serde_json::json!({ "modelos": [], "erro": erro })),
     }
 }
@@ -142,6 +169,160 @@ async fn frota_modelos_handler(
     }
     let painel = sim_core::executar_ciclo_supervisorio_frota(&mut frota, 1.0);
     Json(serde_json::json!({ "validacao": validacao, "painel": painel }))
+}
+
+async fn frota_composicao_handler(
+    State(state): State<AppState>,
+    Json(composicao): Json<sim_core::ComposicaoFrota>,
+) -> Json<serde_json::Value> {
+    let validada = match sim_core::validar_composicao(&composicao) {
+        Ok(validada) => validada,
+        Err(erro) => return Json(serde_json::json!({
+            "validacao": { "compativel": false, "erros": [erro], "avisos": [] }
+        })),
+    };
+    if !validada.validacao.compativel {
+        return Json(serde_json::json!({ "validacao": validada.validacao }));
+    }
+
+    let mut frota = state.frota.lock().unwrap();
+    *frota = sim_core::criar_frota_padrao_offshore(validada.total_unidades);
+    if let Err(erro) = sim_core::configurar_frota_composicao(
+        &mut frota,
+        &validada.modelos,
+        &validada.setpoints_bar,
+    ) {
+        return Json(serde_json::json!({
+            "validacao": { "compativel": false, "erros": [erro], "avisos": [] }
+        }));
+    }
+    let painel = sim_core::executar_ciclo_supervisorio_frota(&mut frota, 1.0);
+    Json(serde_json::json!({
+        "validacao": validada.validacao,
+        "painel": painel,
+        "total_unidades": validada.total_unidades,
+        "composicao": validada.composicao,
+        "posicoes_layout": validada.posicoes_layout
+    }))
+}
+
+async fn layout_dxf_handler(
+    Json(composicao): Json<sim_core::ComposicaoFrota>,
+) -> Json<serde_json::Value> {
+    let validada = match sim_core::validar_composicao(&composicao) {
+        Ok(validada) => validada,
+        Err(erro) => return Json(serde_json::json!({
+            "validacao": { "compativel": false, "erros": [erro], "avisos": [] }
+        })),
+    };
+    if !validada.validacao.compativel {
+        return Json(serde_json::json!({ "validacao": validada.validacao }));
+    }
+    match sim_core::exportar_layout_dxf(&validada.modelos, &validada.composicao.layout) {
+        Ok(dxf) => {
+            let (largura_m, altura_m) = sim_core::limites_layout(
+                &validada.modelos,
+                &validada.composicao.layout,
+                &validada.posicoes_layout,
+            );
+            let posicoes_vasos = sim_core::posicoes_vasos(
+                &validada.modelos,
+                &validada.composicao.layout,
+                &validada.posicoes_layout,
+            );
+            Json(serde_json::json!({
+                "validacao": validada.validacao,
+                "dxf": dxf,
+                "unidades": "m",
+                "posicoes": validada.posicoes_layout,
+                "posicoes_vasos": posicoes_vasos,
+                "largura_m": largura_m,
+                "altura_m": altura_m
+            }))
+        }
+        Err(erro) => Json(serde_json::json!({
+            "validacao": { "compativel": false, "erros": [erro], "avisos": [] }
+        })),
+    }
+}
+
+async fn frotas_salvas_listar_handler(State(state): State<AppState>) -> Json<serde_json::Value> {
+    let frotas = state.frotas_salvas.lock().unwrap().clone();
+    Json(serde_json::json!({ "frotas": frotas }))
+}
+
+async fn frotas_salvas_obter_handler(
+    State(state): State<AppState>,
+    Path(id): Path<String>,
+) -> Json<serde_json::Value> {
+    let frotas = state.frotas_salvas.lock().unwrap();
+    match frotas.iter().find(|frota| frota.id == id) {
+        Some(frota) => Json(serde_json::json!({ "frota": frota })),
+        None => Json(serde_json::json!({ "erro": "Frota salva não encontrada." })),
+    }
+}
+
+async fn frotas_salvas_salvar_handler(
+    State(state): State<AppState>,
+    Json(mut composicao): Json<sim_core::ComposicaoFrota>,
+) -> Json<serde_json::Value> {
+    let validada = match sim_core::validar_composicao(&composicao) {
+        Ok(validada) => validada,
+        Err(erro) => return Json(serde_json::json!({
+            "salva": false,
+            "validacao": { "compativel": false, "erros": [erro], "avisos": [] }
+        })),
+    };
+    if !validada.validacao.compativel {
+        return Json(serde_json::json!({
+            "salva": false,
+            "validacao": validada.validacao
+        }));
+    }
+
+    let mut frotas = state.frotas_salvas.lock().unwrap();
+    if composicao.id.is_empty() {
+        composicao.id = frotas_salvas::novo_id(&composicao.nome);
+    } else if !frotas.iter().any(|frota| frota.id == composicao.id) {
+        return Json(serde_json::json!({
+            "salva": false,
+            "erro": "A frota original não foi encontrada; use Salvar como nova."
+        }));
+    }
+
+    let mut candidatas = frotas.clone();
+    if let Some(existente) = candidatas.iter_mut().find(|frota| frota.id == composicao.id) {
+        *existente = composicao.clone();
+    } else {
+        candidatas.push(composicao.clone());
+    }
+    if let Err(erro) = frotas_salvas::salvar(&state.caminho_frotas, &candidatas) {
+        return Json(serde_json::json!({ "salva": false, "erro": erro }));
+    }
+    *frotas = candidatas;
+    Json(serde_json::json!({
+        "salva": true,
+        "frota": composicao,
+        "validacao": validada.validacao
+    }))
+}
+
+async fn frotas_salvas_excluir_handler(
+    State(state): State<AppState>,
+    Path(id): Path<String>,
+) -> Json<serde_json::Value> {
+    let mut frotas = state.frotas_salvas.lock().unwrap();
+    let mut candidatas = frotas.clone();
+    let tamanho_antes = candidatas.len();
+    candidatas.retain(|frota| frota.id != id);
+    if candidatas.len() == tamanho_antes {
+        return Json(serde_json::json!({ "excluida": false, "erro": "Frota salva não encontrada." }));
+    }
+    if let Err(erro) = frotas_salvas::salvar(&state.caminho_frotas, &candidatas) {
+        return Json(serde_json::json!({ "excluida": false, "erro": erro }));
+    }
+    *frotas = candidatas;
+    Json(serde_json::json!({ "excluida": true, "id": id }))
 }
 
 #[derive(Deserialize)]
@@ -214,6 +395,21 @@ async fn diagnostico_classificar_handler(Json(req): Json<DiagnosticoReq>) -> Jso
     let base = req.params_base.unwrap_or_default();
     let ranking = classificar_falha(&base, &req.resultado_observado);
     Json(serde_json::json!({ "ranking": ranking }))
+}
+
+#[derive(Deserialize)]
+struct LaboratorioReq {
+    params_base: Option<Params>,
+    mecanismo_id: String,
+    severidade: f64,
+}
+
+async fn diagnostico_laboratorio_handler(Json(req): Json<LaboratorioReq>) -> Json<serde_json::Value> {
+    let base = req.params_base.unwrap_or_default();
+    match simular_laboratorio(&base, &req.mecanismo_id, req.severidade) {
+        Ok(resultado) => Json(serde_json::to_value(resultado).unwrap()),
+        Err(erro) => Json(serde_json::json!({ "erro": erro, "hipoteses": [] })),
+    }
 }
 
 #[derive(Deserialize)]
@@ -423,13 +619,90 @@ mod tests {
 
     fn app() -> Router {
         let frota = Arc::new(Mutex::new(criar_frota_padrao_offshore(4)));
-        let state = AppState { frota };
+        let state = AppState {
+            frota,
+            frotas_salvas: Arc::new(Mutex::new(Vec::new())),
+            caminho_frotas: Arc::new(PathBuf::from(".tools/frotas-teste.json")),
+        };
         Router::new()
+            .route("/api/frota", get(frota_handler))
+            .route("/api/frota/composicao", post(frota_composicao_handler))
+            .route("/api/diagnostico/laboratorio", post(diagnostico_laboratorio_handler))
             .route("/api/trilha/modulos", get(trilha_modulos_handler))
             .route("/api/trilha/modulos/:id", get(trilha_modulo_handler))
             .route("/api/trilha/modulos/:id/avaliar", post(trilha_avaliar_handler))
             .route("/api/trilha/progresso", post(trilha_progresso_handler))
             .with_state(state)
+    }
+
+    #[tokio::test]
+    async fn test_frota_composicao_quantidades() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server
+            .post("/api/frota/composicao")
+            .json(&serde_json::json!({
+                "id": "",
+                "nome": "Frota API 2+1",
+                "unidades": [
+                    { "modelo_id": "atlas_zt75_vsd_10_4", "quantidade": 2, "setpoint_bar": 8.4 },
+                    { "modelo_id": "gardner_ultima_u75", "quantidade": 1, "setpoint_bar": 8.6 }
+                ],
+                "setpoint_bar": 8.6,
+                "demanda_m3_min": 20.0,
+                "qualidade_requerida": "ISO 8573-1 Classe 0",
+                "controlador_comum": true,
+                "retencao_individual": true,
+                "isolamento_individual": true,
+                "protecao_individual": true
+            }))
+            .await;
+        res.assert_status_ok();
+        let json = res.json::<serde_json::Value>();
+        assert_eq!(json["total_unidades"], 3);
+        assert_eq!(json["painel"].as_array().unwrap().len(), 3);
+        assert!((json["validacao"]["fad_total_m3_min"].as_f64().unwrap() - 35.9).abs() < 1e-9);
+
+        let consulta = server.get("/api/frota").await;
+        consulta.assert_status_ok();
+        let monitoramento = consulta.json::<serde_json::Value>();
+        assert_eq!(monitoramento["total_unidades"], 3);
+        assert_eq!(monitoramento["painel"].as_array().unwrap().len(), 3);
+    }
+
+    #[tokio::test]
+    async fn test_laboratorio_api_usa_falha_e_severidade() {
+        let server = TestServer::new(app()).unwrap();
+        let executar = |severidade: f64| {
+            server
+                .post("/api/diagnostico/laboratorio")
+                .json(&serde_json::json!({
+                    "mecanismo_id": "filtro_admissao",
+                    "severidade": severidade
+                }))
+        };
+        let leve = executar(0.25).await.json::<serde_json::Value>();
+        let severa = executar(0.75).await.json::<serde_json::Value>();
+        assert!(leve.get("erro").is_none());
+        assert_eq!(leve["mecanismo"]["id"], "filtro_admissao");
+        assert!(severa["kpi_falha"].as_f64().unwrap() > leve["kpi_falha"].as_f64().unwrap());
+        assert!(!leve["hipoteses"].as_array().unwrap().is_empty());
+        assert!(leve["hipoteses"][0]["contribuicoes"].as_array().unwrap().len() >= 8);
+    }
+
+    #[tokio::test]
+    async fn test_laboratorio_api_rejeita_mecanismo_desconhecido() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server
+            .post("/api/diagnostico/laboratorio")
+            .json(&serde_json::json!({
+                "mecanismo_id": "nao_existe",
+                "severidade": 0.5
+            }))
+            .await;
+        res.assert_status_ok();
+        let json = res.json::<serde_json::Value>();
+        assert!(json["erro"].as_str().unwrap().contains("nao_existe"));
+        assert!(json["hipoteses"].as_array().unwrap().is_empty());
     }
 
     #[tokio::test]
@@ -921,6 +1194,7 @@ async fn index_handler() -> Html<&'static str> {
         <!-- NAVEGAÇÃO DE ABAS -->
         <nav class="flex gap-2 mb-6 border-b border-slate-800 pb-3 text-sm">
             <button onclick="setTab('frota')" id="tab-frota" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">🚢 Supervisório de Frota</button>
+            <button onclick="setTab('layout')" id="tab-layout" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">📐 Layout 2D/3D</button>
             <button onclick="setTab('dashboard')" id="tab-dashboard" class="tab-btn active px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">📊 Dashboard do Ativo</button>
             <button onclick="setTab('pi')" id="tab-pi" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">📡 Telemetria PI & Dados</button>
             <button onclick="setTab('diagnostico')" id="tab-diagnostico" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">🔬 Diagnóstico & IA</button>
@@ -944,18 +1218,28 @@ async fn index_handler() -> Html<&'static str> {
                 </button>
             </div>
 
-            <div class="card p-4 space-y-3">
-                <h3 class="font-bold text-sm text-slate-200">Modelos comerciais no mesmo header</h3>
-                <p class="text-xs text-slate-400">A combinação é validada por pressão, FAD, qualidade do ar, controle e proteções individuais. A seleção ajusta identificação e capacidade; não infere a geometria do airend.</p>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div class="md:col-span-2">
-                        <label for="modelos-header" class="text-xs text-slate-400 block mb-1">Unidades selecionadas (Ctrl/Cmd para múltiplas)</label>
-                        <select id="modelos-header" multiple size="4" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200"></select>
+            <div class="card p-4 space-y-4">
+                <div>
+                    <h3 class="font-bold text-sm text-slate-200">Editor de composição da frota</h3>
+                    <p class="text-xs text-slate-400">Monte e valide a frota antes de inserir os dados dos sensores. O setpoint do grupo alimenta a simulação de cada unidade; o setpoint do header é a referência comum usada na compatibilidade.</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-3">
+                    <label class="text-xs text-slate-400 lg:col-span-2">Nome da frota
+                        <input id="frota-nome" value="Frota industrial 2+1" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                    </label>
+                    <label class="text-xs text-slate-400">Setpoint do header [bar]
+                        <input id="setpoint-header" type="number" value="8.6" min="1" max="13" step="0.1" oninput="atualizarGraficoComposicao()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                    </label>
+                    <label class="text-xs text-slate-400">Demanda [m³/min]
+                        <input id="demanda-header" type="number" value="20" min="0.1" max="200" step="0.5" oninput="atualizarGraficoComposicao()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                    </label>
+                </div>
+                <div class="space-y-2">
+                    <div class="grid grid-cols-12 gap-2 text-[11px] font-bold text-slate-400 px-1">
+                        <span class="col-span-6">Modelo comercial</span><span class="col-span-2">Quantidade</span><span class="col-span-3">Setpoint [bar]</span><span></span>
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <label class="text-xs text-slate-400">Setpoint [bar]<input id="setpoint-header" type="number" value="8.6" min="1" max="13" step="0.1" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-slate-200"></label>
-                        <label class="text-xs text-slate-400">Demanda [m³/min]<input id="demanda-header" type="number" value="20" min="0.1" max="200" step="0.5" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-slate-200"></label>
-                    </div>
+                    <div id="editor-unidades" class="space-y-2"></div>
+                    <button onclick="adicionarUnidadeEditor()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-2 rounded font-bold text-white">+ Adicionar modelo</button>
                 </div>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs text-slate-300">
                     <label><input id="controle-header" type="checkbox" checked> Controle comum</label>
@@ -963,14 +1247,36 @@ async fn index_handler() -> Html<&'static str> {
                     <label><input id="isolamento-header" type="checkbox" checked> Isolamento individual</label>
                     <label><input id="protecao-header" type="checkbox" checked> Proteções individuais</label>
                 </div>
-                <button onclick="aplicarModelosComerciais()" class="bg-blue-600 hover:bg-blue-500 text-xs px-3 py-2 rounded font-bold text-white">Validar e aplicar à frota</button>
-                <div id="validacao-header" class="text-xs"></div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="aplicarComposicao()" class="bg-blue-600 hover:bg-blue-500 text-xs px-3 py-2 rounded font-bold text-white">Validar e aplicar à simulação</button>
+                    <button onclick="salvarComposicao(false)" class="bg-emerald-700 hover:bg-emerald-600 text-xs px-3 py-2 rounded font-bold text-white">Salvar frota</button>
+                    <button onclick="salvarComposicao(true)" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-2 rounded font-bold text-white">Salvar como nova</button>
+                    <button onclick="novaComposicao()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-2 rounded font-bold text-white">Nova composição</button>
+                    <button onclick="setTab('pi')" class="bg-cyan-700 hover:bg-cyan-600 text-xs px-3 py-2 rounded font-bold text-white">Ir para dados dos sensores</button>
+                </div>
+                <div class="flex flex-wrap items-end gap-2 border-t border-slate-700 pt-3">
+                    <label class="text-xs text-slate-400 flex-1 min-w-64">Frotas salvas
+                        <select id="frotas-salvas-select" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200"></select>
+                    </label>
+                    <button onclick="carregarComposicaoSelecionada()" class="bg-indigo-700 hover:bg-indigo-600 text-xs px-3 py-2 rounded font-bold text-white">Carregar para editar</button>
+                    <button onclick="excluirComposicaoSelecionada()" class="bg-red-800 hover:bg-red-700 text-xs px-3 py-2 rounded font-bold text-white">Excluir salva</button>
+                </div>
+                <div id="validacao-header" class="text-xs space-y-1"></div>
                 <div id="fontes-header" class="text-[11px] text-slate-400"></div>
+                <div class="bg-slate-900/70 border border-slate-700 rounded-lg p-3">
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 class="text-xs font-bold text-slate-200">Composição gráfica em paralelo</h4>
+                        <span id="resumo-composicao" class="text-xs text-cyan-300 font-mono"></span>
+                    </div>
+                    <div class="overflow-x-auto pb-2">
+                        <div id="composicao-grafica" class="min-w-max mx-auto"></div>
+                    </div>
+                </div>
             </div>
 
             <!-- Resumo Rápido -->
             <div class="grid grid-cols-4 gap-4 text-xs font-medium">
-                <div class="card p-3 flex justify-between items-center"><span class="text-slate-400">Total de Ativos:</span><span class="font-bold text-white text-sm">4 Compressores</span></div>
+                <div class="card p-3 flex justify-between items-center"><span class="text-slate-400">Total de Ativos:</span><span id="cnt-total" class="font-bold text-white text-sm">4 Compressores</span></div>
                 <div class="card p-3 flex justify-between items-center"><span class="text-slate-400">Condição Normal:</span><span id="cnt-ok" class="font-bold text-emerald-400 text-sm">2 Ativos</span></div>
                 <div class="card p-3 flex justify-between items-center"><span class="text-slate-400">Alerta / Atenção:</span><span id="cnt-warn" class="font-bold text-amber-400 text-sm">1 Ativo</span></div>
                 <div class="card p-3 flex justify-between items-center"><span class="text-slate-400">Crítico / Urgente:</span><span id="cnt-crit" class="font-bold text-red-400 text-sm">1 Ativo</span></div>
@@ -989,6 +1295,75 @@ async fn index_handler() -> Html<&'static str> {
                     <h3 class="font-bold text-sm text-slate-200 mb-3">Prognóstico RUL com Incerteza 95% (Eq. 19.10)</h3>
                     <canvas id="chart-frota-rul" height="170"></canvas>
                 </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- ABA: LAYOUT DE ALOCAÇÃO 2D/3D -->
+        <!-- ============================================================== -->
+        <section id="view-layout" class="hidden space-y-6">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <div>
+                    <h2 class="text-lg font-bold text-white">Layout de alocação da frota</h2>
+                    <p class="text-xs text-slate-400">Envelopes dimensionais em metros, afastamentos editáveis, planta e visualização 3D. Os blocos são para estudo preliminar de ocupação, não modelos de fabricação.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="aplicarArranjoAutomatico()" class="bg-indigo-700 hover:bg-indigo-600 text-xs px-3 py-2 rounded font-bold text-white">Arranjo automático</button>
+                    <button onclick="exportarLayoutDxf()" class="bg-emerald-700 hover:bg-emerald-600 text-xs px-3 py-2 rounded font-bold text-white">Exportar DXF para CAD</button>
+                </div>
+            </div>
+            <div class="card p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
+                <label class="text-xs text-slate-400">Afastamento ao redor [m]
+                    <input id="layout-afastamento" type="number" value="0.8" min="0" max="5" step="0.1" oninput="atualizarParametrosLayout()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                </label>
+                <label class="text-xs text-slate-400">Corredor entre fileiras [m]
+                    <input id="layout-corredor" type="number" value="1.5" min="0" max="10" step="0.1" oninput="atualizarParametrosLayout()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                </label>
+                <div class="md:col-span-2 text-xs text-slate-400 flex items-end">
+                    <p>Afastamentos são premissas editáveis de estudo. Confirmar ventilação, extração de componentes, acesso de manutenção, tubulações, carga do piso e normas no manual da variante instalada.</p>
+                </div>
+            </div>
+            <div id="layout-alertas" class="text-xs space-y-1"></div>
+            <div class="grid grid-cols-1 2xl:grid-cols-2 gap-5">
+                <div class="card p-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-sm font-bold text-slate-200">Planta de alocação</h3>
+                        <span class="text-[11px] text-slate-400">Arraste uma máquina ou vaso para reposicionar</span>
+                    </div>
+                    <canvas id="layout-planta" class="w-full h-[520px] bg-slate-950 border border-slate-700 rounded cursor-move"></canvas>
+                </div>
+                <div class="card p-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-sm font-bold text-slate-200">Visualização 3D dos envelopes</h3>
+                        <span class="text-[11px] text-slate-400">Arraste para girar · roda do mouse para zoom</span>
+                    </div>
+                    <canvas id="layout-3d" class="w-full h-[520px] bg-slate-950 border border-slate-700 rounded cursor-grab"></canvas>
+                </div>
+            </div>
+            <div class="card p-3 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-slate-300">
+                <span><b class="text-cyan-300">—</b> Ar úmido → PSA A/B → ar seco → vaso pulmão</span>
+                <span><b class="text-sky-400">—</b> Água: alimentação</span>
+                <span><b class="text-blue-500">- -</b> Água: retorno</span>
+                <span><b class="text-amber-400">□</b> Lubrificação local do pacote</span>
+                <span><b class="text-violet-400">○</b> Vasos e torres</span>
+                <span class="text-slate-400">Rotas esquemáticas; não são isométricos de tubulação.</span>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+                <div id="layout-area" class="card p-4 text-slate-300"></div>
+                <div class="card p-4 lg:col-span-2 overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="text-slate-400 border-b border-slate-700"><tr><th class="py-2">Unidade</th><th>Modelo</th><th>C × L × A [m]</th><th>Massa [kg]</th><th>Potência [kW]</th><th>Fonte</th></tr></thead>
+                        <tbody id="layout-dimensoes" class="divide-y divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card p-4 overflow-x-auto">
+                <h3 class="text-sm font-bold text-slate-200 mb-1">Vasos, posicionamento e dimensões</h3>
+                <p class="text-[11px] text-slate-400 mb-3">Envelopes preliminares editáveis. O vaso pulmão usa o volume de 2 m³ do modelo; diâmetro e alturas são premissas de alocação, não desenhos ASME. Separadores internos permanecem dentro dos pacotes comerciais.</p>
+                <table class="w-full text-left text-xs">
+                    <thead class="text-slate-400 border-b border-slate-700"><tr><th class="py-2">Tag</th><th>Equipamento</th><th>Ø [m]</th><th>Altura [m]</th><th>Volume [m³]</th><th>X [m]</th><th>Y [m]</th></tr></thead>
+                    <tbody id="layout-vasos-dimensoes" class="divide-y divide-slate-800"></tbody>
+                </table>
             </div>
         </section>
 
@@ -1239,7 +1614,7 @@ async fn index_handler() -> Html<&'static str> {
             <div id="subview-diag-lab" class="space-y-6">
                 <div class="card p-5">
                     <h3 class="font-bold text-sm text-white mb-2">Injeção Controlada de Falha Operacional</h3>
-                    <p class="text-xs text-slate-400 mb-4">Selecione um mecanismo do catálogo da Tabela 28.2 e injete severidade percentual para comparar o desvio de telemetria.</p>
+                    <p class="text-xs text-slate-400 mb-4">Selecione um dos oito mecanismos atualmente simuláveis no núcleo Rust e injete severidade percentual para comparar o desvio de telemetria.</p>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="text-xs text-slate-400 block mb-1">Mecanismo de Falha a Injetar</label>
@@ -1266,19 +1641,28 @@ async fn index_handler() -> Html<&'static str> {
                     </div>
 
                     <div class="grid grid-cols-3 gap-4 text-xs mb-4">
-                        <div class="bg-slate-900 p-3 rounded"><span class="text-slate-400 block">1º Diagnóstico (Mais Provável):</span><span id="diag-top-nome" class="font-bold text-blue-400 text-sm">--</span></div>
-                        <div class="bg-slate-900 p-3 rounded"><span class="text-slate-400 block">Probabilidade Estimada:</span><span id="diag-top-prob" class="font-bold text-emerald-400 text-sm">-- %</span></div>
-                        <div class="bg-slate-900 p-3 rounded"><span class="text-slate-400 block">Status de Validação:</span><span id="diag-top-status" class="font-bold text-slate-300 text-sm">--</span></div>
+                        <div class="bg-slate-900 p-3 rounded"><span class="text-slate-400 block">Hipótese de Menor Resíduo:</span><span id="diag-top-nome" class="font-bold text-blue-400 text-sm">--</span></div>
+                        <div class="bg-slate-900 p-3 rounded"><span class="text-slate-400 block">Peso Relativo (não calibrado):</span><span id="diag-top-prob" class="font-bold text-emerald-400 text-sm">--</span></div>
+                        <div class="bg-slate-900 p-3 rounded"><span class="text-slate-400 block">Auditoria do Cenário:</span><span id="diag-top-status" class="font-bold text-slate-300 text-sm">--</span></div>
                     </div>
+
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs mb-4">
+                        <div class="bg-slate-900 p-3 rounded"><span class="text-slate-400 block">KPI do Mecanismo</span><span id="lab-kpi-nome" class="font-bold text-slate-200">--</span></div>
+                        <div class="bg-slate-900 p-3 rounded"><span class="text-slate-400 block">Referência</span><span id="lab-kpi-base" class="font-mono text-slate-200">--</span></div>
+                        <div class="bg-slate-900 p-3 rounded"><span class="text-slate-400 block">Com Falha</span><span id="lab-kpi-falha" class="font-mono text-amber-400">--</span></div>
+                        <div class="bg-slate-900 p-3 rounded"><span class="text-slate-400 block">Variação</span><span id="lab-kpi-delta" class="font-mono text-slate-200">--</span></div>
+                    </div>
+                    <p id="lab-erro" class="hidden text-xs text-red-400 mb-3"></p>
+                    <p class="text-xs text-slate-400 mb-4">As hipóteses usam severidade máxima. O peso relativo deriva do resíduo e não é probabilidade calibrada; uma divergência entre diagnóstico e cenário injetado é um resultado de auditoria, não uma confirmação automática.</p>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                            <h4 class="text-xs font-bold text-slate-300 mb-2">Top Hipóteses Diagnosticadas</h4>
+                            <h4 class="text-xs font-bold text-slate-300 mb-2">Hipóteses Diagnosticadas</h4>
                             <div id="diag-ranking-bars" class="space-y-2"></div>
                         </div>
                         <div>
-                            <h4 class="text-xs font-bold text-slate-300 mb-2">Impacto das Tags Determinantes (SHAP Eq. 25.4)</h4>
-                            <canvas id="chart-shap" height="180"></canvas>
+                            <h4 class="text-xs font-bold text-slate-300 mb-2">Contribuição das Tags para J(m) da Hipótese Líder</h4>
+                            <canvas id="chart-residuo" height="180"></canvas>
                         </div>
                     </div>
                 </div>
@@ -1784,17 +2168,26 @@ async fn index_handler() -> Html<&'static str> {
     <!-- SCRIPTS CLIENT-SIDE -->
     <script>
         let casoAtual = null;
-        let chartNos = null, chartShap = null, chartEkf = null, chartPso = null;
+        let chartNos = null, chartResiduo = null, chartEkf = null, chartPso = null;
         let chartDin = null, chartPsaGantt = null, chartPsaCap = null, chartPsaPdp = null, chartMpc = null;
         let chartFrotaHi = null, chartFrotaRul = null;
         let catalogoModelosComerciais = [];
-        let frotaComercialAtiva = false;
+        let composicaoId = '';
+        let frotasSalvasCache = [];
+        let layoutUnidades = [];
+        let layoutVasos = [];
+        let catalogoVasosPadrao = [];
+        let layoutPlantaTransform = { escala: 40, ox: 40, oy: 480 };
+        let layoutArrasto = null;
+        let layoutYaw = -0.72;
+        let layoutZoom = 1.0;
+        let layout3dArrasto = null;
 
         let csvPiGerado = "";
         let catalogoPiGlobal = [];
 
         function setTab(name) {
-            ['frota', 'dashboard', 'pi', 'diagnostico', 'sistema', 'treinamento', 'trilha', 'config'].forEach(t => {
+            ['frota', 'layout', 'dashboard', 'pi', 'diagnostico', 'sistema', 'treinamento', 'trilha', 'config'].forEach(t => {
                 const viewEl = document.getElementById(`view-${t}`);
                 const tabEl = document.getElementById(`tab-${t}`);
                 if (viewEl) viewEl.classList.add('hidden');
@@ -1805,7 +2198,8 @@ async fn index_handler() -> Html<&'static str> {
             if (targetView) targetView.classList.remove('hidden');
             if (targetTab) targetTab.classList.add('active');
 
-            if (name === 'frota') { carregarModelosComerciais(); carregarFrota(); }
+            if (name === 'frota') { carregarModelosComerciais(); carregarFrotasSalvas(); carregarFrota(); }
+            if (name === 'layout') inicializarLayout();
             if (name === 'dashboard') carregarDashboard();
             if (name === 'pi') { carregarCatalogoCompletoTags(); }
             if (name === 'sistema') { rodarDinamica('VSD'); }
@@ -2239,13 +2633,12 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             }
         }
 
-        function aplicarPresetTrem(nComp, fadUnit, red) {
-            frotaComercialAtiva = false;
+        async function aplicarPresetTrem(nComp, fadUnit, red) {
             document.getElementById('cfg-ncomp').value = nComp;
             document.getElementById('cfg-fad').value = fadUnit.toFixed(1);
             document.getElementById('cfg-redundancia').value = red;
             atualizarResumoTrem();
-            carregarFrota();
+            await carregarFrota(`/api/frota?n_compressores=${nComp}&fad_unitario=${fadUnit}`);
             carregarDashboard();
         }
 
@@ -2263,69 +2656,897 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
         }
 
         async function carregarModelosComerciais() {
-            if (catalogoModelosComerciais.length > 0) return;
-            const r = await fetch('/api/modelos-comerciais');
-            const data = await r.json();
-            catalogoModelosComerciais = data.modelos || [];
-            const select = document.getElementById('modelos-header');
-            select.innerHTML = '';
-            catalogoModelosComerciais.forEach((modelo, indice) => {
-                const option = document.createElement('option');
-                option.value = modelo.id;
-                option.innerText = `${modelo.fabricante} — ${modelo.modelo}`;
-                option.selected = indice < 2;
-                select.appendChild(option);
-            });
+            if (catalogoModelosComerciais.length === 0) {
+                const r = await fetch('/api/modelos-comerciais');
+                const data = await r.json();
+                catalogoModelosComerciais = data.modelos || [];
+                catalogoVasosPadrao = data.vasos_padrao || [];
+            }
+            const editor = document.getElementById('editor-unidades');
+            if (editor.children.length === 0 && catalogoModelosComerciais.length > 0) {
+                adicionarUnidadeEditor('atlas_zt75_vsd_10_4', 2, 8.4);
+                adicionarUnidadeEditor('gardner_ultima_u75', 1, 8.6);
+            }
+            atualizarGraficoComposicao();
         }
 
-        async function aplicarModelosComerciais() {
-            const ids = Array.from(document.getElementById('modelos-header').selectedOptions)
-                .map(option => option.value);
-            const payload = {
-                ids,
+        function adicionarUnidadeEditor(modeloId, quantidade, setpoint) {
+            if (catalogoModelosComerciais.length === 0) return;
+            const modelo = catalogoModelosComerciais.find(item => item.id === modeloId) || catalogoModelosComerciais[0];
+            const linha = document.createElement('div');
+            linha.className = 'grid grid-cols-12 gap-2 items-center bg-slate-900/60 border border-slate-700 rounded p-2';
+            const opcoes = catalogoModelosComerciais.map(item =>
+                `<option value="${item.id}" ${item.id === modelo.id ? 'selected' : ''}>${item.fabricante} — ${item.modelo}</option>`
+            ).join('');
+            linha.innerHTML = `
+                <select class="editor-modelo col-span-6 bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200">${opcoes}</select>
+                <input class="editor-quantidade col-span-2 bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200" type="number" min="1" max="16" step="1" value="${quantidade || 1}">
+                <input class="editor-setpoint col-span-3 bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200" type="number" min="1" max="13" step="0.1" value="${setpoint || modelo.pressao_nominal_bar}">
+                <button class="editor-remover col-span-1 text-red-400 hover:text-red-300 font-bold" title="Remover grupo">×</button>
+            `;
+            linha.querySelector('.editor-modelo').addEventListener('change', atualizarGraficoComposicao);
+            linha.querySelector('.editor-quantidade').addEventListener('input', atualizarGraficoComposicao);
+            linha.querySelector('.editor-setpoint').addEventListener('input', atualizarGraficoComposicao);
+            linha.querySelector('.editor-remover').addEventListener('click', () => {
+                linha.remove();
+                atualizarGraficoComposicao();
+            });
+            document.getElementById('editor-unidades').appendChild(linha);
+            atualizarGraficoComposicao();
+        }
+
+        function coletarComposicao() {
+            return {
+                id: composicaoId,
+                nome: document.getElementById('frota-nome').value.trim(),
+                unidades: Array.from(document.querySelectorAll('#editor-unidades > div')).map(linha => ({
+                    modelo_id: linha.querySelector('.editor-modelo').value,
+                    quantidade: parseInt(linha.querySelector('.editor-quantidade').value),
+                    setpoint_bar: parseFloat(linha.querySelector('.editor-setpoint').value)
+                })),
                 setpoint_bar: parseFloat(document.getElementById('setpoint-header').value),
                 demanda_m3_min: parseFloat(document.getElementById('demanda-header').value),
                 qualidade_requerida: 'ISO 8573-1 Classe 0',
                 controlador_comum: document.getElementById('controle-header').checked,
                 retencao_individual: document.getElementById('retencao-header').checked,
                 isolamento_individual: document.getElementById('isolamento-header').checked,
-                protecao_individual: document.getElementById('protecao-header').checked
+                protecao_individual: document.getElementById('protecao-header').checked,
+                layout: coletarLayout()
             };
-            const r = await fetch('/api/frota/modelos', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+        }
+
+        function coletarLayout() {
+            const totalAtual = coletarUnidadesSemLayout().length;
+            const vasos = layoutVasos.length > 0 ? layoutVasos : catalogoVasosPadrao;
+            return {
+                afastamento_m: parseFloat(document.getElementById('layout-afastamento').value),
+                corredor_m: parseFloat(document.getElementById('layout-corredor').value),
+                posicoes: layoutUnidades.length === totalAtual
+                    ? layoutUnidades.map(unidade => ({ x_m: unidade.x, y_m: unidade.y, rotacao_graus: unidade.rotacao }))
+                    : [],
+                vasos: vasos.map(vaso => ({
+                    id: vaso.id,
+                    nome: vaso.nome,
+                    tipo: vaso.tipo,
+                    diametro_m: vaso.diametro_m,
+                    altura_m: vaso.altura_m,
+                    volume_m3: vaso.volume_m3,
+                    posicao: Number.isFinite(vaso.x) && Number.isFinite(vaso.y)
+                        ? { x_m: vaso.x, y_m: vaso.y, rotacao_graus: 0 }
+                        : null
+                }))
+            };
+        }
+
+        function coletarUnidadesSemLayout() {
+            const unidades = [];
+            document.querySelectorAll('#editor-unidades > div').forEach(linha => {
+                const modeloId = linha.querySelector('.editor-modelo').value;
+                const quantidade = parseInt(linha.querySelector('.editor-quantidade').value) || 0;
+                const setpoint = parseFloat(linha.querySelector('.editor-setpoint').value);
+                for (let indice = 0; indice < quantidade; indice++) unidades.push({ modeloId, setpoint });
             });
-            const data = await r.json();
-            const validacao = data.validacao;
+            return unidades;
+        }
+
+        function atualizarGraficoComposicao() {
+            const grafico = document.getElementById('composicao-grafica');
+            if (!grafico) return;
+            grafico.innerHTML = '';
+            const composicao = coletarComposicao();
+            const linha = document.createElement('div');
+            linha.className = 'flex items-start justify-center gap-3';
+            let total = 0;
+            let fadTotal = 0;
+            composicao.unidades.forEach(grupo => {
+                const modelo = catalogoModelosComerciais.find(item => item.id === grupo.modelo_id);
+                if (!modelo) return;
+                const quantidade = Math.max(0, Math.min(16, grupo.quantidade || 0));
+                total += quantidade;
+                fadTotal += quantidade * modelo.fad_max_m3_min;
+                for (let indice = 1; indice <= quantidade; indice++) {
+                    const no = document.createElement('div');
+                    no.className = 'w-36 flex flex-col items-center text-center';
+                    no.innerHTML = `
+                        <div class="w-full h-24 bg-slate-800 border-2 border-cyan-600 rounded-lg p-2 shadow">
+                            <div class="text-[10px] font-bold text-white">${modelo.fabricante}</div>
+                            <div class="text-[10px] text-cyan-300">${modelo.modelo}</div>
+                            <div class="text-[10px] text-slate-400 mt-1">Unidade ${indice} de ${quantidade}</div>
+                            <div class="text-xs text-amber-300 font-mono mt-1">${Number.isFinite(grupo.setpoint_bar) ? grupo.setpoint_bar.toFixed(1) : '—'} bar</div>
+                        </div>
+                        <div class="w-0.5 h-6 bg-cyan-500"></div>
+                    `;
+                    linha.appendChild(no);
+                }
+            });
+            if (total === 0) {
+                linha.innerHTML = '<div class="text-xs text-slate-400 p-4">Adicione ao menos uma unidade para visualizar a frota.</div>';
+            }
+            grafico.appendChild(linha);
+            const barra = document.createElement('div');
+            barra.className = 'h-1 bg-cyan-500 rounded-full min-w-40';
+            grafico.appendChild(barra);
+            const header = document.createElement('div');
+            header.className = 'mt-2 mx-auto w-fit bg-cyan-950 border border-cyan-500 rounded px-4 py-2 text-center text-xs';
+            header.innerHTML = `<b class="text-cyan-200">HEADER COMUM</b><span class="text-slate-300"> — ${Number.isFinite(composicao.setpoint_bar) ? composicao.setpoint_bar.toFixed(1) : '—'} bar · demanda ${Number.isFinite(composicao.demanda_m3_min) ? composicao.demanda_m3_min.toFixed(1) : '—'} m³/min</span>`;
+            grafico.appendChild(header);
+            document.getElementById('resumo-composicao').innerText = `${total} unidade(s) · FAD máx. ${fadTotal.toFixed(2)} m³/min`;
+            if (!document.getElementById('view-layout').classList.contains('hidden')) reconstruirLayout();
+        }
+
+        function exibirValidacao(validacao) {
             const destino = document.getElementById('validacao-header');
-            const mensagens = [
-                ...(validacao.erros || []),
-                ...(validacao.avisos || [])
-            ];
+            const mensagens = [...(validacao.erros || []), ...(validacao.avisos || [])];
             destino.innerHTML = (validacao.compativel
                 ? `<div class="text-emerald-400 font-bold">Combinação preliminar compatível. FAD agregada: ${validacao.fad_total_m3_min.toFixed(2)} m³/min.</div>`
-                : '<div class="text-red-400 font-bold">Combinação não aceita.</div>')
+                : '<div class="text-red-400 font-bold">Combinação não aceita para a simulação.</div>')
                 + mensagens.map(mensagem => `<div class="text-amber-300">${mensagem}</div>`).join('');
-            const selecionados = catalogoModelosComerciais.filter(modelo => ids.includes(modelo.id));
-            document.getElementById('fontes-header').innerHTML = selecionados.map(modelo =>
-                `<div><b>${modelo.fabricante} ${modelo.modelo}</b>: <a href="${modelo.fonte_url}" target="_blank" rel="noopener" class="text-blue-400 underline">fonte oficial</a> (consulta ${modelo.data_consulta}).</div>'
+        }
+
+        async function aplicarComposicao() {
+            const composicao = coletarComposicao();
+            const r = await fetch('/api/frota/composicao', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(composicao)
+            });
+            const data = await r.json();
+            exibirValidacao(data.validacao);
+            const modelos = composicao.unidades.map(grupo => catalogoModelosComerciais.find(modelo => modelo.id === grupo.modelo_id)).filter(Boolean);
+            document.getElementById('fontes-header').innerHTML = modelos.map(modelo =>
+                `<div><b>${modelo.fabricante} ${modelo.modelo}</b>: <a href="${modelo.fonte_url}" target="_blank" rel="noopener" class="text-blue-400 underline">fonte oficial</a> (consulta ${modelo.data_consulta}).</div>`
             ).join('');
-            if (validacao.compativel) {
-                frotaComercialAtiva = true;
+            if (data.validacao.compativel) {
                 await carregarFrota();
             }
         }
 
-        async function carregarFrota() {
-            const nComp = parseInt(document.getElementById('cfg-ncomp') ? document.getElementById('cfg-ncomp').value : 4) || 4;
-            const fadUnit = parseFloat(document.getElementById('cfg-fad') ? document.getElementById('cfg-fad').value : 10.0) || 10.0;
+        async function inicializarLayout() {
+            await carregarModelosComerciais();
+            reconstruirLayout();
+            prepararEventosLayout();
+        }
 
-            const urlFrota = frotaComercialAtiva
-                ? '/api/frota'
-                : `/api/frota?n_compressores=${nComp}&fad_unitario=${fadUnit}`;
-            const r = await fetch(urlFrota);
+        function reconstruirLayout(composicao = coletarComposicao()) {
+            const base = coletarUnidadesSemLayout();
+            const layout = composicao.layout || {};
+            const posicoes = layout.posicoes && layout.posicoes.length === base.length
+                ? layout.posicoes
+                : [];
+            layoutUnidades = base.map((item, indice) => {
+                const modelo = catalogoModelosComerciais.find(modelo => modelo.id === item.modeloId);
+                if (!modelo) return null;
+                const posicao = posicoes[indice];
+                return {
+                    indice,
+                    modelo,
+                    setpoint: item.setpoint,
+                    x: posicao ? posicao.x_m : 0,
+                    y: posicao ? posicao.y_m : 0,
+                    rotacao: posicao ? posicao.rotacao_graus : 0,
+                    comprimento: modelo.dimensoes_m.comprimento,
+                    largura: modelo.dimensoes_m.largura,
+                    altura: modelo.dimensoes_m.altura
+                };
+            }).filter(Boolean);
+            if (posicoes.length === 0 && layoutUnidades.length > 0) {
+                const automaticas = layoutAutomatico(base.length);
+                layoutUnidades.forEach((unidade, indice) => Object.assign(unidade, automaticas[indice]));
+            }
+            const vasos = layout.vasos && layout.vasos.length > 0 ? layout.vasos : catalogoVasosPadrao;
+            layoutVasos = vasos.map(vaso => ({
+                ...vaso,
+                x: vaso.posicao ? vaso.posicao.x_m : null,
+                y: vaso.posicao ? vaso.posicao.y_m : null
+            }));
+            posicionarVasosAutomaticos();
+            desenharLayout();
+        }
+
+        function posicionarVasosAutomaticos() {
+            const afastamento = parseFloat(document.getElementById('layout-afastamento').value) || 0;
+            const corredor = parseFloat(document.getElementById('layout-corredor').value) || 0;
+            let y = layoutUnidades.reduce((maximo, unidade) => {
+                const dim = dimensoesUnidade(unidade);
+                return Math.max(maximo, unidade.y + dim.largura);
+            }, 0) + corredor + afastamento;
+            if (layoutUnidades.length === 0) y = afastamento;
+            let x = afastamento;
+            layoutVasos.forEach(vaso => {
+                if (!Number.isFinite(vaso.x) || !Number.isFinite(vaso.y)) {
+                    vaso.x = x;
+                    vaso.y = y;
+                }
+                x += vaso.diametro_m + 2 * afastamento;
+            });
+        }
+
+        function layoutAutomatico(total) {
+            const afastamento = parseFloat(document.getElementById('layout-afastamento').value) || 0;
+            const corredor = parseFloat(document.getElementById('layout-corredor').value) || 0;
+            const posicoes = [];
+            let y = afastamento;
+            for (let inicio = 0; inicio < total; inicio += 4) {
+                let x = afastamento;
+                let larguraMaxima = 0;
+                for (let indice = inicio; indice < Math.min(inicio + 4, total); indice++) {
+                    const unidade = layoutUnidades[indice];
+                    posicoes.push({ x, y, rotacao: 0 });
+                    x += unidade.comprimento + 2 * afastamento;
+                    larguraMaxima = Math.max(larguraMaxima, unidade.largura);
+                }
+                y += larguraMaxima + 2 * afastamento + corredor;
+            }
+            return posicoes;
+        }
+
+        function aplicarArranjoAutomatico() {
+            const composicao = coletarComposicao();
+            composicao.layout.posicoes = [];
+            composicao.layout.vasos = composicao.layout.vasos.map(vaso => ({ ...vaso, posicao: null }));
+            reconstruirLayout(composicao);
+        }
+
+        function atualizarParametrosLayout() {
+            desenharLayout();
+        }
+
+        function dimensoesUnidade(unidade) {
+            const rotacao = ((unidade.rotacao % 360) + 360) % 360;
+            return rotacao === 90 || rotacao === 270
+                ? { comprimento: unidade.largura, largura: unidade.comprimento }
+                : { comprimento: unidade.comprimento, largura: unidade.largura };
+        }
+
+        function limitesLayoutAtual() {
+            const afastamento = parseFloat(document.getElementById('layout-afastamento').value) || 0;
+            let largura = 1;
+            let altura = 1;
+            let alturaMaxima = 0;
+            let baseMaquinas = 0;
+            let baseVasos = 0;
+            layoutUnidades.forEach(unidade => {
+                const dim = dimensoesUnidade(unidade);
+                largura = Math.max(largura, unidade.x + dim.comprimento + afastamento);
+                altura = Math.max(altura, unidade.y + dim.largura + afastamento);
+                alturaMaxima = Math.max(alturaMaxima, unidade.altura);
+                baseMaquinas += dim.comprimento * dim.largura;
+            });
+            layoutVasos.forEach(vaso => {
+                largura = Math.max(largura, vaso.x + vaso.diametro_m + afastamento);
+                altura = Math.max(altura, vaso.y + vaso.diametro_m + afastamento);
+                alturaMaxima = Math.max(alturaMaxima, vaso.altura_m);
+                baseVasos += Math.PI * vaso.diametro_m * vaso.diametro_m / 4;
+            });
+            return { largura, altura, alturaMaxima, baseMaquinas, baseVasos };
+        }
+
+        function colisoesLayout() {
+            const afastamento = parseFloat(document.getElementById('layout-afastamento').value) || 0;
+            const colisoes = [];
+            const maquinas = layoutUnidades.map(unidade => {
+                const dim = dimensoesUnidade(unidade);
+                return {
+                    chave: `U${unidade.indice}`,
+                    nome: `U${String(unidade.indice + 1).padStart(2, '0')}`,
+                    envelope: [unidade.x - afastamento, unidade.y - afastamento,
+                        unidade.x + dim.comprimento + afastamento, unidade.y + dim.largura + afastamento]
+                };
+            });
+            const vasos = layoutVasos.map((vaso, indice) => ({
+                chave: `V${indice}`,
+                nome: vaso.id,
+                envelope: [vaso.x - afastamento, vaso.y - afastamento,
+                    vaso.x + vaso.diametro_m + afastamento, vaso.y + vaso.diametro_m + afastamento]
+            }));
+            const equipamentos = [...maquinas, ...vasos];
+            for (let i = 0; i < equipamentos.length; i++) {
+                for (let j = i + 1; j < equipamentos.length; j++) {
+                    const a = equipamentos[i].envelope, b = equipamentos[j].envelope;
+                    if (a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]) {
+                        colisoes.push([equipamentos[i], equipamentos[j]]);
+                    }
+                }
+            }
+            return colisoes;
+        }
+
+        function corModelo(modelo) {
+            if (modelo.fabricante.includes('Atlas')) return '#38bdf8';
+            if (modelo.fabricante.includes('Ingersoll')) return '#f59e0b';
+            if (modelo.fabricante.includes('Gardner')) return '#34d399';
+            return '#a78bfa';
+        }
+
+        function ajustarCor(hex, fator) {
+            const valor = parseInt(hex.slice(1), 16);
+            const r = Math.min(255, Math.round(((valor >> 16) & 255) * fator));
+            const g = Math.min(255, Math.round(((valor >> 8) & 255) * fator));
+            const b = Math.min(255, Math.round((valor & 255) * fator));
+            return `rgb(${r},${g},${b})`;
+        }
+
+        function prepararCanvas(id) {
+            const canvas = document.getElementById(id);
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = Math.max(400, Math.round(rect.width));
+            canvas.height = Math.max(420, Math.round(rect.height));
+            return [canvas, canvas.getContext('2d')];
+        }
+
+        function desenharLayout() {
+            desenharPlanta();
+            desenhar3d();
+            const limites = limitesLayoutAtual();
+            const colisoes = colisoesLayout();
+            document.getElementById('layout-area').innerHTML = `
+                <h4 class="font-bold text-slate-200 mb-2">Ocupação preliminar</h4>
+                <div>Compressores: <b>${layoutUnidades.length}</b> · Vasos/torres: <b>${layoutVasos.length}</b></div>
+                <div>Envelope do layout: <b>${limites.largura.toFixed(2)} × ${limites.altura.toFixed(2)} m</b></div>
+                <div>Área com afastamentos: <b>${(limites.largura * limites.altura).toFixed(2)} m²</b></div>
+                <div>Base das máquinas: <b>${limites.baseMaquinas.toFixed(2)} m²</b></div>
+                <div>Base projetada dos vasos: <b>${limites.baseVasos.toFixed(2)} m²</b></div>
+                <div class="${colisoes.length ? 'text-red-400' : 'text-emerald-400'} mt-2">${colisoes.length ? `${colisoes.length} colisão(ões) ou afastamento(s) insuficiente(s)` : 'Sem colisões entre os envelopes com afastamento'}</div>
+            `;
+            document.getElementById('layout-alertas').innerHTML = colisoes.map(([a, b]) =>
+                `<div class="bg-red-950/60 border border-red-700 text-red-300 rounded p-2">Colisão ou afastamento insuficiente entre ${a.nome} e ${b.nome}.</div>`
+            ).join('');
+            document.getElementById('layout-dimensoes').innerHTML = layoutUnidades.map(unidade => `
+                <tr>
+                    <td class="py-2 font-bold text-cyan-300">U${String(unidade.indice + 1).padStart(2, '0')}</td>
+                    <td>${unidade.modelo.fabricante}<br><span class="text-slate-400">${unidade.modelo.modelo}</span></td>
+                    <td>${unidade.comprimento.toFixed(3)} × ${unidade.largura.toFixed(3)} × ${unidade.altura.toFixed(3)}</td>
+                    <td>${unidade.modelo.massa_kg ?? '—'}</td>
+                    <td>${unidade.modelo.potencia_nominal_kw ?? '—'}</td>
+                    <td><a class="text-blue-400 underline" target="_blank" rel="noopener" href="${unidade.modelo.fonte_dimensoes_url || unidade.modelo.fonte_url}">dimensões</a></td>
+                </tr>
+            `).join('');
+            document.getElementById('layout-vasos-dimensoes').innerHTML = layoutVasos.map((vaso, indice) => `
+                <tr>
+                    <td class="py-2 font-bold text-violet-300">${vaso.id}</td>
+                    <td>${vaso.nome}<br><span class="text-slate-400">${vaso.tipo}</span></td>
+                    ${['diametro_m', 'altura_m', 'volume_m3'].map(campo => `
+                        <td><input type="number" min="0.01" step="0.05" value="${vaso[campo] ?? ''}" ${campo === 'volume_m3' && vaso[campo] === null ? 'placeholder="—"' : ''} onchange="atualizarDimensaoVaso(${indice}, '${campo}', this.value)" class="w-24 bg-slate-900 border border-slate-700 rounded p-1.5 text-slate-200"></td>
+                    `).join('')}
+                    <td class="font-mono text-slate-300">${vaso.x.toFixed(2)}</td>
+                    <td class="font-mono text-slate-300">${vaso.y.toFixed(2)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function atualizarDimensaoVaso(indice, campo, valor) {
+            const vaso = layoutVasos[indice];
+            if (!vaso) return;
+            if (campo === 'volume_m3' && valor.trim() === '') {
+                vaso[campo] = null;
+            } else {
+                const numero = Number(valor);
+                if (!Number.isFinite(numero) || numero <= 0) {
+                    desenharLayout();
+                    document.getElementById('layout-alertas').innerHTML = '<div class="bg-red-950/60 border border-red-700 text-red-300 rounded p-2">Dimensões e volumes devem ser números positivos.</div>';
+                    return;
+                }
+                vaso[campo] = numero;
+            }
+            desenharLayout();
+        }
+
+        function desenharUtilidadesPlanta(ctx, ox, oy, escala, largura, corredor) {
+            const px = x => ox + x * escala;
+            const py = y => oy - y * escala;
+            const linha = (x0, y0, x1, y1, cor, tracejada = false, espessura = 2) => {
+                ctx.strokeStyle = cor;
+                ctx.lineWidth = espessura;
+                ctx.setLineDash(tracejada ? [7, 5] : []);
+                ctx.beginPath();
+                ctx.moveTo(px(x0), py(y0));
+                ctx.lineTo(px(x1), py(y1));
+                ctx.stroke();
+                ctx.setLineDash([]);
+            };
+            const yAr = -corredor / 2;
+            const yAguaEntrada = yAr - 0.35;
+            const yAguaRetorno = yAr - 0.70;
+            const yArSeco = yAr - 1.05;
+            linha(0, yAr, largura, yAr, '#22d3ee', false, 3);
+            linha(0, yAguaEntrada, largura, yAguaEntrada, '#38bdf8');
+            linha(0, yAguaRetorno, largura, yAguaRetorno, '#2563eb', true);
+            linha(0, yArSeco, largura, yArSeco, '#67e8f9', true, 2);
+            layoutUnidades.forEach(unidade => {
+                const dim = dimensoesUnidade(unidade);
+                const cx = unidade.x + dim.comprimento / 2;
+                const cy = unidade.y + dim.largura / 2;
+                linha(cx, unidade.y, cx, yAr, '#22d3ee', false, 1.4);
+                linha(cx - 0.10, unidade.y, cx - 0.10, yAguaEntrada, '#38bdf8', false, 1.2);
+                linha(cx + 0.10, unidade.y, cx + 0.10, yAguaRetorno, '#2563eb', true, 1.2);
+                const x0 = unidade.x + 0.12 * dim.comprimento;
+                const x1 = unidade.x + 0.42 * dim.comprimento;
+                const y0 = unidade.y + 0.15 * dim.largura;
+                const y1 = unidade.y + 0.55 * dim.largura;
+                linha(x0, y0, x1, y0, '#f59e0b', false, 1.5);
+                linha(x1, y0, x1, y1, '#f59e0b', false, 1.5);
+                linha(x1, y1, x0, y1, '#f59e0b', false, 1.5);
+                linha(x0, y1, x0, y0, '#f59e0b', false, 1.5);
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 8px sans-serif';
+                ctx.fillText('ÓLEO', px(x0), py(y1) - 3);
+            });
+            layoutVasos.forEach(vaso => {
+                const cx = vaso.x + vaso.diametro_m / 2;
+                if (vaso.tipo === 'torre_psa') {
+                    linha(cx, vaso.y, cx, yAr, '#22d3ee', false, 1.4);
+                    linha(cx, vaso.y, cx, yArSeco, '#67e8f9', true, 1.4);
+                } else if (vaso.tipo === 'vaso_pulmao') {
+                    linha(cx, vaso.y, cx, yArSeco, '#67e8f9', true, 1.4);
+                } else {
+                    linha(cx, vaso.y, cx, yAr, '#22d3ee', false, 1.4);
+                }
+            });
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillStyle = '#67e8f9';
+            ctx.fillText('AR COMPRIMIDO', px(0.05), py(yAr) + 15);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillText('ÁGUA — ALIMENTAÇÃO', px(0.05), py(yAguaEntrada) + 14);
+            ctx.fillStyle = '#60a5fa';
+            ctx.fillText('ÁGUA — RETORNO', px(0.05), py(yAguaRetorno) + 14);
+            ctx.fillStyle = '#a5f3fc';
+            ctx.fillText('AR SECO → VASO PULMÃO', px(0.05), py(yArSeco) + 14);
+        }
+
+        function desenharPlanta() {
+            const [canvas, ctx] = prepararCanvas('layout-planta');
+            const w = canvas.width, h = canvas.height;
+            const limites = limitesLayoutAtual();
+            const afastamento = parseFloat(document.getElementById('layout-afastamento').value) || 0;
+            const corredor = parseFloat(document.getElementById('layout-corredor').value) || 0;
+            const margemUtilidades = corredor + 1.25;
+            const escala = Math.min((w - 70) / limites.largura, (h - 70) / (limites.altura + margemUtilidades));
+            const ox = 35, oy = h - 35 - margemUtilidades * escala;
+            layoutPlantaTransform = { escala, ox, oy };
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = '#020617';
+            ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 0.6;
+            for (let x = 0; x <= limites.largura; x += 1) {
+                ctx.beginPath(); ctx.moveTo(ox + x * escala, 20); ctx.lineTo(ox + x * escala, oy); ctx.stroke();
+            }
+            for (let y = 0; y <= limites.altura; y += 1) {
+                ctx.beginPath(); ctx.moveTo(ox, oy - y * escala); ctx.lineTo(w - 20, oy - y * escala); ctx.stroke();
+            }
+            desenharUtilidadesPlanta(ctx, ox, oy, escala, limites.largura, corredor);
+            const colisoes = colisoesLayout();
+            const emColisao = new Set(colisoes.flat().map(equipamento => equipamento.chave));
+            layoutUnidades.forEach(unidade => {
+                const dim = dimensoesUnidade(unidade);
+                const x = ox + unidade.x * escala;
+                const y = oy - (unidade.y + dim.largura) * escala;
+                const largura = dim.comprimento * escala;
+                const altura = dim.largura * escala;
+                if (afastamento > 0) {
+                    ctx.strokeStyle = emColisao.has(`U${unidade.indice}`) ? '#ef4444' : '#64748b';
+                    ctx.setLineDash([5, 4]);
+                    ctx.strokeRect(x - afastamento * escala, y - afastamento * escala,
+                        largura + 2 * afastamento * escala, altura + 2 * afastamento * escala);
+                    ctx.setLineDash([]);
+                }
+                ctx.fillStyle = ajustarCor(corModelo(unidade.modelo), 0.55);
+                ctx.strokeStyle = emColisao.has(`U${unidade.indice}`) ? '#ef4444' : corModelo(unidade.modelo);
+                ctx.lineWidth = 1.5;
+                ctx.fillRect(x, y, largura, altura);
+                ctx.strokeRect(x, y, largura, altura);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = 'bold 11px sans-serif';
+                ctx.fillText(`U${String(unidade.indice + 1).padStart(2, '0')}`, x + 5, y + 16);
+                ctx.font = '9px sans-serif';
+                ctx.fillText(unidade.modelo.modelo, x + 5, y + 30);
+                ctx.fillText(`${dim.comprimento.toFixed(2)} × ${dim.largura.toFixed(2)} m`, x + 5, y + altura - 7);
+            });
+            layoutVasos.forEach((vaso, indice) => {
+                const cx = ox + (vaso.x + vaso.diametro_m / 2) * escala;
+                const cy = oy - (vaso.y + vaso.diametro_m / 2) * escala;
+                const raio = vaso.diametro_m * escala / 2;
+                if (afastamento > 0) {
+                    ctx.strokeStyle = emColisao.has(`V${indice}`) ? '#ef4444' : '#64748b';
+                    ctx.setLineDash([5, 4]);
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, raio + afastamento * escala, 0, 2 * Math.PI);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+                ctx.fillStyle = 'rgba(139, 92, 246, 0.48)';
+                ctx.strokeStyle = emColisao.has(`V${indice}`) ? '#ef4444' : '#a78bfa';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, Math.max(4, raio), 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#f8fafc';
+                ctx.textAlign = 'center';
+                ctx.font = 'bold 10px sans-serif';
+                ctx.fillText(vaso.id, cx, cy + 3);
+                ctx.font = '9px sans-serif';
+                ctx.fillText(`Ø${vaso.diametro_m.toFixed(2)} × H${vaso.altura_m.toFixed(2)} m`, cx, cy - Math.max(8, raio) - 7);
+                ctx.textAlign = 'left';
+            });
+        }
+
+        function projeto3d(x, y, z, centro, escala, w, h) {
+            const cos = Math.cos(layoutYaw), sin = Math.sin(layoutYaw);
+            const xr = (x - centro.x) * cos - (y - centro.y) * sin;
+            const yr = (x - centro.x) * sin + (y - centro.y) * cos;
+            return [w / 2 + xr * escala, h * 0.72 + yr * escala * 0.48 - z * escala, yr];
+        }
+
+        function desenharUtilidades3d(ctx, centro, escala, w, h, limites, corredor) {
+            const linha = (p0, p1, cor, tracejada = false, espessura = 1.5) => {
+                const a = projeto3d(p0[0], p0[1], p0[2], centro, escala, w, h);
+                const b = projeto3d(p1[0], p1[1], p1[2], centro, escala, w, h);
+                ctx.strokeStyle = cor;
+                ctx.lineWidth = espessura;
+                ctx.setLineDash(tracejada ? [6, 4] : []);
+                ctx.beginPath();
+                ctx.moveTo(a[0], a[1]);
+                ctx.lineTo(b[0], b[1]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            };
+            const yAr = -corredor / 2;
+            const yAguaEntrada = yAr - 0.35;
+            const yAguaRetorno = yAr - 0.70;
+            const yArSeco = yAr - 1.05;
+            linha([0, yAr, 0.04], [limites.largura, yAr, 0.04], '#22d3ee', false, 2.5);
+            linha([0, yAguaEntrada, 0.04], [limites.largura, yAguaEntrada, 0.04], '#38bdf8');
+            linha([0, yAguaRetorno, 0.04], [limites.largura, yAguaRetorno, 0.04], '#2563eb', true);
+            linha([0, yArSeco, 0.04], [limites.largura, yArSeco, 0.04], '#67e8f9', true, 2);
+            layoutUnidades.forEach(unidade => {
+                const dim = dimensoesUnidade(unidade);
+                const cx = unidade.x + dim.comprimento / 2;
+                linha([cx, unidade.y, 0.05], [cx, yAr, 0.05], '#22d3ee');
+                linha([cx - 0.10, unidade.y, 0.05], [cx - 0.10, yAguaEntrada, 0.05], '#38bdf8');
+                linha([cx + 0.10, unidade.y, 0.05], [cx + 0.10, yAguaRetorno, 0.05], '#2563eb', true);
+                const x0 = unidade.x + 0.12 * dim.comprimento;
+                const x1 = unidade.x + 0.42 * dim.comprimento;
+                const y0 = unidade.y + 0.15 * dim.largura;
+                const y1 = unidade.y + 0.55 * dim.largura;
+                const z = unidade.altura + 0.03;
+                linha([x0, y0, z], [x1, y0, z], '#f59e0b');
+                linha([x1, y0, z], [x1, y1, z], '#f59e0b');
+                linha([x1, y1, z], [x0, y1, z], '#f59e0b');
+                linha([x0, y1, z], [x0, y0, z], '#f59e0b');
+            });
+            layoutVasos.forEach(vaso => {
+                const cx = vaso.x + vaso.diametro_m / 2;
+                if (vaso.tipo === 'torre_psa') {
+                    linha([cx, vaso.y, 0.05], [cx, yAr, 0.05], '#22d3ee');
+                    linha([cx, vaso.y, 0.05], [cx, yArSeco, 0.05], '#67e8f9', true);
+                } else if (vaso.tipo === 'vaso_pulmao') {
+                    linha([cx, vaso.y, 0.05], [cx, yArSeco, 0.05], '#67e8f9', true);
+                } else {
+                    linha([cx, vaso.y, 0.05], [cx, yAr, 0.05], '#22d3ee');
+                }
+            });
+        }
+
+        function desenhar3d() {
+            const [canvas, ctx] = prepararCanvas('layout-3d');
+            const w = canvas.width, h = canvas.height;
+            const corredor = parseFloat(document.getElementById('layout-corredor').value) || 0;
+            const limites = limitesLayoutAtual();
+            const centro = { x: limites.largura / 2, y: limites.altura / 2 };
+            const escala = Math.min(
+                w / (limites.largura + limites.altura + 1.5),
+                h / (limites.largura * 0.45 + limites.altura * 0.45 + limites.alturaMaxima + 1.5)
+            ) * layoutZoom;
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = '#020617';
+            ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 0.7;
+            for (let x = 0; x <= limites.largura; x += 1) {
+                const a = projeto3d(x, 0, 0, centro, escala, w, h);
+                const b = projeto3d(x, limites.altura, 0, centro, escala, w, h);
+                ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+            }
+            for (let y = 0; y <= limites.altura; y += 1) {
+                const a = projeto3d(0, y, 0, centro, escala, w, h);
+                const b = projeto3d(limites.largura, y, 0, centro, escala, w, h);
+                ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+            }
+            desenharUtilidades3d(ctx, centro, escala, w, h, limites, corredor);
+            const ordenadas = [...layoutUnidades].sort((a, b) => {
+                const da = projeto3d(a.x, a.y, 0, centro, escala, w, h)[2];
+                const db = projeto3d(b.x, b.y, 0, centro, escala, w, h)[2];
+                return da - db;
+            });
+            ordenadas.forEach(unidade => {
+                const dim = dimensoesUnidade(unidade);
+                const x0 = unidade.x, y0 = unidade.y, x1 = unidade.x + dim.comprimento, y1 = unidade.y + dim.largura;
+                const pontos = [
+                    [x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0],
+                    [x0, y0, unidade.altura], [x1, y0, unidade.altura],
+                    [x1, y1, unidade.altura], [x0, y1, unidade.altura]
+                ].map(p => projeto3d(p[0], p[1], p[2], centro, escala, w, h));
+                const cor = corModelo(unidade.modelo);
+                const faces = [
+                    { ids: [0, 1, 5, 4], cor: ajustarCor(cor, 0.50) },
+                    { ids: [1, 2, 6, 5], cor: ajustarCor(cor, 0.65) },
+                    { ids: [2, 3, 7, 6], cor: ajustarCor(cor, 0.75) },
+                    { ids: [3, 0, 4, 7], cor: ajustarCor(cor, 0.58) },
+                    { ids: [4, 5, 6, 7], cor: ajustarCor(cor, 1.05) }
+                ];
+                faces.sort((a, b) => {
+                    const da = a.ids.reduce((s, id) => s + pontos[id][2], 0) / a.ids.length;
+                    const db = b.ids.reduce((s, id) => s + pontos[id][2], 0) / b.ids.length;
+                    return da - db;
+                });
+                faces.forEach(face => {
+                    ctx.beginPath();
+                    face.ids.forEach((id, i) => i === 0 ? ctx.moveTo(pontos[id][0], pontos[id][1]) : ctx.lineTo(pontos[id][0], pontos[id][1]));
+                    ctx.closePath();
+                    ctx.fillStyle = face.cor;
+                    ctx.fill();
+                    ctx.strokeStyle = '#0f172a';
+                    ctx.lineWidth = 0.8;
+                    ctx.stroke();
+                });
+                const topo = projeto3d((x0 + x1) / 2, (y0 + y1) / 2, unidade.altura + 0.08, centro, escala, w, h);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = 'bold 11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`U${String(unidade.indice + 1).padStart(2, '0')} · ${unidade.modelo.modelo}`, topo[0], topo[1]);
+                ctx.textAlign = 'left';
+            });
+            layoutVasos.forEach(vaso => {
+                const cx = vaso.x + vaso.diametro_m / 2;
+                const cy = vaso.y + vaso.diametro_m / 2;
+                const raio = vaso.diametro_m / 2;
+                const segmentos = 14;
+                const base = [];
+                const topo = [];
+                for (let i = 0; i < segmentos; i++) {
+                    const angulo = 2 * Math.PI * i / segmentos;
+                    const x = cx + raio * Math.cos(angulo);
+                    const y = cy + raio * Math.sin(angulo);
+                    base.push(projeto3d(x, y, 0, centro, escala, w, h));
+                    topo.push(projeto3d(x, y, vaso.altura_m, centro, escala, w, h));
+                }
+                for (let i = 0; i < segmentos; i++) {
+                    const j = (i + 1) % segmentos;
+                    ctx.beginPath();
+                    ctx.moveTo(base[i][0], base[i][1]);
+                    ctx.lineTo(base[j][0], base[j][1]);
+                    ctx.lineTo(topo[j][0], topo[j][1]);
+                    ctx.lineTo(topo[i][0], topo[i][1]);
+                    ctx.closePath();
+                    ctx.fillStyle = i % 2 ? 'rgba(109, 40, 217, 0.72)' : 'rgba(139, 92, 246, 0.62)';
+                    ctx.fill();
+                    ctx.strokeStyle = '#4c1d95';
+                    ctx.lineWidth = 0.6;
+                    ctx.stroke();
+                }
+                ctx.beginPath();
+                topo.forEach((ponto, indice) => indice === 0 ? ctx.moveTo(ponto[0], ponto[1]) : ctx.lineTo(ponto[0], ponto[1]));
+                ctx.closePath();
+                ctx.fillStyle = '#a78bfa';
+                ctx.fill();
+                ctx.strokeStyle = '#ddd6fe';
+                ctx.stroke();
+                const etiqueta = projeto3d(cx, cy, vaso.altura_m + 0.12, centro, escala, w, h);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = 'bold 11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(vaso.id, etiqueta[0], etiqueta[1]);
+                ctx.textAlign = 'left';
+            });
+        }
+
+        function prepararEventosLayout() {
+            if (prepararEventosLayout.pronto) return;
+            prepararEventosLayout.pronto = true;
+            const planta = document.getElementById('layout-planta');
+            planta.addEventListener('pointerdown', event => {
+                const rect = planta.getBoundingClientRect();
+                const px = (event.clientX - rect.left) * planta.width / rect.width;
+                const py = (event.clientY - rect.top) * planta.height / rect.height;
+                const { escala, ox, oy } = layoutPlantaTransform;
+                const x = (px - ox) / escala, y = (oy - py) / escala;
+                for (let i = layoutUnidades.length - 1; i >= 0; i--) {
+                    const unidade = layoutUnidades[i];
+                    const dim = dimensoesUnidade(unidade);
+                    if (x >= unidade.x && x <= unidade.x + dim.comprimento && y >= unidade.y && y <= unidade.y + dim.largura) {
+                        layoutArrasto = { indice: i, dx: x - unidade.x, dy: y - unidade.y };
+                        planta.setPointerCapture(event.pointerId);
+                        break;
+                    }
+                }
+                if (!layoutArrasto) {
+                    for (let i = layoutVasos.length - 1; i >= 0; i--) {
+                        const vaso = layoutVasos[i];
+                        const cx = vaso.x + vaso.diametro_m / 2;
+                        const cy = vaso.y + vaso.diametro_m / 2;
+                        if (Math.hypot(x - cx, y - cy) <= vaso.diametro_m / 2) {
+                            layoutArrasto = { tipo: 'vaso', indice: i, dx: x - vaso.x, dy: y - vaso.y };
+                            planta.setPointerCapture(event.pointerId);
+                            break;
+                        }
+                    }
+                }
+            });
+            planta.addEventListener('pointermove', event => {
+                if (!layoutArrasto) return;
+                const rect = planta.getBoundingClientRect();
+                const px = (event.clientX - rect.left) * planta.width / rect.width;
+                const py = (event.clientY - rect.top) * planta.height / rect.height;
+                const { escala, ox, oy } = layoutPlantaTransform;
+                const equipamento = layoutArrasto.tipo === 'vaso'
+                    ? layoutVasos[layoutArrasto.indice]
+                    : layoutUnidades[layoutArrasto.indice];
+                equipamento.x = Math.max(0, (px - ox) / escala - layoutArrasto.dx);
+                equipamento.y = Math.max(0, (oy - py) / escala - layoutArrasto.dy);
+                desenharLayout();
+            });
+            planta.addEventListener('pointerup', () => { layoutArrasto = null; });
+            planta.addEventListener('pointercancel', () => { layoutArrasto = null; });
+
+            const canvas3d = document.getElementById('layout-3d');
+            canvas3d.addEventListener('pointerdown', event => {
+                layout3dArrasto = { x: event.clientX };
+                canvas3d.setPointerCapture(event.pointerId);
+            });
+            canvas3d.addEventListener('pointermove', event => {
+                if (!layout3dArrasto) return;
+                layoutYaw += (event.clientX - layout3dArrasto.x) * 0.012;
+                layout3dArrasto.x = event.clientX;
+                desenhar3d();
+            });
+            canvas3d.addEventListener('pointerup', () => { layout3dArrasto = null; });
+            canvas3d.addEventListener('pointercancel', () => { layout3dArrasto = null; });
+            canvas3d.addEventListener('wheel', event => {
+                event.preventDefault();
+                layoutZoom = Math.max(0.45, Math.min(3.0, layoutZoom * (event.deltaY < 0 ? 1.1 : 0.9)));
+                desenhar3d();
+            }, { passive: false });
+        }
+
+        async function exportarLayoutDxf() {
+            const r = await fetch('/api/layout/dxf', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(coletarComposicao())
+            });
             const data = await r.json();
+            if (!data.validacao.compativel) {
+                exibirValidacao(data.validacao);
+                return;
+            }
+            const blob = new Blob([data.dxf], { type: 'application/dxf' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${document.getElementById('frota-nome').value.trim().replace(/[^a-zA-Z0-9]+/g, '_') || 'layout_frota'}.dxf`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(link.href);
+            document.getElementById('layout-alertas').innerHTML = `<div class="bg-emerald-950/60 border border-emerald-700 text-emerald-300 rounded p-2">DXF exportado em metros: ${data.largura_m.toFixed(2)} × ${data.altura_m.toFixed(2)} m. Revisar afastamentos e interfaces no CAD antes da liberação do layout.</div>`;
+        }
+
+        async function carregarFrotasSalvas() {
+            const r = await fetch('/api/frotas-salvas');
+            const data = await r.json();
+            frotasSalvasCache = data.frotas || [];
+            const select = document.getElementById('frotas-salvas-select');
+            select.innerHTML = '';
+            if (frotasSalvasCache.length === 0) {
+                select.innerHTML = '<option value="">Nenhuma frota salva</option>';
+                return;
+            }
+            frotasSalvasCache.forEach(frota => {
+                const total = frota.unidades.reduce((soma, unidade) => soma + unidade.quantidade, 0);
+                const option = document.createElement('option');
+                option.value = frota.id;
+                option.innerText = `${frota.nome} — ${total} unidade(s)`;
+                select.appendChild(option);
+            });
+            if (composicaoId && frotasSalvasCache.some(frota => frota.id === composicaoId)) {
+                select.value = composicaoId;
+            }
+        }
+
+        function preencherEditor(frota) {
+            composicaoId = frota.id;
+            document.getElementById('frota-nome').value = frota.nome;
+            document.getElementById('setpoint-header').value = frota.setpoint_bar;
+            document.getElementById('demanda-header').value = frota.demanda_m3_min;
+            document.getElementById('controle-header').checked = frota.controlador_comum;
+            document.getElementById('retencao-header').checked = frota.retencao_individual;
+            document.getElementById('isolamento-header').checked = frota.isolamento_individual;
+            document.getElementById('protecao-header').checked = frota.protecao_individual;
+            document.getElementById('editor-unidades').innerHTML = '';
+            frota.unidades.forEach(unidade => adicionarUnidadeEditor(unidade.modelo_id, unidade.quantidade, unidade.setpoint_bar));
+            document.getElementById('validacao-header').innerHTML = '<div class="text-slate-400">Composição carregada para edição; a simulação ativa não foi alterada.</div>';
+            layoutUnidades = [];
+            layoutVasos = [];
+            atualizarGraficoComposicao();
+            reconstruirLayout(frota);
+        }
+
+        function carregarComposicaoSelecionada() {
+            const id = document.getElementById('frotas-salvas-select').value;
+            const frota = frotasSalvasCache.find(item => item.id === id);
+            if (frota) preencherEditor(frota);
+        }
+
+        function novaComposicao() {
+            composicaoId = '';
+            layoutUnidades = [];
+            layoutVasos = [];
+            document.getElementById('frota-nome').value = 'Nova frota industrial';
+            document.getElementById('editor-unidades').innerHTML = '';
+            if (catalogoModelosComerciais.length > 0) adicionarUnidadeEditor(catalogoModelosComerciais[0].id, 1, 8.6);
+            document.getElementById('validacao-header').innerHTML = '';
+            atualizarGraficoComposicao();
+        }
+
+        async function salvarComposicao(comoNova) {
+            const composicao = coletarComposicao();
+            if (comoNova) composicao.id = '';
+            const r = await fetch('/api/frotas-salvas', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(composicao)
+            });
+            const data = await r.json();
+            if (data.validacao) exibirValidacao(data.validacao);
+            if (data.salva) {
+                composicaoId = data.frota.id;
+                await carregarFrotasSalvas();
+                document.getElementById('validacao-header').innerHTML += '<div class="text-emerald-300 font-bold">Frota salva e disponível para futuras edições.</div>';
+            } else if (data.erro) {
+                document.getElementById('validacao-header').innerHTML += `<div class="text-red-400">${data.erro}</div>`;
+            }
+        }
+
+        async function excluirComposicaoSelecionada() {
+            const id = document.getElementById('frotas-salvas-select').value;
+            const frota = frotasSalvasCache.find(item => item.id === id);
+            if (!frota || !window.confirm(`Excluir a frota salva “${frota.nome}”? A simulação ativa será preservada.`)) return;
+            const r = await fetch(`/api/frotas-salvas/${encodeURIComponent(id)}`, { method: 'DELETE' });
+            const data = await r.json();
+            if (data.excluida) {
+                if (composicaoId === id) composicaoId = '';
+                await carregarFrotasSalvas();
+                document.getElementById('validacao-header').innerHTML = '<div class="text-slate-300">Frota salva excluída; a simulação ativa foi preservada.</div>';
+            }
+        }
+
+        async function carregarFrota(url = '/api/frota') {
+            const r = await fetch(url);
+            const data = await r.json();
+            const total = data.total_unidades ?? data.painel.length;
+            document.getElementById('cfg-ncomp').value = total;
+            atualizarResumoTrem();
+            document.getElementById('cnt-total').innerText = `${total} Compressores`;
             const grid = document.getElementById('frota-grid');
             grid.innerHTML = '';
 
@@ -2439,6 +3660,7 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                 opt2.value = m.id; opt2.innerText = `${m.nome} (${m.capitulo})`;
                 selLab.appendChild(opt2);
             });
+            executarClassificador();
         }
 
         async function novoCasoTreinamento() {
@@ -2480,64 +3702,100 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             document.getElementById('tr-explicacao').innerText = res.explicacao_tecnica;
         }
 
-        async function atualizarLabFalha() {
+        let labTimer = null;
+        let labRequisicao = 0;
+
+        function atualizarLabFalha() {
             const sev = parseFloat(document.getElementById('sl-lab-sev').value) / 100;
             document.getElementById('v-lab-sev').innerText = `${(sev * 100).toFixed(0)}%`;
-            executarClassificador();
+            clearTimeout(labTimer);
+            labTimer = setTimeout(executarClassificador, 120);
         }
 
         async function executarClassificador() {
-            const params = getParametros();
-            const res = simularLocalmenteComFalha(params);
+            const requisicao = ++labRequisicao;
+            const mecanismoId = document.getElementById('sel-lab-mec').value;
+            if (!mecanismoId) return;
+            const severidade = parseFloat(document.getElementById('sl-lab-sev').value) / 100;
+            const paramsBase = getParametros();
+            const status = document.getElementById('diag-top-status');
+            const erroBox = document.getElementById('lab-erro');
+            status.innerText = 'CALCULANDO RESÍDUOS...';
+            erroBox.classList.add('hidden');
 
-            const r = await fetch('/api/diagnostico/classificar', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ resultado_observado: res })
-            });
-            const data = await r.json();
-            const top = data.ranking[0];
+            try {
+                const r = await fetch('/api/diagnostico/laboratorio', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ params_base: paramsBase, mecanismo_id: mecanismoId, severidade })
+                });
+                const data = await r.json();
+                if (requisicao !== labRequisicao) return;
+                if (!r.ok || data.erro || !data.hipoteses || data.hipoteses.length === 0) {
+                    throw new Error(data.erro || 'O núcleo não devolveu hipóteses de diagnóstico.');
+                }
 
-            document.getElementById('diag-top-nome').innerText = top[0];
-            document.getElementById('diag-top-prob').innerText = `${(top[1] * 100).toFixed(1)} %`;
-            document.getElementById('diag-top-status').innerText = '✅ HIPÓTESE CONSISTENTE';
+                const top = data.hipoteses[0];
+                const semFalha = data.severidade === 0;
+                document.getElementById('diag-top-nome').innerText = semFalha ? 'Operação de referência' : top.mecanismo_nome;
+                document.getElementById('diag-top-prob').innerText = semFalha ? '--' : `${(top.peso_relativo * 100).toFixed(1)} %`;
+                status.innerText = semFalha
+                    ? 'SEM FALHA INJETADA'
+                    : data.diagnostico_confere
+                        ? 'DIAGNÓSTICO COINCIDE COM O CENÁRIO'
+                        : 'DIVERGÊNCIA — HIPÓTESE NÃO CONFIRMADA';
+                status.className = `font-bold text-sm ${semFalha ? 'text-slate-300' : data.diagnostico_confere ? 'text-emerald-400' : 'text-amber-400'}`;
 
-            const barsCont = document.getElementById('diag-ranking-bars');
-            barsCont.innerHTML = '';
-            data.ranking.slice(0, 5).forEach(([id, prob]) => {
-                const d = document.createElement('div');
-                d.className = 'flex justify-between items-center p-2 rounded bg-slate-900 text-xs font-mono';
-                d.innerHTML = `<span>${id}</span><div class="flex items-center gap-2"><div class="w-28 bg-slate-800 rounded h-1.5"><div class="bg-blue-500 h-1.5 rounded" style="width:${(prob*100).toFixed(1)}%"></div></div><span class="text-blue-400 font-bold w-10 text-right">${(prob*100).toFixed(0)}%</span></div>`;
-                barsCont.appendChild(d);
-            });
+                const formatoKpi = valor => `${valor.toFixed(4)} ${data.kpi_unidade}`;
+                document.getElementById('lab-kpi-nome').innerText = data.kpi_nome;
+                document.getElementById('lab-kpi-base').innerText = formatoKpi(data.kpi_base);
+                document.getElementById('lab-kpi-falha').innerText = formatoKpi(data.kpi_falha);
+                document.getElementById('lab-kpi-delta').innerText = `${data.kpi_delta_pct >= 0 ? '+' : ''}${data.kpi_delta_pct.toFixed(2)} %`;
 
-            // Gráfico SHAP
-            const ctxShap = document.getElementById('chart-shap').getContext('2d');
-            if (chartShap) chartShap.destroy();
-            chartShap = new Chart(ctxShap, {
-                type: 'bar',
-                data: {
-                    labels: ['CMP01:LP_TDISC', 'CMP01:HP_TDISC', 'CMP01:ELE_I', 'CMP01:MEC_VIB', 'CMP01:PSA_TDP'],
-                    datasets: [{ label: 'Impacto SHAP no Resíduo J(m)', data: [0.35, 0.25, 0.20, 0.12, 0.08], backgroundColor: '#d97706' }]
-                },
-                options: { responsive: true }
-            });
-        }
+                const barsCont = document.getElementById('diag-ranking-bars');
+                barsCont.innerHTML = '';
+                data.hipoteses.slice(0, 5).forEach(hipotese => {
+                    const d = document.createElement('div');
+                    d.className = 'flex justify-between items-center p-2 rounded bg-slate-900 text-xs font-mono gap-2';
+                    d.title = hipotese.mecanismo_nome;
+                    d.innerHTML = `<span>${hipotese.mecanismo_id}</span><div class="flex items-center gap-2"><div class="w-28 bg-slate-800 rounded h-1.5"><div class="bg-blue-500 h-1.5 rounded" style="width:${(hipotese.peso_relativo*100).toFixed(1)}%"></div></div><span class="text-blue-400 font-bold w-12 text-right">${(hipotese.peso_relativo*100).toFixed(1)}%</span></div>`;
+                    barsCont.appendChild(d);
+                });
 
-        function simularLocalmenteComFalha(p) {
-            return {
-                nos: [
-                    { nome: "Admissão", p_bar: 1.013, t_c: 30.0, m_dot: 0.2, w: 0.015, m_dot_total: 0.203, pdp_c: 20.0 },
-                    { nome: "Descarga LP", p_bar: 2.83, t_c: 135.0, m_dot: 0.2, w: 0.015, m_dot_total: 0.203, pdp_c: 25.0 },
-                    { nome: "Entrada HP", p_bar: 2.83, t_c: 38.0, m_dot: 0.2, w: 0.012, m_dot_total: 0.202, pdp_c: 22.0 },
-                    { nome: "Descarga HP", p_bar: 8.0, t_c: 148.0, m_dot: 0.2, w: 0.012, m_dot_total: 0.202, pdp_c: 35.0 },
-                    { nome: "Saída Aftercooler", p_bar: 8.0, t_c: 30.0, m_dot: 0.2, w: 0.005, m_dot_total: 0.201, pdp_c: 20.0 },
-                    { nome: "Rede", p_bar: 8.0, t_c: 30.0, m_dot: 0.17, w: 0.0001, m_dot_total: 0.17, pdp_c: -40.0 }
-                ],
-                potencias: { w_total: 62000.0, w_isotermico: 36000.0, w_lp: 30000.0, w_hp: 32000.0, perda_vi_lp: 0, perda_vi_hp: 0, aquecedor: 0, aquecedor_nominal: 0, m_dot_util: 0.17, q_disp_regen: 0, q_intercooler: 0, q_aftercooler: 0, n_compressores: 1, w_total_planta: 62000.0 },
-                kpis: { spc: 6.2, eta_global: 0.58, eta_v_lp: 0.98, t_descarga_hp_c: 148.0, q_int_carcaca_w: 1200.0, t_carcaca_c: 75.0, delta_t_carcaca_c: 45.0, tau_carcaca_min: 15.0, t_ref_carcaca_c: 30.0, t_rotor_c: 82.0, delta_t_rotor_c: 52.0, folga_residual_um: 180.0, dp_nom_psa_calc_bar: 0.3, eta_mot: 0.94, p_ag_w: 60000.0, p_perdas_mot_w: 2000.0, q_gerado_hood_w: 3200.0, t_hood_c: 42.0, dp_linha_mbar: 20.0, p_hp_suc_efetiva_bar: 2.81, efetividade_intercooler: 0.85, condensado_total_kg_h: 8.0, purga_pct: 15.0, dp_filtro_mbar: 25.0, dp_dt_vaso_bar_min: 0.0, autonomia_min: 30.0, p_intermediaria_bar: 2.83, pdp_alvo_c: -40.0, sec_dry_kj_kg: 0.0, hi_des: 0.88, fad_total_m3_min: 10.0, condensado_total_planta_kg_h: 8.0 },
-                avisos: []
-            };
+                const contribuicoes = top.contribuicoes.slice(0, 8);
+                const ctxResiduo = document.getElementById('chart-residuo').getContext('2d');
+                if (chartResiduo) chartResiduo.destroy();
+                chartResiduo = new Chart(ctxResiduo, {
+                    type: 'bar',
+                    data: {
+                        labels: contribuicoes.map(item => item.tag),
+                        datasets: [{
+                            label: 'Contribuição para J(m)',
+                            data: contribuicoes.map(item => item.contribuicao_j),
+                            backgroundColor: '#d97706'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    afterLabel: contexto => {
+                                        const item = contribuicoes[contexto.dataIndex];
+                                        return `Observado: ${item.observado.toFixed(4)} ${item.unidade}\nPrevisto: ${item.previsto.toFixed(4)} ${item.unidade}`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            } catch (erro) {
+                if (requisicao !== labRequisicao) return;
+                status.innerText = 'ERRO NO CÁLCULO';
+                status.className = 'font-bold text-red-400 text-sm';
+                erroBox.innerText = erro.message;
+                erroBox.classList.remove('hidden');
+            }
         }
 
         async function rodarEkf() {

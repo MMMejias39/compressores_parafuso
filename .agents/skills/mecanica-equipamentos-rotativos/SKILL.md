@@ -117,3 +117,25 @@ só contra a geometria. O livro cobre: Vol. II Caps. 3 (componentes), 5
     cônica comercial — alternativa moderna de fabricação.
 - Certeza < 100 % em número novo (folga, a/d, L/D, rpm, material) ⇒ confirmar
   na fonte primária antes de usar, e registrar aqui (regra do AGENTS.md).
+
+
+## 6. Layout de pacotes e utilidades
+
+- Todo equipamento que ocupa espaço no arranjo precisa de envelope e posição:
+  pacotes compressores, vasos pulmão e torres de secagem. Separadores já
+  integrados ao pacote não devem ser contados novamente como vasos externos.
+- Água de resfriamento pode ter coletores comuns de alimentação e retorno, com
+  ramais e isolamento por pacote. Isso não define diâmetro, classe ou routing;
+  esses dados exigem projeto e P&ID.
+- Não criar coletor de óleo lubrificante compartilhado entre pacotes ou OEMs. Em
+  parafuso oil-free, a câmara de compressão é isenta de óleo, mas mancais e
+  engrenagens de sincronismo usam o circuito local previsto pelo fabricante.
+  Reservatório, bomba, filtro, resfriador e retorno seguem o P&ID específico.
+- Não ligar todos os vasos indistintamente ao mesmo coletor. No trem deste
+  projeto: compressores → coletor de ar úmido → torres PSA em paralelo →
+  coletor de ar seco → vaso pulmão. Outras filosofias exigem fluxograma próprio.
+- Rotas em tela/DXF para estudo de alocação são esquemáticas, não isométricos de
+  fabricação. Dimensões preliminares de vasos e afastamentos devem ser marcadas
+  como premissas editáveis até o projeto do vaso e o manual da variante.
+- Consulta de monitoramento não pode reconfigurar a frota. Quantidade ativa,
+  cartões, seletor de ativos e resumo devem usar a mesma resposta do backend.

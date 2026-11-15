@@ -88,11 +88,11 @@ As imagens abaixo foram verificadas na página de origem e são reproduzidas sem
 |---|---|---|---|
 | `lysholm_rotores.jpg` | Reconhecimento de rotores, desgaste e folgas | Motorhead, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lysholm_screw_rotors.jpg) | CC BY-SA 2.5 |
 | `airpol_asu_airend.jpg` | Integração de rotores, carcaça, eixos e fixações | Airpol PPS, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:ASU_Airpol_Screw_Unit.jpg) | CC BY-SA 4.0 |
-| `ghh_rand_silo_compressor.jpg` | Aplicação móvel de compressor GHH RAND/Ingersoll Rand | Wiki-wiki-user, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Silo_truck_with_dry_bulk_screw_compressor.jpg) | CC BY-SA 4.0 |
-| `gardner_denver_skid.jpg` | Skid, ventilação e degradação em unidade histórica | The Greater Southwestern Exploration Company, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Parashant_Canyon_201810_0025_(42064792940).jpg) | CC BY 2.0 |
 | `central_ar_comprimido.jpg` | Reconhecimento de central, vasos, tratamento e instrumentação | Didier Homna, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Centrale_air_comprim%C3%A9_7_bars_1200m3h.jpg) | CC BY-SA 4.0 |
 | `secadores_adsorcao.jpg` | Torres, válvulas, filtros, purga, drenos e diagnóstico | Didier Homna, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:S%C3%A9cheurs_par_adsorption.jpg) | CC BY-SA 4.0 |
 | `atlas_copco_xahs347_manometro.jpg` | Leitura local, classe de exatidão e verificação cruzada | Cjp24, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Atlas_Copco_XAHS_347-pic4-Manometer.jpg) | CC BY-SA 4.0 |
+
+O esquema `figuras/fig_6_1_ultima_arquitetura.pdf` é uma representação própria da arquitetura industrial atual Gardner Denver Ultima, baseada na [página oficial U75–U160](https://www.gardnerdenver.com/en-emeia/air-compressors/oil-free-air-compressors/ultima-series-u75-u160/), consultada em 15/11/2026. Não reproduz fotografia de catálogo nem substitui o desenho de montagem da variante instalada.
 
 Não foi localizada, nesta seleção, fotografia HBR com licença livre verificada. Material de catálogo ou de página comercial sem autorização explícita não deve ser reproduzido apenas com indicação de fonte.
 
@@ -100,7 +100,9 @@ Não foi localizada, nesta seleção, fotografia HBR com licença livre verifica
 
 O arquivo `catalogo/compressores_comerciais.json` é compartilhado pelos aplicativos Python e Rust. Cada modelo registra fonte oficial, data de consulta, pressão, FAD, acionamento, controle, qualidade do ar e notas de manutenção.
 
-A prática deve incluir uma combinação compatível e uma rejeitada. A validação verifica interseção de pressão, setpoint, demanda × FAD agregada, qualidade do ar, controle/sequenciamento, retenção, isolamento e proteções. A seleção altera identificação e capacidade das unidades simuladas, sem inferir geometria específica dos airends. A compatibilidade exibida é preliminar e didática, não liberação de engenharia.
+A prática deve incluir uma combinação compatível e uma rejeitada. Na versão Rust, o editor visual permite definir quantidade e setpoint por grupo de modelos, ver cada unidade ligada ao header e salvar composições nomeadas para recarregar e editar. Aplicar à simulação é uma ação separada de salvar ou carregar para editar. A validação verifica interseção de pressão, setpoint, demanda × FAD agregada, qualidade do ar, controle/sequenciamento, retenção, isolamento e proteções. A seleção altera identificação e capacidade das unidades simuladas, sem inferir geometria específica dos airends. A compatibilidade exibida é preliminar e didática, não liberação de engenharia.
+
+Na aba **Layout 2D/3D**, a prática continua com envelopes dimensionais documentados pelos fabricantes. O aluno pode usar o arranjo automático, arrastar máquinas e vasos na planta, girar e aproximar o 3D, alterar afastamentos, verificar colisões e área ocupada e exportar a planta em DXF, em metros. O vaso pulmão de 2 m³ e as duas torres PSA têm posição e dimensões editáveis e persistidas com a composição. A sequência de ar é compressores → coletor úmido → PSA-A/B em paralelo → coletor seco → vaso pulmão. Alimentação e retorno de água de resfriamento aparecem como coletores com ramais por máquina; a lubrificação é mostrada como circuito local de cada pacote, sem coletor de óleo compartilhado entre fabricantes. As posições fazem parte da composição salva. Os blocos e as rotas são estudo preliminar de alocação, não desenho de fabricação nem isométrico de tubulação; dimensões dos vasos, afastamentos, ventilação, extração de componentes, tubulações, carga do piso e acessos devem ser confirmados no manual da variante instalada, no projeto dos vasos e no CAD da estrutura real.
 
 ## Compilação
 
