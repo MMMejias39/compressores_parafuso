@@ -1,0 +1,52 @@
+{
+  "baseline": {
+    "design": {
+      "C": 100.0,
+      "N1": 4,
+      "r1e": 63.5,
+      "r1i": 36.5,
+      "land_deg": 3.5,
+      "raiz_deg_esq": 12.0,
+      "raiz_deg_dir": 8.0,
+      "r_filete": 4.0,
+      "folga": 1.5,
+      "twist_macho": 300.0,
+      "L": 160.0
+    },
+    "area_macho": 5276.792795883817,
+    "area_femea": 7827.3422451990355,
+    "area_livre": 10322.139356132326,
+    "j_macho": 5394147.908780621,
+    "j_femea": 12052986.364311598,
+    "largura_min_femea": 22.031055659287162,
+    "penetracao": 0.0,
+    "folga_min": 1.6491862245686089,
+    "valido": true,
+    "motivo": ""
+  },
+  "melhor": {
+    "design": {
+      "C": 100.0,
+      "N1": 4,
+      "r1e": 63.5,
+      "r1i": 36.5,
+      "land_deg": 2.996217962384031,
+      "raiz_deg_esq": 9.074352429978347,
+      "raiz_deg_dir": 7.07270317403407,
+      "r_filete": 2.047848690926742,
+      "folga": 1.5,
+      "twist_macho": 300.0,
+      "L": 160.0
+    },
+    "area_macho": 5093.947314547064,
+    "area_femea": 7728.114120298138,
+    "area_livre": 10604.21296236998,
+    "j_macho": 5002293.257094957,
+    "j_femea": 11812887.169163054,
+    "largura_min_femea": 21.324976737120434,
+    "penetracao": 0.0,
+    "folga_min": 1.6371895499814,
+    "valido": true,
+    "motivo": ""
+  }
+}

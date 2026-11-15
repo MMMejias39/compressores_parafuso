@@ -4674,3 +4674,35 @@ foi aceito e gerou 4 unidades identificadas; setpoint de 12 bar foi rejeitado.
 O servidor de teste foi encerrado. Temporários de inspeção removidos.
 
 **Commit pendente** — aguardando aprovação do autor na hora.
+
+
+## Coleta on-line do Manus concluída via CDP (15/11/2026)
+
+A sessão autenticada do Chrome passou a expor uma aba do Manus na porta de
+depuração. Em vez de exigir exportação manual, a integração foi feita pelo
+Chrome DevTools Protocol, capturando somente as respostas das tarefas pertinentes
+que o próprio navegador recebeu. Não foram lidos cookies, tokens ou cabeçalhos
+de autenticação. A conversa inicialmente aberta, pertencente a outro projeto,
+não foi copiada.
+
+Foram centralizadas em `prospeccao/manus/` duas tarefas: a revisão do documento
+histórico de 105 páginas (11 mensagens e oito anexos) e a discussão de módulos
+de exergia/manutenção e governança da plataforma (17 mensagens e quatro anexos).
+As conversas normalizadas preservam conteúdo, planos, sínteses e nomes dos
+anexos; as respostas brutas com identificadores internos e URLs assinadas foram
+descartadas. As assinaturas de coautoria por IA foram removidas das cópias
+incorporadas, mantendo a autoria de Marcelo Moreira Mejias e a indicação do
+Manus somente como fonte da prospecção.
+
+A calibração registrou que uma síntese intermediária errou o escopo da ISO
+10440-1 e que a ressalva de exclusão dos compressores de parafuso pela ISO
+20816-3 só apareceu corretamente no parecer final. O material de exergia e
+infraestrutura permanece como contexto histórico, não como fonte técnica já
+validada. O inventário, as fontes e os limites de reutilização estão em
+`prospeccao/manus/README.md`.
+
+Na mesma entrega autorizada entraram a otimização CAD do demonstrador polar,
+seus dados e renders, o novo crate Rust `rotor_design`, as skills mecânicas
+atualizadas e os materiais de acústica. Verificação: quatro testes Python do
+otimizador, seis testes do novo crate e todo o workspace Rust aprovados;
+renders do par otimizado inspecionados visualmente.

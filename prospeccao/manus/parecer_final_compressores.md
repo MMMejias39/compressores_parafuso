@@ -121,5 +121,4 @@ As referências foram verificadas quanto à sua existência e pertinência. A ma
 
 O documento possui um **conteúdo técnico de alto valor e relevância**, especialmente pela integração de temas complexos e atuais no contexto da engenharia industrial brasileira. As fragilidades identificadas são predominantemente de natureza editorial e didática, e podem ser endereçadas com as recomendações propostas para otimizar a clareza, a profundidade e a acessibilidade da obra. A correção das referências normativas é crucial para manter o rigor técnico e a aplicabilidade prática do material.
 
-**Autor:** Manus AI
 **Data:** 26 de Julho de 2026

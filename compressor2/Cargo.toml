@@ -2,6 +2,7 @@
 members = [
     "crates/sim_core",
     "crates/app",
+    "crates/rotor_design",
 ]
 resolver = "2"
 

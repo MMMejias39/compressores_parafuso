@@ -12,11 +12,11 @@
 
 # Ambiente Python e cache (regenerável via scripts/venv)
 scripts/venv/
-scripts/__pycache__/
+__pycache__/
+*.py[cod]
 
 # Aplicativo simulador (regenerável via aplicativo/requirements.txt)
 aplicativo/venv/
-aplicativo/**/__pycache__/
 
 # Launcher .desktop com caminho absoluto — específico de cada máquina/clone
 # (iniciar_simulador.sh, o script em si, é portável e continua versionado)

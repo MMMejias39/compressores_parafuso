@@ -99,5 +99,21 @@ só contra a geometria. O livro cobre: Vol. II Caps. 3 (componentes), 5
     (TAMU) — trade-off lóbulos × raiz × deflexão.
   - Folkers et al. (uni-due) — SRM 4:6, a/d=0,785, L/d=1,7, folga d/800.
   - Rinder (1979) — definição do perfil assimétrico SRM.
+- Bibliografia ampliada (pesquisa de 14/11/2026):
+  - Stosic & Hanjalic (1996), *General Method for Screw Compressor Profile
+    Generation* — geração combinada rotor-cremalheira e undercut do lado de
+    alta pressão; referência primária para corrigir o gerador experimental.
+  - Patil et al. (2022), *Contribution of modern rotor profiles to energy
+    efficiency of screw compressors* — entre bons perfis modernos, trocar só
+    as curvas alterou ~0,3–0,5 % no caso comparado; otimizar o conjunto, não
+    procurar ganho grande por cosmética geométrica.
+  - Patil (2023), tese *Research in Profiling and Development of a New Screw
+    Rotor Profile* — homotopia, experimentos e desgaste relativo da ferramenta.
+  - Wu & Fong (2008), *Normal-Rack Generation Method* — mesma hob para
+    diferentes hélices e espessura de dente ligada à deflexão.
+  - Holmes (2004), inspeção de pares — medir distribuição de folga, backlash e
+    erro de transmissão, não só perfil/passo/divisão.
+  - Bizzarri et al. (2022), fresamento flank CNC de 5 eixos com ferramenta
+    cônica comercial — alternativa moderna de fabricação.
 - Certeza < 100 % em número novo (folga, a/d, L/D, rpm, material) ⇒ confirmar
   na fonte primária antes de usar, e registrar aqui (regra do AGENTS.md).

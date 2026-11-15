@@ -27,10 +27,15 @@ sessão que gerou isto está em `CONTEXTO.md`, entrada de 01/11/2026.
 3. `cad/pecas/gerar_par_rotores_generativo.py` — geração por cremalheira
    (método "N" de Stosic). **EXPERIMENTAL**: condição de engrenamento e
    trocoides de canto provadas, mas restam artefatos de seleção de ramo;
-   ver o aviso no docstring do arquivo.
-4. `cad/pecas/render_par_rotores.py` — render EEVEE headless do STL do par.
-5. MCP `freecad` / `freecad-mechanical` — execução ad-hoc dentro do FreeCAD.
-6. MCP `blender-mcp` — cena viva; render didático do que o usuário vê.
+   ver o aviso no docstring do arquivo. Não incluir no espaço de busca de IA
+   antes de resolver esses ramos.
+4. `cad/pecas/otimizar_perfil.py` — otimização determinística do demonstrador
+   polar por hipercubo latino. Usa restrições duras e registra todas as
+   avaliações em CSV para futuro surrogate; o 3D é validado só nos candidatos
+   escolhidos (`--solidos`), não em cada amostra.
+5. `cad/pecas/render_par_rotores.py` — render EEVEE headless do STL do par.
+6. MCP `freecad` / `freecad-mechanical` — execução ad-hoc dentro do FreeCAD.
+7. MCP `blender-mcp` — cena viva; render didático do que o usuário vê.
 
 **Confinação do snap (erro fatal se esquecido):** o FreeCAD do snap não lê
 $HOME arbitrário. Todo arquivo lido/escrito pelo FreeCAD passa por
@@ -132,7 +137,25 @@ $HOME arbitrário. Todo arquivo lido/escrito pelo FreeCAD passa por
   tipicamente mesmo wrap. Razão de pressão por estágio 3–4.
 - Fontes completas: `cad/pecas/README.md` (inventário + referências).
 
-## 6. Diretrizes permanentes de trabalho neste projeto
+## 6. Otimização de perfil e dataset para IA
+
+- Começar pelo demonstrador polar: poucos parâmetros, fêmea sempre derivada
+  por envelope, nenhuma dependência nova. Não usar o gerador experimental por
+  cremalheira no loop até seus ramos estarem resolvidos.
+- Restrições duras no screening 2D: penetração ≤0,01 mm, folga mínima,
+  área livre positiva, J fêmea/macho ≥1,5 e largura mínima do lóbulo. O 3D
+  entra apenas para os candidatos selecionados, pois custa ordens de grandeza
+  a mais que o 2D.
+- Área livre = área da união dos dois furos da carcaça − áreas dos rotores;
+  serve para comparar deslocamento estático da seção, não substitui CFD nem Vi.
+- Objetivos: vazão ↑, eficiência ↑, sealing line ↓, blow-hole ↓, deflexão ↓,
+  manufaturabilidade ↑. Não maximizar sealing line: menor comprimento tende
+  a reduzir a área de fuga, com o trade-off de área de vazão documentado por
+  Stosic/Patil.
+- Separar treino/validação/teste por família de perfil, não por linha aleatória
+  do CSV; 2D para muitas amostras, 3D/FEA para validação esparsa.
+
+## 7. Diretrizes permanentes de trabalho neste projeto
 
 - **Contextos especialistas**: histórico e aprendizado ficam em `.md`
   (CONTEXTO.md / CONTEXTO_kimi.md / skills `.agents/skills/*/SKILL.md`),

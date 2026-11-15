@@ -1,0 +1,10 @@
+[package]
+name = "rotor_design"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+rand = { workspace = true }
+csv = { workspace = true }
