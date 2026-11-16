@@ -21,12 +21,18 @@ use std::collections::HashMap;
 use crate::pi_telemetry::{extrair_snapshot_pi, SnapshotTag};
 use crate::sistema::{self, Params};
 
+fn em_servico_padrao() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MaquinaFrota {
     pub id: String,
     pub nome: String,
     pub tag_prefix: String,
     pub params: Params,
+    #[serde(default = "em_servico_padrao")]
+    pub em_servico: bool,
     pub t_operacao_dias: f64,
     pub x_hat: [f64; 2], // [folga_rel, r_f]
     pub historico_folga: Vec<f64>,
@@ -50,6 +56,7 @@ pub struct PainelMaquina {
     pub nis_status: String,
     pub tem_alarmes: bool,
     pub n_alarmes: usize,
+    pub em_servico: bool,
     pub t_operacao_dias: f64,
     pub dano_acumulado: f64,
     pub taxa_dano_diaria: f64,
@@ -177,6 +184,7 @@ pub fn criar_frota_com_capacidade(n_maquinas: usize, fad_unitario: f64) -> Vec<M
             nome,
             tag_prefix,
             params: p,
+            em_servico: true,
             t_operacao_dias: dias,
             x_hat: [folga, rf],
             historico_folga: hist_folga,
@@ -213,7 +221,9 @@ pub fn executar_ciclo_supervisorio_frota(
         maq.historico_hi.push(hi);
         maq.historico_nis.push(nis_valor);
         maq.historico_folga.push(maq.x_hat[0]);
-        maq.t_operacao_dias += dt_dias;
+        if maq.em_servico {
+            maq.t_operacao_dias += dt_dias;
+        }
 
         let mut n_alarmes = 0;
         for s in snap.values() {
@@ -226,8 +236,10 @@ pub fn executar_ciclo_supervisorio_frota(
         // com incerteza de Ḋ propagada por Processo Gaussiano (Eq. 19.10)
         let sigma_b_mpa = snap.get(&format!("{}:MEC_SIGMA_B", maq.tag_prefix)).map(|t| t.valor).unwrap_or(120.0);
         let rpm_atual = snap.get(&format!("{}:MEC_RPM", maq.tag_prefix)).map(|t| t.valor).unwrap_or(3528.0);
-        maq.dano_acumulado += crate::fadiga::dano_incremental(sigma_b_mpa, rpm_atual, dt_dias);
-        maq.historico_dano.push(maq.dano_acumulado);
+        if maq.em_servico {
+            maq.dano_acumulado += crate::fadiga::dano_incremental(sigma_b_mpa, rpm_atual, dt_dias);
+            maq.historico_dano.push(maq.dano_acumulado);
+        }
         let prognostico = crate::fadiga::projetar_rul_fadiga(&maq.historico_dano, dt_dias);
 
         let exergia_dest = (res.potencias.w_total - res.potencias.w_isotermico).max(0.0) / 1000.0;
@@ -245,6 +257,7 @@ pub fn executar_ciclo_supervisorio_frota(
             },
             tem_alarmes: n_alarmes > 0,
             n_alarmes,
+            em_servico: maq.em_servico,
             t_operacao_dias: maq.t_operacao_dias,
             dano_acumulado: prognostico.dano_acumulado,
             taxa_dano_diaria: prognostico.taxa_dano_diaria,
@@ -280,5 +293,22 @@ mod tests {
         let painel = executar_ciclo_supervisorio_frota(&mut frota, 1.0);
         assert_eq!(painel.len(), 4);
         assert!(painel[0].hi <= 1.0 && painel[0].hi >= 0.0);
+    }
+
+    #[test]
+    fn reserva_nao_acumula_tempo_nem_dano_de_operacao() {
+        let mut frota = criar_frota_padrao_offshore(2);
+        frota[1].em_servico = false;
+        let dias_servico = frota[0].t_operacao_dias;
+        let dias_reserva = frota[1].t_operacao_dias;
+        let dano_reserva = frota[1].dano_acumulado;
+        let historico_reserva = frota[1].historico_dano.len();
+        let painel = executar_ciclo_supervisorio_frota(&mut frota, 1.0);
+        let reserva = painel.iter().find(|maquina| maquina.maquina_id == "CMP-02").unwrap();
+        assert!(!reserva.em_servico);
+        assert_eq!(frota[1].t_operacao_dias, dias_reserva);
+        assert_eq!(frota[1].dano_acumulado, dano_reserva);
+        assert_eq!(frota[1].historico_dano.len(), historico_reserva);
+        assert!(frota[0].t_operacao_dias > dias_servico);
     }
 }

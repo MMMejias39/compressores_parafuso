@@ -42,11 +42,15 @@ pub use calib_lm::{calibrar_parametros_lm, ResultadoCalibLm};
 pub use pi_telemetry::{extrair_snapshot_pi, exportar_csv, SnapshotTag, TagPI};
 pub use frota::{criar_frota_padrao_offshore, criar_frota_com_capacidade, executar_ciclo_supervisorio_frota, MaquinaFrota, PainelMaquina};
 pub use modelos_comerciais::{
-    carregar_catalogo, configurar_frota_comercial, configurar_frota_composicao,
-    exportar_layout_dxf, layout_automatico, limites_layout, modelos_por_ids,
-    posicoes_vasos, validar_composicao, validar_header, validar_layout, vasos_padrao,
-    ComposicaoFrota, ComposicaoValidada, DimensoesEnvelope, LayoutFrota, ModeloComercial,
-    PosicaoLayout, RequisitosHeader, ResultadoCompatibilidade, UnidadeFrota, VasoLayout,
+    carregar_catalogo, carregar_catalogo_filtros, carregar_catalogo_secadoras,
+    configurar_frota_comercial, configurar_frota_composicao, dimensoes_vaso_layout,
+    exportar_layout_dxf, fator_correcao_filtro, layout_automatico, limites_layout,
+    modelos_por_ids, posicoes_vasos, validar_composicao, validar_header, validar_layout,
+    vasos_configurados, vasos_padrao, ComposicaoFrota, ComposicaoValidada,
+    ConfiguracaoFiltragem, ConfiguracaoSecadoras, ConfiguracaoVasosPulmao,
+    DimensionamentoFrota, DimensoesEnvelope, DistribuicaoUtilidade, FiltroComercial,
+    LayoutFrota, ModeloComercial, PosicaoLayout, RequisitosHeader, ResultadoCompatibilidade,
+    SecadoraComercial, TecnologiaSecagem, UnidadeFrota, UtilidadesFrota, VasoLayout,
 };
 pub use treinamento::{
     aplicar_falha, avaliar_resposta, classificar_falha, classificar_falha_detalhado,

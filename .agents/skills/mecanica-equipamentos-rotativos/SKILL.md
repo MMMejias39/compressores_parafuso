@@ -139,3 +139,42 @@ só contra a geometria. O livro cobre: Vol. II Caps. 3 (componentes), 5
   como premissas editáveis até o projeto do vaso e o manual da variante.
 - Consulta de monitoramento não pode reconfigurar a frota. Quantidade ativa,
   cartões, seletor de ativos e resumo devem usar a mesma resposta do backend.
+- Filosofia “X de Y”: somar FAD apenas das unidades em serviço; a reserva
+  permanece monitorada, mas não acumula horas/dano enquanto parada. Em frota
+  mista, não usar FAD média nem a capacidade instalada para aceitar a demanda.
+- Uma secadora PSA tem duas torres alternadas e conta como uma secadora. Secagem
+  comum deve atender à demanda e ser comparada à FAD ativa; secadora por trem
+  deve cobrir a FAD do compressor correspondente, inclusive a reserva.
+- Vasos pulmão podem ser comuns ou por trem. Volume geométrico não define
+  autonomia sem faixa de pressão e perfil de demanda. Ligações e coletores no
+  layout/DXF devem refletir a distribuição configurada.
+
+
+## 7. Seleção de compressores e tratamento de ar (15/11/2026)
+
+- Requisitos vêm antes da carteira: demanda/pico, pressão, qualidade ISO, PDP,
+  perdas, margem e autonomia. Em PSA, a vazão dos compressores inclui a purga;
+  não fixar percentual comercial sem a variante e o controle do OEM.
+- Refrigerante: família FD documentada com PDP +3 °C sob condições de referência;
+  não selecionar para requisito negativo sem outra tecnologia. Adsorção CD+ usa
+  duas torres; MD/MDG/ND usam tambor rotativo e calor da compressão, sem criar
+  duas torres no layout. MDG documenta PDP −40 °C e ausência de purga; MD usa
+  −25 °C. Tambor por calor da compressão requer compressor isento de óleo
+  compatível e verificação da combinação térmica.
+- Filtro UD+ tem capacidade nominal a 7 bar(e); corrigir pela tabela do fabricante
+  (0,38 a 1,50 de 1 a 16 bar) e interpolar entre pontos. Envelope do corpo não
+  inclui o espaço de substituição do elemento, que deve entrar no detalhamento.
+- Volume de reserva isotérmico: `V = Q_rede × t/60 × p_abs/Δp`. Em unidades de
+  Q [m³/min], t [s] e pressões [bar], usar `V = Q×t/60×1,01325/Δp`; indicar a
+  hipótese e não acrescentar margem oculta. Sem tempo e faixa de pressão, informar
+  apenas volume geométrico.
+- FAD em m³/min ×60 é só conversão aritmética para m³/h; não rotular como Nm³/h
+  normalizado sem conferir as condições de referência da fonte/ISO 1217.
+- Fontes primárias verificadas: brochuras Atlas Copco ZR/ZT, G, CD+/BD+/XD+,
+  MD/ND/MDG, FD e Compressed Air Filters; tabelas Kaeser CSG/DSG/FSG na página
+  oficial de compressores isentos refrigerados a ar. O catálogo cobre 0,24–50,70
+  m³/min. Dados devem permanecer ligados a `catalogo/*.json`, com data de consulta
+  e distinção entre fabricante, distribuidor e portal de manual.
+- Pacotes de secadora e filtro entram no layout como retângulos; vasos e torres
+  como cilindros. Renderizar não pode reconstruir ou sobrescrever posições
+  ajustadas manualmente. Mudança de rotação exige nova verificação de colisões.

@@ -79,18 +79,23 @@ mod tests {
             unidades: vec![UnidadeFrota {
                 modelo_id: "atlas_zt75_vsd_10_4".to_string(),
                 quantidade: 3,
+                em_servico: Some(2),
                 setpoint_bar: 8.5,
             }],
             requisitos: RequisitosHeader::default(),
+            utilidades: sim_core::UtilidadesFrota::default(),
             layout: sim_core::LayoutFrota::default(),
         };
         salvar(&arquivo, std::slice::from_ref(&composicao)).unwrap();
         let mut recuperadas = carregar(&arquivo).unwrap();
         assert_eq!(recuperadas.len(), 1);
         assert_eq!(recuperadas[0].unidades[0].quantidade, 3);
-        assert_eq!(recuperadas[0].layout.vasos.len(), 3);
+        assert_eq!(recuperadas[0].layout.vasos.len(), 5);
         assert_eq!(recuperadas[0].layout.vasos[0].volume_m3, Some(2.0));
+        assert_eq!(recuperadas[0].unidades[0].em_servico, Some(2));
+        assert_eq!(recuperadas[0].utilidades.secadoras.quantidade, 1);
         recuperadas[0].layout.vasos[0].diametro_m = 1.35;
+        recuperadas[0].utilidades.vasos_pulmao.volume_unitario_m3 = 3.0;
         recuperadas[0].unidades[0].setpoint_bar = 8.8;
         salvar(&arquivo, &recuperadas).unwrap();
         let editada = carregar(&arquivo).unwrap();

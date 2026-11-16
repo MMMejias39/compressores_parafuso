@@ -2076,3 +2076,121 @@ rejeitada ao salvar; após reposicionamento para X 0,75 m, a composição foi sa
 e recuperada com dimensões e posição, e então excluída. DXF real aceito com as
 camadas de processo e utilidades e as três tags de vaso. Nenhuma exceção de JavaScript; planta,
 3D e tabela foram inspecionados visualmente.
+
+
+## Filosofia “X de Y”, secadoras e vasos configuráveis (15/11/2026)
+
+O autor pediu opções de quantidade e capacidade para secadoras e vasos pulmão,
+distribuição comum ou por trem, cálculo da quantidade necessária de compressores
+e filosofias como “2 de 3” e “3 de 3”. Depois pediu a sincronização do mesmo
+conteúdo com livro, Enciclopédia e treinamento.
+
+**Modelo e cálculo.** `ComposicaoFrota` passou a persistir `utilidades` e cada
+`UnidadeFrota` tem `em_servico` opcional para compatibilidade com frotas antigas.
+`DimensionamentoFrota` informa filosofia, FAD instalada/ativa, reserva, mínimo
+em serviço e total instalado com a reserva atual, capacidade de secagem e volume
+geométrico agregado. O mínimo usa as capacidades dos modelos instalados, não uma
+FAD média. Somente máquinas ativas acumulam horas e dano; todas continuam no
+monitoramento, com indicação visual de serviço/reserva. Configurações rejeitadas
+também devolvem o dimensionamento para explicar a insuficiência.
+
+Secadoras comuns são validadas contra a demanda e geram aviso se não cobrirem a
+FAD ativa. Na distribuição por trem, cada uma deve cobrir a FAD do compressor
+correspondente, inclusive a reserva, e a quantidade deve igualar o total
+instalado. Cada secadora gera duas torres PSA. Vasos têm volume unitário e a
+mesma escolha de distribuição; não se calcula autonomia sem faixa de pressão e
+perfil de demanda. `vasos_configurados()` reconcilia tags, preserva dimensões e
+posições dos equipamentos reaproveitados e usa o volume do painel como fonte
+única.
+
+**Interface e layout.** O editor oferece opções de “1 de N” a “N de N”,
+quantidade ativa por modelo, painéis independentes para secadoras/vasos, resumo
+local e resumo validado pela API. A prévia distingue ativos e reservas. Salvar,
+recarregar e editar conservam filosofia, utilidades, tags e layout. As rotas de
+ar no 2D/3D/DXF acompanham a distribuição: configurações totalmente por trem não
+exibem coletores comuns de ar úmido/seco. Equipamentos que apenas se tocam no
+afastamento nominal receberam tolerância de 1e-9 no Rust e 1e-6 no JavaScript
+para evitar falsa colisão por ponto flutuante. Na planta, cotas de torres com
+Ø < 0,60 m ficam somente na tabela para evitar sobreposição; DXF e tabela mantêm
+todas as dimensões.
+
+**Verificação.** `cargo test --workspace`: **82 testes aprovados** (65 no
+`sim_core`, 11 no app e 6 no `rotor_design`), incluindo “2 de 3”, “3 de 3”,
+rejeição de “1 de 3”, utilidades comuns/por trem, tags/rotas e reserva sem dano.
+JavaScript validado com `node --check` e `git diff --check` sem erros. Na API
+real: 2 de 3 com FAD ativa 24,0; duas secadoras comuns de 10,0 e dois vasos de
+3,0 m³; rejeição de 1 de 3 com 12,0; três secadoras por trem de 12,0 e três
+vasos de 1,5 m³; seis torres e três vasos; DXF sem coletores comuns; frota com
+CMP-01/02 ativas e CMP-03 reserva; salvamento, recuperação e exclusão. No Chrome,
+a mesma sequência foi repetida com recarga da página, recuperação de todos os
+campos e zero exceções. Layout final: três compressores, nove vasos/torres,
+nove linhas dimensionais, nenhuma colisão e rótulos inspecionados em resolução
+nativa. A frota temporária foi excluída; o servidor final permanece em
+`http://localhost:8080` com a configuração por trem aberta no layout.
+
+
+## Projeto básico, catálogos, layout completo e paletas (15/11/2026)
+
+O autor pediu ajustes manuais finos e renderização por um clique e, em seguida,
+ampliou o escopo para verificar fontes/manuais, aumentar a carteira até cerca de
+3.000 Nm³/h por compressor, selecionar tecnologia de secagem e filtragem pelos
+requisitos e organizar a página como fluxo de projeto básico ao monitoramento.
+Depois pediu paletas de trabalho menos contrastadas e o encerramento do bloco
+com backlog, commit e push.
+
+**Catálogos e fontes.** `catalogo/compressores_comerciais.json` passou de 4 para
+**14 modelos**, de 0,24 a 50,70 m³/min (até 3.042 m³/h na conversão FAD ×60).
+Foram usadas tabelas técnicas Atlas Copco e Kaeser, além das fontes HBR/Ingersoll
+Rand e Gardner Denver já existentes. Cada item tem fonte dos dados, fonte das
+dimensões e manual/documentação; distribuidores e portais com cadastro são
+identificados como tais. A Kaeser fornece dados específicos CSG/DSG/FSG; não se
+usou o limite genérico da família como se fosse dado de modelo. Novos arquivos:
+`catalogo/secadoras_comerciais.json` (**11 modelos**) e
+`catalogo/filtros_comerciais.json` (**7 modelos**). As brochuras e tabelas de
+correção foram extraídas e conferidas; links retornaram conteúdo, exceto limitações
+de acesso automatizado devidamente tratadas com alternativa documental.
+
+**Requisitos e cálculo.** A tela começa por demanda, pico, pressão, qualidade,
+PDP, perdas, margem e autonomia, antes da carteira. A busca filtra fabricante,
+texto, pressão, qualidade e vazão unitária, preservando uma seleção atual fora
+dos filtros em vez de trocá-la silenciosamente. Nm³/h é mostrado como conversão
+aritmética FAD ×60, com aviso para confirmar condições de referência. A API
+calcula demanda de tratamento com perdas/margem e demanda dos compressores com
+purga PSA editável. Secadoras PSA, tambor rotativo e refrigeração são validadas
+por capacidade, pressão e PDP; tambor exige compressores isentos de óleo. Filtros
+UD+ têm capacidade corrigida por pressão com interpolação da tabela do fabricante
+e configuração pré/partículas/carvão, comum ou por trem. Autonomia e faixa de
+pressão permitem estimar volume pulmão por balanço isotérmico explícito; sem esses
+dados, apenas volume geométrico é informado.
+
+**Navegação e layout.** Seis fases ligam requisitos → frota → tratamento → layout
+→ controle → condição/diagnóstico, mantendo as demais ferramentas e a trilha da
+Enciclopédia. PSA gera duas torres; tambor/refrigeração geram um pacote; filtros
+também ocupam o arranjo. Vasos/torres usam cilindros e pacotes/filtros retângulos
+com dimensões comerciais. DXF inclui `SECAGEM` e `FILTRAGEM` além das camadas
+anteriores. O ajuste oferece seleção por clique/tabela, X/Y, rotação de 90°,
+passo 0,01–0,50 m, encaixe opcional, botões e setas (Shift = dez passos), com
+colisões recalculadas. O botão de PNG gera 2400×1600 com todos os equipamentos e
+utilidades; a renderização é somente leitura do estado ajustado.
+
+**Paletas.** `Backlog_aplicativo.md` registra BKA-01. Areia (clara) e Grafite
+(escura) evitam preto/branco puros, inclusive nos canvases e no título do PNG.
+Claro/Escuro originais permanecem; Auto escolhe as variantes suaves pelo sistema.
+Preferência persiste em `localStorage`.
+
+**Defeitos encontrados no navegador e corrigidos.** O carregador de catálogo
+redefinia o filtro ao renderizar, reduzindo sua capacidade; passou a preservar
+modelo e fabricante. A reconstrução priorizava a posição antiga do vaso; passou
+a priorizar a coordenada atual. Por fim, a renderização deixou de recarregar e
+reconstruir o layout. A rotação pode criar colisões reais, que foram corretamente
+rejeitadas pela API e afastadas no teste de salvamento.
+
+**Verificação.** `cargo test --workspace`: **87 testes aprovados** (70 `sim_core`,
+11 app, 6 rotor_design); `cargo build`, `node --check`, JSON e `git diff --check`
+aprovados. Avisos preexistentes de `dt_dias` e import não usado permanecem. API
+real validada com PSA/purga, tambor sem purga, refrigeração, rejeição de PDP e
+FSG de 50,70 m³/min. No Chrome: filtro FSG, dimensionamento e fontes; 0 exceções
+JavaScript; ajuste 0,05 m e rotação 90°; renderização inspecionada; salvar,
+recuperar posições/tecnologia/filtro e excluir a frota temporária; `frotas: []`
+ao final. Tema soft-light persistiu após recarga, com canvas e título contrastantes.
+BKA-01 está implementado no backlog de origem.

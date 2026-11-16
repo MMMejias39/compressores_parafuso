@@ -34,7 +34,7 @@ implementações de referência que a acompanham:
    mais o Modo Treinamento ativado pela barra lateral.
 5. **O aplicativo Rust 2.0** (`compressor2/`): reimplementação de alta
    performance (workspace Cargo, `sim_core` + servidor Axum/Tokio com SPA),
-   criada em 27/08/2026. 77 testes unitários e de API, conformidade WCAG 2.1 AA
+   criada em 27/08/2026. 82 testes unitários e de API, conformidade WCAG 2.1 AA
    auditada.
 
 Objetivo declarado: menor consumo energético, menor CO2eq e manutenção preditiva
@@ -160,7 +160,7 @@ redação genérica, são convenção de organização de arquivo):
 
 ### App Rust (`compressor2/`)
 
-- `cargo test --workspace` (77 testes) e `cargo run --bin compressor2`
+- `cargo test --workspace` (82 testes) e `cargo run --bin compressor2`
   (servidor em `localhost:8080`).
 - Física espelhada do Python: `sistema.rs` e `sistema.py` devem concordar.
 
@@ -221,7 +221,7 @@ redação genérica, são convenção de organização de arquivo):
 - Partes I (Caps. 2–18), II (19–27), III (28–29, metodologia + estudo de caso
   integrado) e IV (Cap. 30, trilha didática de anatomia, operação e diagnóstico,
   com plano de aula de 17 h de conteúdo + 2 h 50 min de pausas e apresentação
-  Beamer modular de 110 slides). Glossário de
+  Beamer modular de 112 slides). Glossário de
   Anglicismos ao fim, antes da bibliografia.
 - **Regras de redação (equação/figura/tabela/aspas/exercício)**: skill
   `redacao-tecnica` (`.agents/skills/redacao-tecnica/SKILL.md`), criada em
@@ -239,10 +239,15 @@ redação genérica, são convenção de organização de arquivo):
   VAE, PIML, MPC, PSO) mais três caminhos de identificação de $K$ (EKF
   aumentado, PIML inverso, Levenberg-Marquardt). Painel de Falhas cobre 10 dos
   59 mecanismos. `venv/` presente e operacional (110/110 verde em 02/11/2026).
-- **Rust 2.0**: 31 testes, 7 nós termodinâmicos, telemetria PI, supervisório de
-  frota, ASME VIII Div. 1, WCAG 2.1 AA.
-- Pendências do app: 49 mecanismos de falha restantes, treino multi-mecanismo,
-  sensores portáteis, $\zeta_{valv}$, supervisório com estado persistente.
+- **Rust 2.0**: 87 testes, 7 nós termodinâmicos, telemetria PI, supervisório de
+  frota com composições salvas e filosofia “X de Y”, fluxo de projeto básico em
+  seis fases, 14 compressores, 11 secadoras PSA/tambor/refrigeração e 7 filtros
+  com fontes e manuais. Layout 2D/3D/DXF editável, PNG completo e paletas suaves
+  persistentes. ASME VIII Div. 1.
+- Pendências do app: importador PI com indicadores fixos, VAE/PIML e EHI,
+  discriminação multicausal sem validação abrangente, configuração PSA limitada
+  e IC 95% de RUL ausente no gráfico. Backlog visual concluído em
+  `Backlog_aplicativo.md`.
 
 ### Pendências abertas nos livros (verificadas em 13/09/2026, reconferidas em 27/09/2026)
 1. `dicas_ollama.md` itens 2, 3, 4, 5 e 7 — ver o próprio arquivo, que traz
@@ -283,5 +288,5 @@ Antes de declarar uma tarefa concluída:
 
 ---
 
-*Última atualização: 13/09/2026 — estado conferido diretamente contra os
+*Última atualização: 15/11/2026 — estado conferido diretamente contra os
 arquivos do repositório, não contra registros anteriores.*

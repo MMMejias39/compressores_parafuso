@@ -4812,3 +4812,86 @@ coordenação eletrônica Digital Gearbox, circuito fechado de refrigeração e
 recuperação de calor. O esquema próprio é gerado por
 `scripts/gen_figuras.py::fig_ultima_arquitetura()` e sua fonte técnica é citada
 no livro, no slide e em `treinamento.md`.
+
+
+## Filosofia de frota e utilidades no livro e treinamento (15/11/2026)
+
+A pedido do autor, a configuração de secadoras/vasos e a filosofia “X de Y” foram
+sincronizadas entre aplicativo Rust, Volume II, Enciclopédia e treinamento. O
+Capítulo 26 recebeu a Equação 26.5 para FAD em serviço e um exemplo com duas
+unidades de 12,0 e uma de 11,9 m³/min sob demanda de 20,0 m³/min: “2 de 3”
+fornece 24,0 e mantém uma reserva; “3 de 3” fornece 35,9 sem reserva. O texto
+distingue secadora de suas duas torres, valida secagem comum/por trem e não
+confunde volume geométrico com autonomia. O Capítulo 30 descreve a prática no
+editor Rust.
+
+O módulo comercial foi ampliado de 60 para 70 minutos, com dois slides novos:
+cálculo da filosofia e prática de secadoras/vasos comuns ou por trem. O curso
+passou a **17h10 de conteúdo (1030 min) + 2h50 de pausas = 20 h (1200 min)**;
+o terceiro encontro tem 350 min de conteúdo e 410 min com pausas. Plano,
+apresentação, `treinamento_comum.tex`, `treinamento.md`, README e roteiro no
+Volume II usam os mesmos totais. A apresentação tem 112 slides.
+
+**Verificação editorial.** `compressores.tex`, `Enciclopedia_Completa.tex`
+(regenerada pelo script), `Plano_de_Aula_Compressores.tex` e
+`apresentacao_treinamento_compressores.tex` foram compilados três vezes, sem
+referências/citações indefinidas ou labels duplicados. Livro e Enciclopédia
+mantiveram os baselines de 36 e 38 overfull hbox; plano e apresentação, zero.
+As páginas da nova equação, cronograma e prática foram inspecionadas por
+`pdftoppm`, inclusive na edição combinada. A inspeção encontrou totais antigos
+em três pontos, corrigidos e reinspecionados. A Enciclopédia final tem 345
+páginas e outline preservado. O outline e os metadados conferem autoria de
+Marcelo Moreira Mejias.
+
+**Commit pendente** — aguardando aprovação do autor na hora.
+
+
+## Requisitos para seleção comercial e fluxo de projeto básico (15/11/2026)
+
+O autor ampliou o escopo do aplicativo Rust e pediu que estas diretrizes ficassem
+registradas neste histórico:
+
+1. **Auditar fontes e referências.** Verificar as fontes de dados dos modelos
+   comerciais e fornecer links para manuais on-line, sem apresentar números sem
+   rastreabilidade como dados confirmados de catálogo.
+2. **Ampliar a carteira de compressores.** Cobrir desde pequenos equipamentos
+   industriais até unidades de aproximadamente 3.000 Nm³/h de vazão de ar,
+   preservando modelos, capacidades e dimensões distintos e permitindo busca e
+   filtragem pela necessidade do projeto.
+3. **Separar tecnologias de secagem.** Oferecer secadoras por adsorção PSA,
+   tambor rotativo e refrigeração, sem tratar as duas torres de uma secadora
+   adsorvente como secadoras independentes. A seleção deve considerar qualidade
+   de ar, ponto de orvalho, consumo e perdas próprias da tecnologia.
+4. **Requisitos antes da carteira.** Vazão, pressão, qualidade de ar, demanda e
+   demais requisitos devem ser definidos antes da lista de opções de
+   compressores e orientar as opções compatíveis de secadoras, filtragem e vasos
+   pulmão de acordo com os consumos previstos.
+5. **Navegação por fases.** Reorganizar a página como um fluxo de projeto básico:
+   requisitos → seleção e filosofia da frota → tratamento de ar, filtragem e
+   armazenamento → layout 2D/3D → controle, simulação e monitoramento de
+   condição. A sequência deve aproveitar o conteúdo já estudado na Enciclopédia
+   e no material de treinamento, sem ocultar as ferramentas de análise.
+6. **Layout editável e renderização.** Manter o trabalho iniciado de ajustes
+   manuais finos de posição e acrescentar renderização do modelo completo por
+   um clique.
+
+**Estado:** requisitos registrados; auditoria das fontes e implementação em
+andamento. Nenhum dado comercial novo deve ser considerado verificado antes da
+conferência da fonte primária e do registro da data de consulta.
+
+
+### Implementação do fluxo de projeto básico (15/11/2026)
+
+Os requisitos da seção anterior foram implementados no aplicativo Rust. A página
+oferece seis fases, da definição de consumos e qualidade ao monitoramento, com
+14 compressores (0,24–50,70 m³/min), 11 secadoras PSA/tambor/refrigeração e 7
+filtros. Dados, dimensões e manuais/documentação estão vinculados por modelo;
+fontes de distribuidores são identificadas. A API valida PDP, pressão, purga,
+filtragem corrigida por pressão e volume de reserva por autonomia. O layout
+inclui filtros e pacotes de secagem, ajuste fino persistente e PNG completo.
+Detalhes e verificação estão no fim de `CONTEXTO_app.md`.
+
+O autor também pediu opções visuais menos contrastadas. `Backlog_aplicativo.md`
+foi criado para o app e o item BKA-01 está implementado: temas Areia e Grafite,
+com preferência persistente e canvases/título do PNG adaptados. O bloco foi
+verificado com 87 testes Rust e uso real no Chrome, sem exceções JavaScript.

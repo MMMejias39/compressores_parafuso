@@ -11852,6 +11852,16 @@ def ciclo_supervisorio(frota, t_k):
 		\item \textbf{Redundância $2N$ (Dupla Redundância Integral):} Dois trens independentes de $100\%$ de capacidade, reservada para serviços críticos de segurança de processo e instrumentação de emergência (ESD).
 	\end{enumerate}
 
+	A notação operacional ``$X$ de $Y$'' explicita quantas máquinas estão em serviço ($X$) e quantas estão instaladas ($Y$). Assim, ``2 de 3'' corresponde a duas unidades ativas e uma reserva, enquanto ``3 de 3'' não mantém reserva. Em modelos com FAD diferentes, não basta contar máquinas nem empregar uma vazão média: a Equação~\eqref{eq:s26-5} calcula a capacidade efetivamente disponível, na qual $s_i \in \{0,1\}$ identifica o estado de cada unidade e $\mathrm{FAD}_i$ é sua vazão de ar livre máxima documentada:
+	\begin{equation}\label{eq:s26-5}
+	\mathrm{FAD}_{\text{serviço}} = \sum_{i=1}^{N_{\text{frota}}} s_i\,\mathrm{FAD}_i, \qquad \mathrm{FAD}_{\text{serviço}} \geq \dot V_{\text{demanda}}
+	\end{equation}
+	O menor $X$ é encontrado por combinação das capacidades instaladas que atenda à demanda; o total recomendado acrescenta a reserva explicitamente escolhida. A reserva permanece monitorada, mas não entra na FAD de serviço nem acumula horas e dano de operação enquanto estiver parada. Na filosofia $2N$, a independência dos dois trens precisa ser representada também nas utilidades, e não apenas na contagem de compressores.
+
+	As secadoras e os vasos pulmão podem ser comuns à saída de todos os trens ou individuais por trem. Cada secadora PSA com duas torres conta como uma única secadora: as torres alternam adsorção e regeneração, não duplicam a quantidade de pacotes. Na configuração comum, a soma das capacidades deve atender à demanda e ser confrontada com a FAD ativa, com a purga incluída no projeto detalhado. Na configuração por trem, cada secadora deve atender à FAD máxima do compressor correspondente, inclusive quando esse compressor for a reserva. Os vasos seguem a mesma lógica de associação; seus volumes se somam apenas quando hidraulicamente interligados ao mesmo coletor. Volume geométrico não é sinônimo de autonomia: o cálculo da Equação~\eqref{eq:s16-5} exige faixa de pressão admissível e perfil de demanda.
+
+	Como exemplo, considere duas unidades de $12{,}0\ \mathrm{m}^3/\mathrm{min}$ e uma de $11{,}9\ \mathrm{m}^3/\mathrm{min}$, com demanda de $20{,}0\ \mathrm{m}^3/\mathrm{min}$. Em ``2 de 3'', as duas primeiras ativas fornecem $24{,}0\ \mathrm{m}^3/\mathrm{min}$ e a terceira é reserva; em ``3 de 3'', a capacidade de serviço é $35{,}9\ \mathrm{m}^3/\mathrm{min}$. Uma única máquina não atende, portanto o mínimo é dois em serviço, ou três instalados ao preservar uma reserva. Duas secadoras comuns de $10{,}0\ \mathrm{m}^3/\mathrm{min}$ atendem exatamente a demanda, mas não toda a FAD ativa de $24{,}0\ \mathrm{m}^3/\mathrm{min}$; na alternativa por trem, as três capacidades precisam cobrir individualmente $12{,}0$, $12{,}0$ e $11{,}9\ \mathrm{m}^3/\mathrm{min}$. Esses números ilustram a seleção didática e não substituem a especificação do fabricante, as perdas de carga, a purga ou o estudo transiente da instalação.
+
 	\subsection{Exercícios Resolvidos}
 
 	\textbf{Exercício 26.1 (eficiência exergética).} Um compressor recebe
@@ -12603,9 +12613,11 @@ A comparação entre fabricantes deve ser feita por família, variante e aplica�
 
 \textbf{Compatibilidade no mesmo header.} Modelos diferentes podem operar em paralelo quando houver interseção documentada das faixas de pressão, setpoint comum, FAD agregada suficiente e modulação/sequenciamento coordenados. Cada unidade precisa manter qualidade do ar compatível após o tratamento, retenção contra refluxo, isolamento para manutenção e proteções/intertravamentos individuais. Demanda abaixo da modulação mínima agregada exige escalonamento ou standby. A ferramenta \path{catalogo/compressores_comerciais.json} registra dados e fontes; os aplicativos validam essas condições antes de aplicar a seleção à frota. A aceitação é uma triagem para simulação e treinamento, não liberação de engenharia ou autorização de operação.
 
+Na versão Rust, o editor permite definir instalados e em serviço por modelo, selecionar a filosofia ``$X$ de $Y$'' e comparar FAD instalada e ativa pela Equação~\eqref{eq:s26-5}. O dimensionamento informa o mínimo de unidades em serviço e o total com a reserva escolhida. Secadoras e vasos pulmão têm quantidade, capacidade/volume e distribuição comum ou por trem; as interligações na planta, no 3D e no DXF acompanham essa escolha. Quantidades e dimensões ficam persistidas com a frota. O exercício deve incluir uma configuração insuficiente para demonstrar que FAD instalada não encobre falta de capacidade ativa ou de secagem.
+
 \subsection{Roteiro de Treinamento em Três Encontros}
 
-A trilha é organizada em 17 horas de conteúdo (1020 minutos), distribuídas em três encontros de 360, 320 e 340 minutos. As pausas de 10 minutos por hora de conteúdo, em média, acrescentam 170 minutos, resultando em 1190 minutos (19 h 50 min). A Tabela~\ref{tab:30-2} resume a distribuição. O terceiro encontro é dedicado à recuperação ativa, ao reconhecimento comercial, ao monitoramento preditivo e à prática avançada antes da avaliação, de modo que a carga horária sirva à absorção e não apenas à cobertura do conteúdo. O documento \path{Plano_de_Aula_Compressores.pdf} detalha preparação, procedimentos, rubricas e ficha de diagnóstico; \path{treinamento.md} apresenta os pontos de pausa e os créditos das imagens; a apresentação modular é montada por \path{apresentacao_treinamento_compressores.tex} a partir dos arquivos de \path{treinamento/slides/}.
+A trilha é organizada em 17 horas e 10 minutos de conteúdo (1030 minutos), distribuídas em três encontros de 360, 320 e 350 minutos. As pausas de 10 minutos por hora de conteúdo, em média, acrescentam 170 minutos, resultando em 1200 minutos (20 h). A Tabela~\ref{tab:30-2} resume a distribuição. O terceiro encontro é dedicado à recuperação ativa, ao reconhecimento comercial, ao monitoramento preditivo e à prática avançada antes da avaliação, de modo que a carga horária sirva à absorção e não apenas à cobertura do conteúdo. O documento \path{Plano_de_Aula_Compressores.pdf} detalha preparação, procedimentos, rubricas e ficha de diagnóstico; \path{treinamento.md} apresenta os pontos de pausa e os créditos das imagens; a apresentação modular é montada por \path{apresentacao_treinamento_compressores.tex} a partir dos arquivos de \path{treinamento/slides/}.
 \clearpage
 
 \begin{table}[h!tbp]
@@ -12632,14 +12644,14 @@ A trilha é organizada em 17 horas de conteúdo (1020 minutos), distribuídas em
 		Revisão espaçada & 30 min & Mapas reconstruídos sem consulta \\
 		Oficina de reconhecimento comercial & 45 min & Função, interfaces e inspeção nas fotos \\
 		Clínica de monitoramento preditivo & 75 min & Cadeias de evidências por estação \\
-		Comparação de fabricantes & 60 min & Seleção de modelos validada no aplicativo \\
+		Comparação de fabricantes & 70 min & Seleção de modelos, filosofia e utilidades validadas no aplicativo \\
 		Prática integradora avançada & 45 min & Parecer multicausal defendido e revisado \\
 		Avaliação final individual & 55 min & Diagnóstico, evidências, monitoramento e ação \\
 		Correção e encerramento & 30 min & Síntese individual e plano de continuidade \\
 		Pausas distribuídas & 60 min & Seis pausas de 10 minutos \\ \midrule
-		\textbf{Total geral} & \textbf{1190 min} & \textbf{1020 min de conteúdo + 170 min de pausas} \\ \bottomrule
+		\textbf{Total geral} & \textbf{1200 min} & \textbf{1030 min de conteúdo + 170 min de pausas} \\ \bottomrule
 	\end{tabularx}
-	\caption[Distribuição do treinamento em três encontros]{Distribuição de 1020 minutos de conteúdo e 170 minutos de pausas em três encontros, com comparação de fabricantes, consolidação e avaliação final.}
+	\caption[Distribuição do treinamento em três encontros]{Distribuição de 1030 minutos de conteúdo e 170 minutos de pausas em três encontros, com comparação de fabricantes, consolidação e avaliação final.}
 	\label{tab:30-2}
 \end{table}
 

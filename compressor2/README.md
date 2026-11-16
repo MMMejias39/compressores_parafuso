@@ -55,7 +55,7 @@ compressor2/
 ```bash
 cargo test --workspace
 ```
-*Garante a aprovação dos 77 testes físicos, matemáticos, de API e de convergência dos algoritmos.*
+*Garante a aprovação dos 82 testes físicos, matemáticos, de API e de convergência dos algoritmos.*
 
 ### Execução do Servidor Web
 ```bash
@@ -73,8 +73,8 @@ Acesse: **`http://localhost:8080`**
 | `/api/health` | `GET` | Health check da aplicação e versão |
 | `/api/simular` | `POST` | Executa o balanço estático dos 7 nós termodinâmicos |
 | `/api/frota` | `GET` | Retorna o painel da frota de compressores (`?n_compressores=N&fad_unitario=X`) |
-| `/api/modelos-comerciais` | `GET` | Retorna o catálogo comercial usado pelo editor de frota |
-| `/api/frota/composicao` | `POST` | Valida quantidades e setpoints por modelo e aplica a composição à simulação |
+| `/api/modelos-comerciais` | `GET` | Retorna compressores, secadoras, filtros e equipamentos padrão do editor |
+| `/api/frota/composicao` | `POST` | Valida requisitos, quantidades, setpoints, secagem, filtragem e vasos e aplica a filosofia “X de Y” à simulação |
 | `/api/layout/dxf` | `POST` | Valida máquinas, vasos, posições e colisões e exporta planta e utilidades em DXF, em metros |
 | `/api/frotas-salvas` | `GET`, `POST` | Lista, cria ou atualiza composições persistentes de frota |
 | `/api/frotas-salvas/:id` | `GET`, `DELETE` | Consulta ou exclui uma composição salva, sem alterar a frota ativa |
@@ -100,16 +100,52 @@ alterações de quantidade ficam restritas aos fluxos explícitos de composiçã
 preset. O contador, os cartões, o seletor de ativos e a configuração usam o mesmo
 total devolvido pela API.
 
-A planta e o 3D incluem compressores, um vaso pulmão e duas torres PSA. Os vasos
-podem ser arrastados e têm diâmetro, altura e posição persistidos; o volume do
-vaso pulmão é 2 m³. As dimensões padrão dos vasos são premissas preliminares de
-alocação, não desenhos ASME: TK-AR-01 com Ø 1,20 m × 2,40 m e torres PSA com
-Ø 0,30 m × 2,80 m. Todos são editáveis.
+O editor define quantidades instalada e em serviço por modelo, permitindo filosofias
+“X de Y”, como 2 de 3 e 3 de 3. A API devolve FAD instalada e ativa, reserva,
+menor quantidade em serviço capaz de atender à demanda e total instalado com a
+reserva atual. Somente as máquinas ativas entram na FAD de serviço e acumulam horas
+e dano de operação. Frotas antigas sem esses campos são lidas com todas as unidades
+em serviço.
 
-O DXF contém camadas para máquinas, vasos, afastamentos, ar úmido, ar seco,
-alimentação/retorno de água, lubrificação e textos. A sequência representada é
-compressores → ar úmido → PSA-A/B em paralelo → ar seco → vaso pulmão. A água
-usa coletores com ramais por máquina. A lubrificação é um circuito local fechado de cada pacote —
+A navegação superior organiza o trabalho em seis fases: requisitos e consumos,
+frota e filosofia, tratamento de ar, layout, controle e monitoramento. A mesma
+composição alimenta todas as fases e pode ser salva para edição posterior.
+
+Os catálogos versionados em `catalogo/` contêm 14 compressores de 0,24 a 50,70
+m³/min, 11 secadoras e 7 filtros. Cada compressor tem fonte dos dados, fonte das
+dimensões e link de manual/documentação; distribuidores são identificados como
+tais. A busca filtra por fabricante, pressão, qualidade e vazão unitária. A coluna
+em Nm³/h usa apenas a conversão FAD ×60 e lembra que as condições de referência
+precisam ser confirmadas na fonte.
+
+Os requisitos incluem demanda e pico, pressão, qualidade, ponto de orvalho,
+perdas, margem e autonomia. A demanda de tratamento considera perdas e margem;
+na PSA, a purga editável também entra na vazão requerida dos compressores. As
+secadoras comerciais são validadas por tecnologia, capacidade, pressão e PDP:
+PSA gera duas torres, tambor rotativo e refrigeração geram um pacote. Tambor por
+calor da compressão exige compressores isentos de óleo compatíveis. Modelos
+personalizados continuam disponíveis com dados explícitos.
+
+A filtragem oferece linhas comuns ou por trem, pré-filtro coalescente, filtro final
+e carvão ativado. A capacidade nominal UD+ é corrigida pela pressão com a tabela
+do fabricante, incluindo interpolação. Vasos têm quantidade, volume e distribuição;
+quando autonomia e pressão mínima são informadas, a API calcula o volume total por
+balanço isotérmico explícito, sem margem adicional. Sem esses dados, apresenta
+somente volume geométrico.
+
+A planta e o 3D incluem todos os equipamentos. Vasos e torres usam cilindros;
+secadoras não PSA e filtros usam envelopes retangulares com dimensões do catálogo.
+Posições são ajustáveis por arrasto, coordenadas X/Y, botões e setas do teclado,
+com passo configurável, encaixe opcional e rotação de máquinas em múltiplos de 90°.
+O botão de renderização gera um PNG de 2400×1600 com todo o modelo e as utilidades.
+Há temas claro, escuro, Areia e Grafite suavizados, persistidos no navegador; o modo
+automático escolhe as variantes suaves conforme a preferência do sistema.
+
+O DXF contém camadas para máquinas, vasos, secagem, filtragem, afastamentos, ar
+úmido, ar seco, alimentação/retorno de água, lubrificação e textos. As rotas ligam
+compressores, secadoras e vasos conforme a distribuição comum ou por trem; coletores
+comuns só aparecem quando participam da filosofia selecionada. A água usa coletores
+com ramais por máquina. A lubrificação é um circuito local fechado de cada pacote —
 reservatório, bomba, filtro, resfriador, mancais/engrenagens e retorno devem ser
 detalhados no P&ID do OEM — e não um coletor compartilhado. As rotas são
 esquemáticas, não isométricos de fabricação.

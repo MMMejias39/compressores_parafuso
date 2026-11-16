@@ -1,6 +1,6 @@
 \section{Comparação de fabricantes e compatibilidade do header}
 
-\begin{frame}{Módulo comercial --- Projeto, operação e manutenção \tempo{60 minutos}}
+\begin{frame}{Módulo comercial --- Projeto, operação e manutenção \tempo{70 minutos}}
   \textbf{Objetivo:} comparar arquiteturas documentadas sem transformar marca em regra geral.
   \begin{itemize}
     \item Atlas Copco ZR/ZT: refrigeração, pacote e controle.
@@ -121,6 +121,38 @@
     A aceitação no aplicativo é uma triagem didática, não liberação de engenharia ou autorização de operação.
   \end{alertblock}
   \note{Testar um caso compatível e depois elevar o setpoint ou a demanda até produzir uma rejeição. Discutir qual requisito foi violado.}
+\end{frame}
+
+\begin{frame}{Filosofia de operação: capacidade instalada não é capacidade ativa}
+  \begin{itemize}
+    \item ``$X$ de $Y$'': $X$ compressores em serviço e $Y$ instalados; os demais são reserva.
+    \item Somar a FAD apenas das unidades ativas, principalmente quando os modelos têm capacidades diferentes.
+    \item A reserva permanece monitorada, mas não acumula horas nem dano de operação enquanto parada.
+  \end{itemize}
+  \begin{block}{Exemplo no aplicativo}
+    Duas unidades de 12,0 e uma de 11,9 m³/min; demanda de 20,0 m³/min.
+    \begin{itemize}
+      \item \textbf{2 de 3:} 24,0 m³/min ativos e uma reserva.
+      \item \textbf{3 de 3:} 35,9 m³/min ativos, sem reserva.
+      \item \textbf{Mínimo:} duas em serviço; três instaladas para manter uma reserva.
+    \end{itemize}
+  \end{block}
+  \note{Pedir à turma que teste 1 de 3 e explique a rejeição mesmo com FAD instalada de 35,9 m³/min.}
+\end{frame}
+
+\begin{frame}{Prática: secadoras e vasos comuns ou por trem \tempo{10 minutos}}
+  \small
+  \begin{enumerate}
+    \item Manter a filosofia \textbf{2 de 3} e a demanda de 20,0 m³/min.
+    \item Configurar \textbf{duas secadoras comuns de 10,0 m³/min}: a demanda é atendida, mas o aviso compara 20,0 com a FAD ativa de 24,0 m³/min.
+    \item Comparar com \textbf{três secadoras por trem de 12,0 m³/min}: cada uma cobre a FAD do respectivo compressor, inclusive a reserva.
+    \item Configurar \textbf{três vasos de 1,5 m³, um por trem}; conferir tags e ligações no 2D/3D e no DXF.
+    \item Salvar, recarregar e verificar quantidades, capacidades, distribuição e estados operacionais.
+  \end{enumerate}
+  \begin{alertblock}{Interpretação}
+    Uma secadora PSA tem duas torres alternadas, não duas secadoras. Volume geométrico não define autonomia sem faixa de pressão e perfil de demanda.
+  \end{alertblock}
+  \note{Na configuração totalmente por trem, mostrar que os coletores comuns de ar úmido e seco desaparecem. A triagem não substitui purga, perdas de carga, projeto do vaso nem P\&ID.}
 \end{frame}
 
 \slidepausa{prática integradora avançada e avaliação final.}

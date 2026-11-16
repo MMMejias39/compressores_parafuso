@@ -132,7 +132,10 @@ async fn modelos_comerciais_handler() -> Json<serde_json::Value> {
     match sim_core::carregar_catalogo() {
         Ok(catalogo) => Json(serde_json::json!({
             "modelos": catalogo,
-            "vasos_padrao": sim_core::vasos_padrao()
+            "vasos_padrao": sim_core::vasos_padrao(),
+            "utilidades_padrao": sim_core::UtilidadesFrota::default(),
+            "secadoras": sim_core::carregar_catalogo_secadoras().unwrap_or_default(),
+            "filtros": sim_core::carregar_catalogo_filtros().unwrap_or_default()
         })),
         Err(erro) => Json(serde_json::json!({ "modelos": [], "erro": erro })),
     }
@@ -182,7 +185,10 @@ async fn frota_composicao_handler(
         })),
     };
     if !validada.validacao.compativel {
-        return Json(serde_json::json!({ "validacao": validada.validacao }));
+        return Json(serde_json::json!({
+            "validacao": validada.validacao,
+            "dimensionamento": validada.dimensionamento
+        }));
     }
 
     let mut frota = state.frota.lock().unwrap();
@@ -191,6 +197,7 @@ async fn frota_composicao_handler(
         &mut frota,
         &validada.modelos,
         &validada.setpoints_bar,
+        &validada.em_servico,
     ) {
         return Json(serde_json::json!({
             "validacao": { "compativel": false, "erros": [erro], "avisos": [] }
@@ -202,6 +209,7 @@ async fn frota_composicao_handler(
         "painel": painel,
         "total_unidades": validada.total_unidades,
         "composicao": validada.composicao,
+        "dimensionamento": validada.dimensionamento,
         "posicoes_layout": validada.posicoes_layout
     }))
 }
@@ -264,7 +272,7 @@ async fn frotas_salvas_obter_handler(
 
 async fn frotas_salvas_salvar_handler(
     State(state): State<AppState>,
-    Json(mut composicao): Json<sim_core::ComposicaoFrota>,
+    Json(composicao): Json<sim_core::ComposicaoFrota>,
 ) -> Json<serde_json::Value> {
     let validada = match sim_core::validar_composicao(&composicao) {
         Ok(validada) => validada,
@@ -279,6 +287,7 @@ async fn frotas_salvas_salvar_handler(
             "validacao": validada.validacao
         }));
     }
+    let mut composicao = validada.composicao.clone();
 
     let mut frotas = state.frotas_salvas.lock().unwrap();
     if composicao.id.is_empty() {
@@ -303,6 +312,7 @@ async fn frotas_salvas_salvar_handler(
     Json(serde_json::json!({
         "salva": true,
         "frota": composicao,
+        "dimensionamento": validada.dimensionamento,
         "validacao": validada.validacao
     }))
 }
@@ -660,6 +670,8 @@ mod tests {
         let json = res.json::<serde_json::Value>();
         assert_eq!(json["total_unidades"], 3);
         assert_eq!(json["painel"].as_array().unwrap().len(), 3);
+        assert_eq!(json["dimensionamento"]["filosofia_operacao"], "3 de 3");
+        assert_eq!(json["dimensionamento"]["unidades_em_servico"], 3);
         assert!((json["validacao"]["fad_total_m3_min"].as_f64().unwrap() - 35.9).abs() < 1e-9);
 
         let consulta = server.get("/api/frota").await;
@@ -1008,6 +1020,105 @@ async fn index_handler() -> Html<&'static str> {
         .progress-bar-inner { height:100%; border-radius:6px; transition:width 0.3s; }
         
         .theme-btn.active { background-color: #2563eb; color: #ffffff; }
+
+        :root { --canvas-bg: #020617; --canvas-text: #f8fafc; }
+        html.theme-light { --canvas-bg: #e2e8f0; --canvas-text: #1e293b; }
+        html.theme-soft-light {
+            --bg-body: #e9e7e0;
+            --bg-card: #f3f1ea;
+            --border-color: #b9b8ae;
+            --text-main: #303633;
+            --text-muted: #59635d;
+            --bg-sidebar: #dfded6;
+            --bg-input: #f6f4ed;
+            --chart-grid: #c9c8bd;
+            --canvas-bg: #d9ddd7;
+            --canvas-text: #303633;
+        }
+        html.theme-soft-light body { background-color: #e9e7e0; color: #303633; }
+        html.theme-soft-light aside,
+        html.theme-soft-light .card,
+        html.theme-soft-light .kpi-card,
+        html.theme-soft-light .fleet-card,
+        html.theme-soft-light details.card {
+            background-color: #f3f1ea !important;
+            border-color: #b9b8ae !important;
+            box-shadow: 0 1px 3px rgba(48, 54, 51, 0.05);
+        }
+        html.theme-soft-light aside { background-color: #dfded6 !important; }
+        html.theme-soft-light .bg-slate-950,
+        html.theme-soft-light .bg-slate-900,
+        html.theme-soft-light .bg-slate-900\/50,
+        html.theme-soft-light .bg-slate-900\/60,
+        html.theme-soft-light .bg-slate-900\/70,
+        html.theme-soft-light .bg-slate-900\/80,
+        html.theme-soft-light .bg-slate-900\/90,
+        html.theme-soft-light .bg-slate-800,
+        html.theme-soft-light .bg-slate-800\/60,
+        html.theme-soft-light .bg-slate-800\/80,
+        html.theme-soft-light .bg-slate-800\/90 {
+            background-color: #e5e4dc !important;
+            border-color: #b9b8ae !important;
+        }
+        html.theme-soft-light input[type="text"],
+        html.theme-soft-light input[type="number"],
+        html.theme-soft-light select,
+        html.theme-soft-light textarea {
+            background-color: #f6f4ed !important;
+            color: #303633 !important;
+            border-color: #a9aa9f !important;
+        }
+        html.theme-soft-light .text-white,
+        html.theme-soft-light .text-slate-200,
+        html.theme-soft-light .text-slate-300 { color: #303633 !important; }
+        html.theme-soft-light .text-slate-400,
+        html.theme-soft-light .text-slate-500 { color: #59635d !important; }
+        html.theme-soft-light summary { background-color: #e5e4dc !important; color: #303633 !important; }
+        html.theme-soft-light .tab-btn.active,
+        html.theme-soft-light .theme-btn.active,
+        html.theme-soft-light .subtab-btn.active { background-color: #647d78 !important; color: #f0f2ed !important; }
+
+        html.theme-soft-dark {
+            --bg-body: #252c2d;
+            --bg-card: #313a3b;
+            --border-color: #535e5d;
+            --text-main: #dce3df;
+            --text-muted: #aeb9b3;
+            --bg-sidebar: #282f30;
+            --bg-input: #293233;
+            --chart-grid: #4b5755;
+            --canvas-bg: #222a2b;
+            --canvas-text: #dce3df;
+        }
+        html.theme-soft-dark aside,
+        html.theme-soft-dark .card,
+        html.theme-soft-dark .kpi-card,
+        html.theme-soft-dark .fleet-card,
+        html.theme-soft-dark details.card { background-color: #313a3b !important; border-color: #535e5d !important; }
+        html.theme-soft-dark aside { background-color: #282f30 !important; }
+        html.theme-soft-dark .bg-slate-950,
+        html.theme-soft-dark .bg-slate-900,
+        html.theme-soft-dark .bg-slate-900\/50,
+        html.theme-soft-dark .bg-slate-900\/60,
+        html.theme-soft-dark .bg-slate-900\/70,
+        html.theme-soft-dark .bg-slate-900\/80,
+        html.theme-soft-dark .bg-slate-900\/90,
+        html.theme-soft-dark .bg-slate-800,
+        html.theme-soft-dark .bg-slate-800\/60,
+        html.theme-soft-dark .bg-slate-800\/80,
+        html.theme-soft-dark .bg-slate-800\/90 { background-color: #293233 !important; border-color: #535e5d !important; }
+        html.theme-soft-dark input[type="text"],
+        html.theme-soft-dark input[type="number"],
+        html.theme-soft-dark select,
+        html.theme-soft-dark textarea { background-color: #293233 !important; color: #dce3df !important; border-color: #65716e !important; }
+        html.theme-soft-dark .text-white,
+        html.theme-soft-dark .text-slate-200 { color: #dce3df !important; }
+        html.theme-soft-dark .text-slate-300 { color: #c5d0ca !important; }
+        html.theme-soft-dark .text-slate-400,
+        html.theme-soft-dark .text-slate-500 { color: #aeb9b3 !important; }
+        html.theme-soft-dark .tab-btn.active,
+        html.theme-soft-dark .theme-btn.active,
+        html.theme-soft-dark .subtab-btn.active { background-color: #607c80 !important; color: #e5ebe7 !important; }
     </style>
 </head>
 <body class="flex min-h-screen">
@@ -1177,6 +1288,8 @@ async fn index_handler() -> Html<&'static str> {
                     <button onclick="setTheme('dark')" id="btn-theme-dark" class="theme-btn active px-2.5 py-1 rounded font-medium text-slate-400 hover:text-white transition flex items-center gap-1">
                         <span>🌙</span> Escuro
                     </button>
+                    <button onclick="setTheme('soft-light')" id="btn-theme-soft-light" class="theme-btn px-2.5 py-1 rounded font-medium text-slate-400 hover:text-white transition">Areia</button>
+                    <button onclick="setTheme('soft-dark')" id="btn-theme-soft-dark" class="theme-btn px-2.5 py-1 rounded font-medium text-slate-400 hover:text-white transition">Grafite</button>
                     <button onclick="setTheme('auto')" id="btn-theme-auto" class="theme-btn px-2.5 py-1 rounded font-medium text-slate-400 hover:text-white transition flex items-center gap-1">
                         <span>💻</span> Auto
                     </button>
@@ -1203,6 +1316,23 @@ async fn index_handler() -> Html<&'static str> {
             <button onclick="setTab('trilha')" id="tab-trilha" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">📚 Trilha Didática</button>
             <button onclick="setTab('config')" id="tab-config" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">⚙️ Configurações & Trens</button>
         </nav>
+        <div class="card mb-6 px-3 py-3 overflow-x-auto">
+            <div class="min-w-max flex items-center gap-2 text-xs">
+                <span class="text-slate-400 font-bold mr-2">PROJETO BÁSICO</span>
+                <button id="fase-requisitos" onclick="irParaFase('requisitos')" class="fase-projeto bg-cyan-900/60 text-cyan-200 px-3 py-2 rounded">1. Requisitos e consumos</button>
+                <span class="text-slate-600">→</span>
+                <button id="fase-frota" onclick="irParaFase('frota')" class="fase-projeto bg-slate-800 text-slate-300 px-3 py-2 rounded">2. Frota e filosofia</button>
+                <span class="text-slate-600">→</span>
+                <button id="fase-tratamento" onclick="irParaFase('tratamento')" class="fase-projeto bg-slate-800 text-slate-300 px-3 py-2 rounded">3. Secagem, filtros e vasos</button>
+                <span class="text-slate-600">→</span>
+                <button id="fase-layout" onclick="irParaFase('layout')" class="fase-projeto bg-slate-800 text-slate-300 px-3 py-2 rounded">4. Layout e renderização</button>
+                <span class="text-slate-600">→</span>
+                <button id="fase-controle" onclick="irParaFase('controle')" class="fase-projeto bg-slate-800 text-slate-300 px-3 py-2 rounded">5. Controle e dinâmica</button>
+                <span class="text-slate-600">→</span>
+                <button id="fase-monitoramento" onclick="irParaFase('monitoramento')" class="fase-projeto bg-slate-800 text-slate-300 px-3 py-2 rounded">6. Condição e diagnóstico</button>
+                <button onclick="setTab('trilha')" class="ml-3 text-indigo-300 underline px-2 py-2">Base teórica da Enciclopédia</button>
+            </div>
+        </div>
 
         <!-- ============================================================== -->
         <!-- ABA 1: SUPERVISÓRIO DE FROTA -->
@@ -1218,25 +1348,88 @@ async fn index_handler() -> Html<&'static str> {
                 </button>
             </div>
 
-            <div class="card p-4 space-y-4">
+            <div id="projeto-requisitos" class="card p-4 space-y-4 scroll-mt-6">
                 <div>
-                    <h3 class="font-bold text-sm text-slate-200">Editor de composição da frota</h3>
-                    <p class="text-xs text-slate-400">Monte e valide a frota antes de inserir os dados dos sensores. O setpoint do grupo alimenta a simulação de cada unidade; o setpoint do header é a referência comum usada na compatibilidade.</p>
+                    <h3 class="font-bold text-sm text-slate-200">1. Requisitos do sistema e consumos previstos</h3>
+                    <p class="text-xs text-slate-400">Defina a necessidade antes de consultar a carteira. A vazão de projeto considera pico, perdas, margem e purga; FAD e Nm³/h somente são equivalentes quando as condições de referência coincidem, o que deve ser confirmado na fonte do modelo.</p>
                 </div>
-                <div class="grid grid-cols-1 lg:grid-cols-4 gap-3">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
                     <label class="text-xs text-slate-400 lg:col-span-2">Nome da frota
                         <input id="frota-nome" value="Frota industrial 2+1" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
                     </label>
-                    <label class="text-xs text-slate-400">Setpoint do header [bar]
-                        <input id="setpoint-header" type="number" value="8.6" min="1" max="13" step="0.1" oninput="atualizarGraficoComposicao()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                    <label class="text-xs text-slate-400">Setpoint do header [bar(g)]
+                        <input id="setpoint-header" type="number" value="8.6" min="1" max="16" step="0.1" oninput="atualizarRequisitosProjeto()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
                     </label>
-                    <label class="text-xs text-slate-400">Demanda [m³/min]
-                        <input id="demanda-header" type="number" value="20" min="0.1" max="200" step="0.5" oninput="atualizarGraficoComposicao()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                    <label class="text-xs text-slate-400">Unidade das demandas
+                        <select id="demanda-unidade" onchange="alterarUnidadeDemanda(this.value)" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                            <option value="m3_min">m³/min</option>
+                            <option value="nm3_h">Nm³/h (conversão ÷60)</option>
+                        </select>
                     </label>
+                    <label class="text-xs text-slate-400">Qualidade do ar na geração
+                        <select id="qualidade-header" onchange="atualizarRequisitosProjeto()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                            <option>ISO 8573-1 Classe 0</option>
+                            <option>Ar industrial com tratamento downstream</option>
+                        </select>
+                    </label>
+                    <label class="text-xs text-slate-400">PDP requerido [°C]
+                        <input id="pdp-requerido" type="number" value="-40" min="-100" max="20" step="1" oninput="atualizarRequisitosProjeto()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                    </label>
+                    <label class="text-xs text-slate-400">Demanda da rede
+                        <input id="demanda-header" type="number" value="20" min="0.01" max="12000" step="0.5" oninput="atualizarRequisitosProjeto()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                    </label>
+                    <label class="text-xs text-slate-400">Pico de consumo (opcional)
+                        <input id="demanda-pico-header" type="number" min="0.01" max="12000" step="0.5" placeholder="igual à demanda" oninput="atualizarRequisitosProjeto()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                    </label>
+                    <label class="text-xs text-slate-400">Perdas da rede [%]
+                        <input id="perdas-rede" type="number" value="0" min="0" max="94.9" step="0.5" oninput="atualizarRequisitosProjeto()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                    </label>
+                    <label class="text-xs text-slate-400">Margem de capacidade [%]
+                        <input id="margem-capacidade" type="number" value="0" min="0" max="200" step="1" oninput="atualizarRequisitosProjeto()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                    </label>
+                    <label class="text-xs text-slate-400">Autonomia de reserva [s]
+                        <input id="autonomia-reserva" type="number" value="0" min="0" max="3600" step="5" oninput="atualizarRequisitosProjeto()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                    </label>
+                    <label class="text-xs text-slate-400">Pressão mínima na reserva [bar(g)]
+                        <input id="pressao-minima-rede" type="number" value="7" min="0.1" max="15.9" step="0.1" oninput="atualizarRequisitosProjeto()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                    </label>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="aplicarRequisitosProjeto()" class="bg-cyan-700 hover:bg-cyan-600 text-xs px-3 py-2 rounded font-bold text-white">Aplicar requisitos e filtrar carteira</button>
+                    <div id="requisitos-resumo" class="text-xs text-slate-300"></div>
+                </div>
+                <div id="projeto-frota" class="border-t border-slate-700 pt-4 scroll-mt-6">
+                    <h3 class="font-bold text-sm text-slate-200">2. Seleção da frota e filosofia de operação</h3>
+                    <p class="text-xs text-slate-400">A lista preserva modelos já escolhidos, mas novas opções seguem pressão, qualidade, fabricante e vazão unitária desejada.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-2 items-end">
+                    <label class="text-xs text-slate-400 lg:col-span-2">Buscar fabricante ou modelo
+                        <input id="catalogo-busca" placeholder="ex.: Kaeser FSG" oninput="renderizarCatalogoFiltrado()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                    </label>
+                    <label class="text-xs text-slate-400">Fabricante
+                        <select id="catalogo-fabricante" onchange="renderizarCatalogoFiltrado()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200"></select>
+                    </label>
+                    <label class="text-xs text-slate-400">Vazão unitária mínima [m³/min]
+                        <input id="catalogo-vazao-minima" type="number" min="0" max="3000" step="0.1" placeholder="qualquer" oninput="renderizarCatalogoFiltrado()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                    </label>
+                    <label class="text-xs text-slate-300 flex items-center gap-2 pb-2"><input id="catalogo-compativeis" type="checkbox" checked onchange="renderizarCatalogoFiltrado()"> Somente pressão/qualidade compatíveis</label>
+                </div>
+                <div id="catalogo-resultados" class="text-[11px] text-slate-400"></div>
+                <div class="max-h-72 overflow-auto border border-slate-700 rounded">
+                    <table class="w-full text-left text-xs">
+                        <thead class="sticky top-0 bg-slate-800 text-slate-300"><tr><th class="p-2">Modelo</th><th>FAD [m³/min]</th><th>FAD referência [Nm³/h]</th><th>Pressão [bar]</th><th>Potência [kW]</th><th>Fontes</th><th></th></tr></thead>
+                        <tbody id="catalogo-opcoes" class="divide-y divide-slate-800"></tbody>
+                    </table>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-3 items-end">
+                    <label class="text-xs text-slate-400">Filosofia de operação
+                        <select id="filosofia-operacao" onchange="aplicarFilosofiaSelecionada()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200"></select>
+                    </label>
+                    <div class="lg:col-span-3 bg-slate-900/70 border border-slate-700 rounded p-2.5 text-xs text-slate-300" id="dimensionamento-composicao"></div>
                 </div>
                 <div class="space-y-2">
                     <div class="grid grid-cols-12 gap-2 text-[11px] font-bold text-slate-400 px-1">
-                        <span class="col-span-6">Modelo comercial</span><span class="col-span-2">Quantidade</span><span class="col-span-3">Setpoint [bar]</span><span></span>
+                        <span class="col-span-5">Modelo comercial</span><span class="col-span-2">Instalados</span><span class="col-span-2">Em serviço</span><span class="col-span-2">Setpoint [bar]</span><span></span>
                     </div>
                     <div id="editor-unidades" class="space-y-2"></div>
                     <button onclick="adicionarUnidadeEditor()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-2 rounded font-bold text-white">+ Adicionar modelo</button>
@@ -1246,6 +1439,99 @@ async fn index_handler() -> Html<&'static str> {
                     <label><input id="retencao-header" type="checkbox" checked> Retenção individual</label>
                     <label><input id="isolamento-header" type="checkbox" checked> Isolamento individual</label>
                     <label><input id="protecao-header" type="checkbox" checked> Proteções individuais</label>
+                </div>
+                <div id="projeto-tratamento" class="border-t border-slate-700 pt-4 scroll-mt-6">
+                    <h3 class="font-bold text-sm text-slate-200">3. Tratamento de ar, filtragem e armazenamento</h3>
+                    <p class="text-xs text-slate-400">As opções comerciais são filtradas pelo PDP e pela pressão. “Por trem” exige uma linha por compressor instalado, inclusive a reserva.</p>
+                </div>
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-3">
+                    <div class="bg-slate-900/60 border border-slate-700 rounded-lg p-3 space-y-3">
+                        <div>
+                            <h4 class="text-xs font-bold text-cyan-200">Secadoras de ar</h4>
+                            <p class="text-[11px] text-slate-400">PSA gera duas torres por secadora; tambor e refrigeração geram um pacote. Purga PSA é premissa editável até confirmação do OEM.</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            <label class="text-xs text-slate-400">Tecnologia
+                                <select id="secadoras-tecnologia" onchange="atualizarModelosSecadoras()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                                    <option value="psa">PSA / adsorção em duas torres</option>
+                                    <option value="tambor_rotativo">Tambor rotativo</option>
+                                    <option value="refrigeracao">Refrigeração</option>
+                                </select>
+                            </label>
+                            <label class="text-xs text-slate-400">Modelo comercial
+                                <select id="secadoras-modelo" onchange="selecionarSecadoraComercial(this.value)" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200"></select>
+                            </label>
+                            <label class="text-xs text-slate-400">Quantidade
+                                <input id="secadoras-quantidade" type="number" value="1" min="1" max="16" step="1" oninput="atualizarConfiguracaoUtilidades()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                            </label>
+                            <label class="text-xs text-slate-400">Capacidade unitária [m³/min]
+                                <input id="secadoras-capacidade" type="number" value="25" min="0.01" max="500" step="0.1" oninput="atualizarConfiguracaoUtilidades()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                            </label>
+                            <label id="secadoras-pdp-grupo" class="text-xs text-slate-400">PDP [°C]
+                                <input id="secadoras-pdp" type="number" value="-40" min="-100" max="20" step="1" oninput="atualizarConfiguracaoUtilidades()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                            </label>
+                            <label id="secadoras-purga-grupo" class="text-xs text-slate-400">Purga PSA [%]
+                                <input id="secadoras-purga" type="number" value="0" min="0" max="94.9" step="0.5" oninput="atualizarRequisitosProjeto()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                            </label>
+                            <label class="text-xs text-slate-400 md:col-span-2">Distribuição
+                                <select id="secadoras-distribuicao" onchange="atualizarConfiguracaoUtilidades()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                                    <option value="comum">Comum a todos os trens</option>
+                                    <option value="por_trem">Uma por trem</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div id="resumo-secadoras" class="text-[11px] text-slate-300"></div>
+                        <div id="fontes-secadora" class="text-[11px] text-slate-400"></div>
+                    </div>
+                    <div class="bg-slate-900/60 border border-slate-700 rounded-lg p-3 space-y-3">
+                        <div>
+                            <h4 class="text-xs font-bold text-emerald-200">Filtragem</h4>
+                            <p class="text-[11px] text-slate-400">UD+ combina duas etapas coalescentes. A capacidade é corrigida pela pressão conforme a tabela do fabricante; reservar espaço para troca de elementos no detalhamento.</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            <label class="text-xs text-slate-400 md:col-span-2">Modelo do filtro
+                                <select id="filtros-modelo" onchange="atualizarConfiguracaoUtilidades()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200"></select>
+                            </label>
+                            <label class="text-xs text-slate-400">Linhas de filtragem
+                                <input id="filtros-quantidade" type="number" value="1" min="1" max="16" step="1" oninput="atualizarConfiguracaoUtilidades()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                            </label>
+                            <label class="text-xs text-slate-400">Distribuição
+                                <select id="filtros-distribuicao" onchange="atualizarConfiguracaoUtilidades()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                                    <option value="comum">Comum a todos os trens</option>
+                                    <option value="por_trem">Uma por trem</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-1 gap-1 text-xs text-slate-300">
+                            <label><input id="filtros-pre" type="checkbox" checked onchange="atualizarConfiguracaoUtilidades()"> Pré-filtro coalescente</label>
+                            <label><input id="filtros-pos" type="checkbox" checked onchange="atualizarConfiguracaoUtilidades()"> Filtro final de partículas</label>
+                            <label><input id="filtros-carbono" type="checkbox" onchange="atualizarConfiguracaoUtilidades()"> Carvão ativado para vapor de óleo</label>
+                        </div>
+                        <div id="resumo-filtros" class="text-[11px] text-slate-300"></div>
+                        <div id="fontes-filtros" class="text-[11px] text-slate-400"></div>
+                    </div>
+                    <div class="bg-slate-900/60 border border-slate-700 rounded-lg p-3 space-y-3">
+                        <div>
+                            <h4 class="text-xs font-bold text-violet-200">Vasos pulmão</h4>
+                            <p class="text-[11px] text-slate-400">Com autonomia e faixa de pressão, a estimativa usa balanço isotérmico sem margem adicional. O projeto do vaso e a verificação normativa permanecem separados.</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                            <label class="text-xs text-slate-400">Quantidade
+                                <input id="vasos-quantidade" type="number" value="1" min="1" max="16" step="1" oninput="atualizarConfiguracaoUtilidades()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                            </label>
+                            <label class="text-xs text-slate-400">Volume unitário [m³]
+                                <input id="vasos-volume" type="number" value="2" min="0.01" max="1000" step="0.1" oninput="atualizarConfiguracaoUtilidades()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                            </label>
+                            <label class="text-xs text-slate-400">Distribuição
+                                <select id="vasos-distribuicao" onchange="atualizarConfiguracaoUtilidades()" class="mt-1 w-full bg-slate-900 border border-slate-700 rounded p-2 text-slate-200">
+                                    <option value="comum">Comum a todos os trens</option>
+                                    <option value="por_trem">Um por trem</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div id="resumo-vasos" class="text-[11px] text-slate-300"></div>
+                        <button id="btn-volume-reserva" onclick="usarVolumeReservaEstimado()" class="bg-violet-800 hover:bg-violet-700 text-[11px] px-2 py-1.5 rounded text-white">Usar volume estimado para a autonomia</button>
+                    </div>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <button onclick="aplicarComposicao()" class="bg-blue-600 hover:bg-blue-500 text-xs px-3 py-2 rounded font-bold text-white">Validar e aplicar à simulação</button>
@@ -1262,6 +1548,7 @@ async fn index_handler() -> Html<&'static str> {
                     <button onclick="excluirComposicaoSelecionada()" class="bg-red-800 hover:bg-red-700 text-xs px-3 py-2 rounded font-bold text-white">Excluir salva</button>
                 </div>
                 <div id="validacao-header" class="text-xs space-y-1"></div>
+                <div id="dimensionamento-validado" class="text-xs"></div>
                 <div id="fontes-header" class="text-[11px] text-slate-400"></div>
                 <div class="bg-slate-900/70 border border-slate-700 rounded-lg p-3">
                     <div class="flex justify-between items-center mb-3">
@@ -1308,6 +1595,7 @@ async fn index_handler() -> Html<&'static str> {
                     <p class="text-xs text-slate-400">Envelopes dimensionais em metros, afastamentos editáveis, planta e visualização 3D. Os blocos são para estudo preliminar de ocupação, não modelos de fabricação.</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
+                    <button id="btn-renderizar-modelo" onclick="renderizarModeloCompleto()" class="bg-cyan-700 hover:bg-cyan-600 text-xs px-3 py-2 rounded font-bold text-white">Renderizar modelo completo (PNG)</button>
                     <button onclick="aplicarArranjoAutomatico()" class="bg-indigo-700 hover:bg-indigo-600 text-xs px-3 py-2 rounded font-bold text-white">Arranjo automático</button>
                     <button onclick="exportarLayoutDxf()" class="bg-emerald-700 hover:bg-emerald-600 text-xs px-3 py-2 rounded font-bold text-white">Exportar DXF para CAD</button>
                 </div>
@@ -1324,13 +1612,28 @@ async fn index_handler() -> Html<&'static str> {
                 </div>
             </div>
             <div id="layout-alertas" class="text-xs space-y-1"></div>
+            <div id="layout-render-status" class="text-xs" aria-live="polite"></div>
             <div class="grid grid-cols-1 2xl:grid-cols-2 gap-5">
                 <div class="card p-4">
                     <div class="flex justify-between items-center mb-2">
                         <h3 class="text-sm font-bold text-slate-200">Planta de alocação</h3>
-                        <span class="text-[11px] text-slate-400">Arraste uma máquina ou vaso para reposicionar</span>
+                        <span class="text-[11px] text-slate-400">Clique para selecionar · arraste para reposicionar</span>
                     </div>
-                    <canvas id="layout-planta" class="w-full h-[520px] bg-slate-950 border border-slate-700 rounded cursor-move"></canvas>
+                    <canvas id="layout-planta" tabindex="0" aria-label="Planta editável; use as setas para mover o equipamento selecionado" class="w-full h-[520px] bg-slate-950 border border-slate-700 rounded cursor-move focus:outline-none focus:ring-2 focus:ring-cyan-500"></canvas>
+                    <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-300">
+                        <label>Passo do ajuste
+                            <select id="layout-passo" class="ml-1 bg-slate-900 border border-slate-700 rounded p-1.5 text-slate-200">
+                                <option value="0.01">0,01 m</option>
+                                <option value="0.05" selected>0,05 m</option>
+                                <option value="0.10">0,10 m</option>
+                                <option value="0.25">0,25 m</option>
+                                <option value="0.50">0,50 m</option>
+                            </select>
+                        </label>
+                        <label class="flex items-center gap-1.5"><input id="layout-encaixe" type="checkbox" checked> Encaixar arrasto no passo</label>
+                        <span class="text-slate-400">Setas movem o selecionado · Shift + seta = 10 passos</span>
+                    </div>
+                    <div id="layout-selecao" class="mt-3"></div>
                 </div>
                 <div class="card p-4">
                     <div class="flex justify-between items-center mb-2">
@@ -1341,7 +1644,7 @@ async fn index_handler() -> Html<&'static str> {
                 </div>
             </div>
             <div class="card p-3 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-slate-300">
-                <span><b class="text-cyan-300">—</b> Ar úmido → PSA A/B → ar seco → vaso pulmão</span>
+                <span><b class="text-cyan-300">—</b> Ar úmido → secadoras PSA → ar seco → vasos, comuns ou por trem</span>
                 <span><b class="text-sky-400">—</b> Água: alimentação</span>
                 <span><b class="text-blue-500">- -</b> Água: retorno</span>
                 <span><b class="text-amber-400">□</b> Lubrificação local do pacote</span>
@@ -1358,10 +1661,10 @@ async fn index_handler() -> Html<&'static str> {
                 </div>
             </div>
             <div class="card p-4 overflow-x-auto">
-                <h3 class="text-sm font-bold text-slate-200 mb-1">Vasos, posicionamento e dimensões</h3>
-                <p class="text-[11px] text-slate-400 mb-3">Envelopes preliminares editáveis. O vaso pulmão usa o volume de 2 m³ do modelo; diâmetro e alturas são premissas de alocação, não desenhos ASME. Separadores internos permanecem dentro dos pacotes comerciais.</p>
+                <h3 class="text-sm font-bold text-slate-200 mb-1">Vasos, tratamento de ar, posicionamento e dimensões</h3>
+                <p class="text-[11px] text-slate-400 mb-3">Envelopes editáveis de vasos, secadoras e filtros. Quantidades e modelos são definidos na fase de tratamento; dimensões de vasos são premissas preliminares, não desenhos ASME. Nos filtros, acrescentar o espaço de troca de elementos no detalhamento.</p>
                 <table class="w-full text-left text-xs">
-                    <thead class="text-slate-400 border-b border-slate-700"><tr><th class="py-2">Tag</th><th>Equipamento</th><th>Ø [m]</th><th>Altura [m]</th><th>Volume [m³]</th><th>X [m]</th><th>Y [m]</th></tr></thead>
+                    <thead class="text-slate-400 border-b border-slate-700"><tr><th class="py-2">Tag</th><th>Equipamento</th><th>C/Ø [m]</th><th>L [m]</th><th>Altura [m]</th><th>Volume [m³]</th><th>X [m]</th><th>Y [m]</th></tr></thead>
                     <tbody id="layout-vasos-dimensoes" class="divide-y divide-slate-800"></tbody>
                 </table>
             </div>
@@ -2172,6 +2475,8 @@ async fn index_handler() -> Html<&'static str> {
         let chartDin = null, chartPsaGantt = null, chartPsaCap = null, chartPsaPdp = null, chartMpc = null;
         let chartFrotaHi = null, chartFrotaRul = null;
         let catalogoModelosComerciais = [];
+        let catalogoSecadoras = [];
+        let catalogoFiltros = [];
         let composicaoId = '';
         let frotasSalvasCache = [];
         let layoutUnidades = [];
@@ -2179,6 +2484,7 @@ async fn index_handler() -> Html<&'static str> {
         let catalogoVasosPadrao = [];
         let layoutPlantaTransform = { escala: 40, ox: 40, oy: 480 };
         let layoutArrasto = null;
+        let layoutSelecao = null;
         let layoutYaw = -0.72;
         let layoutZoom = 1.0;
         let layout3dArrasto = null;
@@ -2204,6 +2510,29 @@ async fn index_handler() -> Html<&'static str> {
             if (name === 'pi') { carregarCatalogoCompletoTags(); }
             if (name === 'sistema') { rodarDinamica('VSD'); }
             if (name === 'trilha') { carregarTrilha(); }
+            const fase = { frota: 'requisitos', layout: 'layout', sistema: 'controle', dashboard: 'monitoramento', diagnostico: 'monitoramento' }[name];
+            if (fase) marcarFaseProjeto(fase);
+        }
+
+        function marcarFaseProjeto(fase) {
+            document.querySelectorAll('.fase-projeto').forEach(botao => {
+                const ativo = botao.id === `fase-${fase}`;
+                botao.classList.toggle('bg-cyan-900/60', ativo);
+                botao.classList.toggle('text-cyan-200', ativo);
+                botao.classList.toggle('bg-slate-800', !ativo);
+                botao.classList.toggle('text-slate-300', !ativo);
+            });
+        }
+
+        function irParaFase(fase) {
+            marcarFaseProjeto(fase);
+            if (fase === 'layout') setTab('layout');
+            else if (fase === 'controle') setTab('sistema');
+            else if (fase === 'monitoramento') setTab('diagnostico');
+            else {
+                setTab('frota');
+                requestAnimationFrame(() => document.getElementById(`projeto-${fase}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+            }
         }
 
         function setSubTabPi(name) {
@@ -2660,38 +2989,379 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                 const r = await fetch('/api/modelos-comerciais');
                 const data = await r.json();
                 catalogoModelosComerciais = data.modelos || [];
+                catalogoSecadoras = data.secadoras || [];
+                catalogoFiltros = data.filtros || [];
                 catalogoVasosPadrao = data.vasos_padrao || [];
             }
+            const fabricantes = [...new Set(catalogoModelosComerciais.map(modelo => modelo.fabricante))].sort();
+            const fabricanteAnterior = document.getElementById('catalogo-fabricante').value;
+            document.getElementById('catalogo-fabricante').innerHTML = '<option value="">Todos</option>'
+                + fabricantes.map(fabricante => `<option>${fabricante}</option>`).join('');
+            document.getElementById('catalogo-fabricante').value = fabricantes.includes(fabricanteAnterior) ? fabricanteAnterior : '';
+            const filtroAnterior = document.getElementById('filtros-modelo').value;
+            document.getElementById('filtros-modelo').innerHTML = catalogoFiltros.map(filtro =>
+                `<option value="${filtro.id}">${filtro.fabricante} ${filtro.modelo} — ${filtro.capacidade_m3_min.toFixed(2)} m³/min a ${filtro.pressao_referencia_bar} bar</option>`
+            ).join('');
+            document.getElementById('filtros-modelo').value = filtroAnterior || 'atlas_ud_550_plus';
+            atualizarModelosSecadoras();
+            renderizarCatalogoFiltrado();
             const editor = document.getElementById('editor-unidades');
             if (editor.children.length === 0 && catalogoModelosComerciais.length > 0) {
-                adicionarUnidadeEditor('atlas_zt75_vsd_10_4', 2, 8.4);
-                adicionarUnidadeEditor('gardner_ultima_u75', 1, 8.6);
+                adicionarUnidadeEditor('atlas_zt75_vsd_10_4', 2, 8.4, 2);
+                adicionarUnidadeEditor('gardner_ultima_u75', 1, 8.6, 0);
             }
-            atualizarGraficoComposicao();
+            atualizarConfiguracaoUtilidades();
         }
 
-        function adicionarUnidadeEditor(modeloId, quantidade, setpoint) {
+        function utilidadesPadraoLocal() {
+            return {
+                secadoras: {
+                    quantidade: 1,
+                    capacidade_unitaria_m3_min: 25,
+                    distribuicao: 'comum',
+                    tecnologia: 'psa',
+                    modelo_id: 'personalizada',
+                    ponto_orvalho_c: -40,
+                    purga_percentual: 0
+                },
+                filtros: {
+                    quantidade: 1,
+                    modelo_id: 'atlas_ud_550_plus',
+                    distribuicao: 'comum',
+                    pre_coalescente: true,
+                    pos_particulas: true,
+                    carvao_ativado: false
+                },
+                vasos_pulmao: { quantidade: 1, volume_unitario_m3: 2, distribuicao: 'comum' }
+            };
+        }
+
+        function coletarUtilidades() {
+            return {
+                secadoras: {
+                    quantidade: parseInt(document.getElementById('secadoras-quantidade').value),
+                    capacidade_unitaria_m3_min: parseFloat(document.getElementById('secadoras-capacidade').value),
+                    distribuicao: document.getElementById('secadoras-distribuicao').value,
+                    tecnologia: document.getElementById('secadoras-tecnologia').value,
+                    modelo_id: document.getElementById('secadoras-modelo').value,
+                    ponto_orvalho_c: parseFloat(document.getElementById('secadoras-pdp').value),
+                    purga_percentual: parseFloat(document.getElementById('secadoras-purga').value)
+                },
+                filtros: {
+                    quantidade: parseInt(document.getElementById('filtros-quantidade').value),
+                    modelo_id: document.getElementById('filtros-modelo').value,
+                    distribuicao: document.getElementById('filtros-distribuicao').value,
+                    pre_coalescente: document.getElementById('filtros-pre').checked,
+                    pos_particulas: document.getElementById('filtros-pos').checked,
+                    carvao_ativado: document.getElementById('filtros-carbono').checked
+                },
+                vasos_pulmao: {
+                    quantidade: parseInt(document.getElementById('vasos-quantidade').value),
+                    volume_unitario_m3: parseFloat(document.getElementById('vasos-volume').value),
+                    distribuicao: document.getElementById('vasos-distribuicao').value
+                }
+            };
+        }
+
+        function valorDemandaM3Min(id) {
+            const valor = parseFloat(document.getElementById(id).value);
+            if (!Number.isFinite(valor)) return NaN;
+            return document.getElementById('demanda-unidade').value === 'nm3_h' ? valor / 60 : valor;
+        }
+
+        function alterarUnidadeDemanda(novaUnidade) {
+            const anterior = alterarUnidadeDemanda.unidade || 'm3_min';
+            const converter = valor => {
+                if (!Number.isFinite(valor)) return valor;
+                const emM3Min = anterior === 'nm3_h' ? valor / 60 : valor;
+                return novaUnidade === 'nm3_h' ? emM3Min * 60 : emM3Min;
+            };
+            ['demanda-header', 'demanda-pico-header'].forEach(id => {
+                const campo = document.getElementById(id);
+                if (campo.value !== '') campo.value = converter(parseFloat(campo.value)).toFixed(2);
+            });
+            alterarUnidadeDemanda.unidade = novaUnidade;
+            atualizarRequisitosProjeto();
+        }
+
+        function demandasProjetoLocal() {
+            const demandaBase = valorDemandaM3Min('demanda-header');
+            const pico = valorDemandaM3Min('demanda-pico-header');
+            const demanda = Number.isFinite(pico) ? Math.max(demandaBase, pico) : demandaBase;
+            const perdas = parseFloat(document.getElementById('perdas-rede').value) || 0;
+            const margem = parseFloat(document.getElementById('margem-capacidade').value) || 0;
+            const tecnologia = document.getElementById('secadoras-tecnologia').value;
+            const purga = tecnologia === 'psa' ? (parseFloat(document.getElementById('secadoras-purga').value) || 0) : 0;
+            const denominadorRede = 1 - perdas / 100;
+            const denominadorPurga = 1 - purga / 100;
+            const tratamento = denominadorRede > 0 ? demanda * (1 + margem / 100) / denominadorRede : NaN;
+            const projeto = denominadorPurga > 0 ? tratamento / denominadorPurga : NaN;
+            return { demanda, tratamento, projeto, purga };
+        }
+
+        function fatorCorrecaoFiltroLocal(pressao) {
+            const pressoes = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16];
+            const fatores = [0.38, 0.53, 0.65, 0.75, 0.83, 0.92, 1, 1.06, 1.20, 1.31, 1.41, 1.50];
+            if (!Number.isFinite(pressao) || pressao < 1 || pressao > 16) return null;
+            const exato = pressoes.indexOf(pressao);
+            if (exato >= 0) return fatores[exato];
+            const superior = pressoes.findIndex(valor => valor > pressao);
+            const fracao = (pressao - pressoes[superior - 1]) / (pressoes[superior] - pressoes[superior - 1]);
+            return fatores[superior - 1] + fracao * (fatores[superior] - fatores[superior - 1]);
+        }
+
+        function modelosFiltrados() {
+            const busca = document.getElementById('catalogo-busca').value.trim().toLowerCase();
+            const fabricante = document.getElementById('catalogo-fabricante').value;
+            const vazaoMinima = parseFloat(document.getElementById('catalogo-vazao-minima').value) || 0;
+            const somenteCompativeis = document.getElementById('catalogo-compativeis').checked;
+            const setpoint = parseFloat(document.getElementById('setpoint-header').value);
+            const qualidade = document.getElementById('qualidade-header').value;
+            return catalogoModelosComerciais.filter(modelo => {
+                if (busca && !`${modelo.fabricante} ${modelo.modelo}`.toLowerCase().includes(busca)) return false;
+                if (fabricante && modelo.fabricante !== fabricante) return false;
+                if (modelo.fad_max_m3_min + 1e-9 < vazaoMinima) return false;
+                if (somenteCompativeis && (setpoint < modelo.pressao_min_bar || setpoint > modelo.pressao_max_bar || modelo.qualidade_ar !== qualidade)) return false;
+                return true;
+            });
+        }
+
+        function renderizarCatalogoFiltrado() {
+            const modelos = modelosFiltrados();
+            document.getElementById('catalogo-resultados').innerText = `${modelos.length} de ${catalogoModelosComerciais.length} modelos. Nm³/h é apenas a conversão aritmética de FAD ×60; confirmar a condição de referência na fonte.`;
+            document.getElementById('catalogo-opcoes').innerHTML = modelos.map(modelo => `
+                <tr>
+                    <td class="p-2"><b>${modelo.fabricante}</b><br><span class="text-slate-400">${modelo.modelo}</span></td>
+                    <td>${modelo.fad_min_m3_min.toFixed(2)}–${modelo.fad_max_m3_min.toFixed(2)}</td>
+                    <td>${(modelo.fad_max_m3_min * 60).toFixed(0)}</td>
+                    <td>${modelo.pressao_min_bar.toFixed(1)}–${modelo.pressao_max_bar.toFixed(1)}</td>
+                    <td>${modelo.potencia_nominal_kw ?? '—'}</td>
+                    <td><a href="${modelo.fonte_url}" target="_blank" rel="noopener" class="text-blue-400 underline">dados</a> · <a href="${modelo.manual_url || modelo.fonte_url}" target="_blank" rel="noopener" class="text-blue-400 underline">manual</a></td>
+                    <td><button onclick="adicionarUnidadeEditor('${modelo.id}', 1, ${modelo.pressao_nominal_bar}, 1)" class="bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded text-white">Adicionar</button></td>
+                </tr>
+            `).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">Nenhum modelo atende aos filtros. Revise pressão, qualidade e vazão.</td></tr>';
+            document.querySelectorAll('.editor-modelo').forEach(select => {
+                const atual = select.value;
+                const modeloAtual = catalogoModelosComerciais.find(modelo => modelo.id === atual);
+                const opcoes = modeloAtual && !modelos.some(modelo => modelo.id === atual) ? [modeloAtual, ...modelos] : modelos;
+                select.innerHTML = opcoes.map(modelo => `<option value="${modelo.id}" ${modelo.id === atual ? 'selected' : ''}>${modelo.fabricante} — ${modelo.modelo}${modelo.id === atual && !modelos.some(item => item.id === atual) ? ' (fora dos filtros)' : ''}</option>`).join('');
+            });
+        }
+
+        function atualizarModelosSecadoras() {
+            const select = document.getElementById('secadoras-modelo');
+            const tecnologia = document.getElementById('secadoras-tecnologia').value;
+            const anterior = select.value || 'personalizada';
+            const pdpRequerido = parseFloat(document.getElementById('pdp-requerido').value);
+            const setpoint = parseFloat(document.getElementById('setpoint-header').value);
+            const modelos = catalogoSecadoras.filter(modelo => modelo.tecnologia === tecnologia);
+            const compativel = modelo => modelo.ponto_orvalho_c <= pdpRequerido + 1e-9 && modelo.pressao_max_bar + 1e-9 >= setpoint;
+            const modeloAnterior = catalogoSecadoras.find(modelo => modelo.id === anterior && modelo.tecnologia === tecnologia);
+            const opcoes = modelos.filter(modelo => compativel(modelo) || modelo.id === anterior);
+            select.innerHTML = '<option value="personalizada">Personalizada — informar dados</option>' + opcoes.map(modelo =>
+                `<option value="${modelo.id}">${modelo.fabricante} ${modelo.modelo} — ${modelo.capacidade_m3_min.toFixed(2)} m³/min · PDP ${modelo.ponto_orvalho_c} °C${compativel(modelo) ? '' : ' (revisar requisitos)'}</option>`
+            ).join('');
+            const selecionado = modeloAnterior ? anterior : (opcoes.find(compativel)?.id || 'personalizada');
+            selecionarSecadoraComercial(selecionado);
+        }
+
+        function selecionarSecadoraComercial(id) {
+            const select = document.getElementById('secadoras-modelo');
+            select.value = id;
+            const modelo = catalogoSecadoras.find(item => item.id === id);
+            if (modelo) {
+                document.getElementById('secadoras-tecnologia').value = modelo.tecnologia;
+                document.getElementById('secadoras-capacidade').value = modelo.capacidade_m3_min;
+                document.getElementById('secadoras-pdp').value = modelo.ponto_orvalho_c;
+            }
+            atualizarConfiguracaoUtilidades();
+        }
+
+        function atualizarRequisitosProjeto() {
+            renderizarCatalogoFiltrado();
+            atualizarModelosSecadoras();
+            atualizarResumoRequisitos();
+        }
+
+        function atualizarResumoRequisitos() {
+            const demandas = demandasProjetoLocal();
+            const autonomia = parseFloat(document.getElementById('autonomia-reserva').value) || 0;
+            const setpoint = parseFloat(document.getElementById('setpoint-header').value);
+            const pressaoMinima = parseFloat(document.getElementById('pressao-minima-rede').value);
+            const volume = autonomia > 0 && setpoint > pressaoMinima
+                ? demandas.demanda * autonomia / 60 * 1.01325 / (setpoint - pressaoMinima)
+                : null;
+            atualizarResumoRequisitos.volume = volume;
+            document.getElementById('requisitos-resumo').innerHTML = Number.isFinite(demandas.projeto)
+                ? `Rede <b>${demandas.demanda.toFixed(2)} m³/min</b> · tratamento <b>${demandas.tratamento.toFixed(2)}</b> · compressores com purga <b>${demandas.projeto.toFixed(2)} m³/min</b>${volume !== null ? ` · reserva estimada <b>${volume.toFixed(2)} m³</b>` : ''}`
+                : '<span class="text-red-400">Revise demanda, perdas, margem e purga.</span>';
+            document.getElementById('btn-volume-reserva').disabled = volume === null;
+            document.getElementById('btn-volume-reserva').classList.toggle('opacity-50', volume === null);
+        }
+
+        function aplicarRequisitosProjeto() {
+            atualizarRequisitosProjeto();
+            marcarFaseProjeto('frota');
+            document.getElementById('projeto-frota').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function usarVolumeReservaEstimado() {
+            const volume = atualizarResumoRequisitos.volume;
+            if (!Number.isFinite(volume)) return;
+            const quantidade = Math.max(1, parseInt(document.getElementById('vasos-quantidade').value) || 1);
+            document.getElementById('vasos-volume').value = Math.ceil(volume / quantidade * 100) / 100;
+            atualizarConfiguracaoUtilidades();
+        }
+
+        function vasosConfiguradosLocal(utilidades, existentes) {
+            const vasos = [];
+            const antigo = id => existentes.find(vaso => vaso.id === id);
+            const posicaoAnterior = anterior => Number.isFinite(anterior?.x) && Number.isFinite(anterior?.y)
+                ? { x_m: anterior.x, y_m: anterior.y, rotacao_graus: 0 }
+                : (anterior?.posicao ?? null);
+            const quantidadeVasos = Math.max(0, Math.min(16, utilidades.vasos_pulmao.quantidade || 0));
+            for (let indice = 0; indice < quantidadeVasos; indice++) {
+                const numero = indice + 1;
+                const porTrem = utilidades.vasos_pulmao.distribuicao === 'por_trem';
+                const id = porTrem ? `TK-AR-T${String(numero).padStart(2, '0')}` : `TK-AR-${String(numero).padStart(2, '0')}`;
+                const anterior = antigo(id);
+                vasos.push({
+                    id,
+                    nome: porTrem ? `Vaso pulmão — trem ${numero}` : `Vaso pulmão de ar ${numero}`,
+                    tipo: 'vaso_pulmao',
+                    diametro_m: anterior?.diametro_m ?? 1.20,
+                    altura_m: anterior?.altura_m ?? 2.40,
+                    volume_m3: utilidades.vasos_pulmao.volume_unitario_m3,
+                    comprimento_m: null,
+                    largura_m: null,
+                    trem: porTrem ? numero : null,
+                    posicao: posicaoAnterior(anterior)
+                });
+            }
+            const secadora = catalogoSecadoras.find(modelo => modelo.id === utilidades.secadoras.modelo_id);
+            const quantidadeSecadoras = Math.max(0, Math.min(16, utilidades.secadoras.quantidade || 0));
+            for (let indice = 0; indice < quantidadeSecadoras; indice++) {
+                const numero = indice + 1;
+                const porTrem = utilidades.secadoras.distribuicao === 'por_trem';
+                const prefixo = porTrem ? `PSA-T${String(numero).padStart(2, '0')}` : quantidadeSecadoras === 1 ? 'PSA' : `PSA-${String(numero).padStart(2, '0')}`;
+                if (utilidades.secadoras.tecnologia === 'psa') {
+                    ['A', 'B'].forEach(torre => {
+                        const id = `${prefixo}-${torre}`;
+                        const anterior = antigo(id);
+                        vasos.push({
+                            id,
+                            nome: porTrem ? `Torre ${torre} — secadora do trem ${numero}` : `Torre ${torre} — secadora ${numero}`,
+                            tipo: 'torre_psa',
+                            diametro_m: anterior?.diametro_m ?? 0.30,
+                            altura_m: anterior?.altura_m ?? 2.80,
+                            volume_m3: null,
+                            comprimento_m: null,
+                            largura_m: null,
+                            trem: porTrem ? numero : null,
+                            posicao: posicaoAnterior(anterior)
+                        });
+                    });
+                } else {
+                    const id = porTrem ? `DRY-T${String(numero).padStart(2, '0')}` : `DRY-${String(numero).padStart(2, '0')}`;
+                    const anterior = antigo(id);
+                    vasos.push({
+                        id,
+                        nome: secadora ? `${secadora.fabricante} ${secadora.modelo} — ${porTrem ? `trem ${numero}` : 'comum'}` : 'Secadora personalizada',
+                        tipo: utilidades.secadoras.tecnologia === 'tambor_rotativo' ? 'secadora_tambor' : 'secadora_refrigeracao',
+                        diametro_m: anterior?.diametro_m ?? 0.80,
+                        altura_m: anterior?.altura_m ?? secadora?.dimensoes_m.altura ?? 1.80,
+                        volume_m3: null,
+                        comprimento_m: anterior?.comprimento_m ?? secadora?.dimensoes_m.comprimento ?? 1.20,
+                        largura_m: anterior?.largura_m ?? secadora?.dimensoes_m.largura ?? 0.80,
+                        trem: porTrem ? numero : null,
+                        posicao: posicaoAnterior(anterior)
+                    });
+                }
+            }
+            const filtro = catalogoFiltros.find(modelo => modelo.id === utilidades.filtros.modelo_id);
+            const estagios = [
+                [utilidades.filtros.pre_coalescente, 'PRE', 'filtro_pre', 'Pré-filtro coalescente'],
+                [utilidades.filtros.pos_particulas, 'POS', 'filtro_pos', 'Filtro final de partículas'],
+                [utilidades.filtros.carvao_ativado, 'CAR', 'filtro_carvao', 'Filtro de carvão ativado']
+            ];
+            const quantidadeFiltros = Math.max(0, Math.min(16, utilidades.filtros.quantidade || 0));
+            for (let indice = 0; indice < quantidadeFiltros; indice++) {
+                const numero = indice + 1;
+                const porTrem = utilidades.filtros.distribuicao === 'por_trem';
+                estagios.forEach(([ativo, sufixo, tipo, nome]) => {
+                    if (!ativo) return;
+                    const id = porTrem ? `FLT-${sufixo}-T${String(numero).padStart(2, '0')}` : `FLT-${sufixo}-${String(numero).padStart(2, '0')}`;
+                    const anterior = antigo(id);
+                    vasos.push({
+                        id,
+                        nome: `${nome} ${filtro ? `${filtro.fabricante} ${filtro.modelo}` : ''}`.trim(),
+                        tipo,
+                        diametro_m: anterior?.diametro_m ?? 0.20,
+                        altura_m: anterior?.altura_m ?? filtro?.dimensoes_m.altura ?? 0.60,
+                        volume_m3: null,
+                        comprimento_m: anterior?.comprimento_m ?? filtro?.dimensoes_m.comprimento ?? 0.20,
+                        largura_m: anterior?.largura_m ?? filtro?.dimensoes_m.largura ?? 0.20,
+                        trem: porTrem ? numero : null,
+                        posicao: posicaoAnterior(anterior)
+                    });
+                });
+            }
+            return vasos;
+        }
+
+        function atualizarConfiguracaoUtilidades() {
+            const personalizada = document.getElementById('secadoras-modelo').value === 'personalizada';
+            document.getElementById('secadoras-capacidade').readOnly = !personalizada;
+            document.getElementById('secadoras-pdp').readOnly = !personalizada;
+            document.getElementById('secadoras-capacidade').classList.toggle('opacity-70', !personalizada);
+            document.getElementById('secadoras-pdp').classList.toggle('opacity-70', !personalizada);
+            document.getElementById('secadoras-purga-grupo').classList.toggle('hidden', document.getElementById('secadoras-tecnologia').value !== 'psa');
+            const existentes = layoutVasos.length > 0 ? layoutVasos : catalogoVasosPadrao;
+            layoutVasos = vasosConfiguradosLocal(coletarUtilidades(), existentes);
+            atualizarResumoRequisitos();
+            atualizarGraficoComposicao();
+            if (!document.getElementById('view-layout').classList.contains('hidden')) reconstruirLayout();
+        }
+
+        function adicionarUnidadeEditor(modeloId, quantidade, setpoint, emServico = null) {
             if (catalogoModelosComerciais.length === 0) return;
-            const modelo = catalogoModelosComerciais.find(item => item.id === modeloId) || catalogoModelosComerciais[0];
+            const modelo = catalogoModelosComerciais.find(item => item.id === modeloId) || modelosFiltrados()[0] || catalogoModelosComerciais[0];
+            const instalados = quantidade || 1;
+            const ativos = emServico ?? instalados;
             const linha = document.createElement('div');
             linha.className = 'grid grid-cols-12 gap-2 items-center bg-slate-900/60 border border-slate-700 rounded p-2';
-            const opcoes = catalogoModelosComerciais.map(item =>
-                `<option value="${item.id}" ${item.id === modelo.id ? 'selected' : ''}>${item.fabricante} — ${item.modelo}</option>`
+            const filtrados = modelosFiltrados();
+            const opcoesModelos = filtrados.some(item => item.id === modelo.id) ? filtrados : [modelo, ...filtrados];
+            const opcoes = opcoesModelos.map(item =>
+                `<option value="${item.id}" ${item.id === modelo.id ? 'selected' : ''}>${item.fabricante} — ${item.modelo}${item.id === modelo.id && !filtrados.some(filtrado => filtrado.id === modelo.id) ? ' (fora dos filtros)' : ''}</option>`
             ).join('');
             linha.innerHTML = `
-                <select class="editor-modelo col-span-6 bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200">${opcoes}</select>
-                <input class="editor-quantidade col-span-2 bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200" type="number" min="1" max="16" step="1" value="${quantidade || 1}">
-                <input class="editor-setpoint col-span-3 bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200" type="number" min="1" max="13" step="0.1" value="${setpoint || modelo.pressao_nominal_bar}">
+                <select class="editor-modelo col-span-5 bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200">${opcoes}</select>
+                <input class="editor-quantidade col-span-2 bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200" type="number" min="1" max="16" step="1" value="${instalados}">
+                <input class="editor-em-servico col-span-2 bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200" type="number" min="0" max="16" step="1" value="${ativos}">
+                <input class="editor-setpoint col-span-2 bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200" type="number" min="1" max="13" step="0.1" value="${setpoint || modelo.pressao_nominal_bar}">
                 <button class="editor-remover col-span-1 text-red-400 hover:text-red-300 font-bold" title="Remover grupo">×</button>
             `;
             linha.querySelector('.editor-modelo').addEventListener('change', atualizarGraficoComposicao);
             linha.querySelector('.editor-quantidade').addEventListener('input', atualizarGraficoComposicao);
+            linha.querySelector('.editor-em-servico').addEventListener('input', atualizarGraficoComposicao);
             linha.querySelector('.editor-setpoint').addEventListener('input', atualizarGraficoComposicao);
             linha.querySelector('.editor-remover').addEventListener('click', () => {
                 linha.remove();
-                atualizarGraficoComposicao();
+                atualizarConfiguracaoUtilidades();
             });
             document.getElementById('editor-unidades').appendChild(linha);
+            atualizarGraficoComposicao();
+        }
+
+        function aplicarFilosofiaSelecionada() {
+            let restantes = parseInt(document.getElementById('filosofia-operacao').value) || 0;
+            document.querySelectorAll('#editor-unidades > div').forEach(linha => {
+                const instalados = parseInt(linha.querySelector('.editor-quantidade').value) || 0;
+                const ativos = Math.min(instalados, restantes);
+                linha.querySelector('.editor-em-servico').value = ativos;
+                restantes -= ativos;
+            });
             atualizarGraficoComposicao();
         }
 
@@ -2702,15 +3372,23 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                 unidades: Array.from(document.querySelectorAll('#editor-unidades > div')).map(linha => ({
                     modelo_id: linha.querySelector('.editor-modelo').value,
                     quantidade: parseInt(linha.querySelector('.editor-quantidade').value),
+                    em_servico: parseInt(linha.querySelector('.editor-em-servico').value),
                     setpoint_bar: parseFloat(linha.querySelector('.editor-setpoint').value)
                 })),
                 setpoint_bar: parseFloat(document.getElementById('setpoint-header').value),
-                demanda_m3_min: parseFloat(document.getElementById('demanda-header').value),
-                qualidade_requerida: 'ISO 8573-1 Classe 0',
+                demanda_m3_min: valorDemandaM3Min('demanda-header'),
+                demanda_pico_m3_min: Number.isFinite(valorDemandaM3Min('demanda-pico-header')) ? valorDemandaM3Min('demanda-pico-header') : null,
+                qualidade_requerida: document.getElementById('qualidade-header').value,
+                ponto_orvalho_requerido_c: parseFloat(document.getElementById('pdp-requerido').value),
+                perdas_rede_percent: parseFloat(document.getElementById('perdas-rede').value),
+                margem_capacidade_percent: parseFloat(document.getElementById('margem-capacidade').value),
+                autonomia_reserva_s: parseFloat(document.getElementById('autonomia-reserva').value),
+                pressao_minima_rede_bar: parseFloat(document.getElementById('pressao-minima-rede').value),
                 controlador_comum: document.getElementById('controle-header').checked,
                 retencao_individual: document.getElementById('retencao-header').checked,
                 isolamento_individual: document.getElementById('isolamento-header').checked,
                 protecao_individual: document.getElementById('protecao-header').checked,
+                utilidades: coletarUtilidades(),
                 layout: coletarLayout()
             };
         }
@@ -2731,6 +3409,9 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                     diametro_m: vaso.diametro_m,
                     altura_m: vaso.altura_m,
                     volume_m3: vaso.volume_m3,
+                    comprimento_m: vaso.comprimento_m ?? null,
+                    largura_m: vaso.largura_m ?? null,
+                    trem: vaso.trem ?? null,
                     posicao: Number.isFinite(vaso.x) && Number.isFinite(vaso.y)
                         ? { x_m: vaso.x, y_m: vaso.y, rotacao_graus: 0 }
                         : null
@@ -2757,24 +3438,32 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             const linha = document.createElement('div');
             linha.className = 'flex items-start justify-center gap-3';
             let total = 0;
+            let totalAtivo = 0;
             let fadTotal = 0;
+            let fadAtiva = 0;
+            const capacidades = [];
             composicao.unidades.forEach(grupo => {
                 const modelo = catalogoModelosComerciais.find(item => item.id === grupo.modelo_id);
                 if (!modelo) return;
                 const quantidade = Math.max(0, Math.min(16, grupo.quantidade || 0));
+                const ativos = Math.max(0, Math.min(quantidade, grupo.em_servico ?? quantidade));
                 total += quantidade;
+                totalAtivo += ativos;
                 fadTotal += quantidade * modelo.fad_max_m3_min;
+                fadAtiva += ativos * modelo.fad_max_m3_min;
+                for (let indice = 0; indice < quantidade; indice++) capacidades.push(modelo.fad_max_m3_min);
                 for (let indice = 1; indice <= quantidade; indice++) {
+                    const emServico = indice <= ativos;
                     const no = document.createElement('div');
                     no.className = 'w-36 flex flex-col items-center text-center';
                     no.innerHTML = `
-                        <div class="w-full h-24 bg-slate-800 border-2 border-cyan-600 rounded-lg p-2 shadow">
+                        <div class="w-full h-28 bg-slate-800 border-2 ${emServico ? 'border-cyan-600' : 'border-slate-600 opacity-70'} rounded-lg p-2 shadow">
                             <div class="text-[10px] font-bold text-white">${modelo.fabricante}</div>
                             <div class="text-[10px] text-cyan-300">${modelo.modelo}</div>
-                            <div class="text-[10px] text-slate-400 mt-1">Unidade ${indice} de ${quantidade}</div>
+                            <div class="text-[10px] ${emServico ? 'text-emerald-300' : 'text-slate-400'} mt-1">${emServico ? 'EM SERVIÇO' : 'RESERVA'} · U${indice}/${quantidade}</div>
                             <div class="text-xs text-amber-300 font-mono mt-1">${Number.isFinite(grupo.setpoint_bar) ? grupo.setpoint_bar.toFixed(1) : '—'} bar</div>
                         </div>
-                        <div class="w-0.5 h-6 bg-cyan-500"></div>
+                        <div class="w-0.5 h-6 ${emServico ? 'bg-cyan-500' : 'bg-slate-600'}"></div>
                     `;
                     linha.appendChild(no);
                 }
@@ -2788,10 +3477,71 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             grafico.appendChild(barra);
             const header = document.createElement('div');
             header.className = 'mt-2 mx-auto w-fit bg-cyan-950 border border-cyan-500 rounded px-4 py-2 text-center text-xs';
-            header.innerHTML = `<b class="text-cyan-200">HEADER COMUM</b><span class="text-slate-300"> — ${Number.isFinite(composicao.setpoint_bar) ? composicao.setpoint_bar.toFixed(1) : '—'} bar · demanda ${Number.isFinite(composicao.demanda_m3_min) ? composicao.demanda_m3_min.toFixed(1) : '—'} m³/min</span>`;
+            header.innerHTML = `<b class="text-cyan-200">HEADER</b><span class="text-slate-300"> — ${Number.isFinite(composicao.setpoint_bar) ? composicao.setpoint_bar.toFixed(1) : '—'} bar · demanda ${Number.isFinite(composicao.demanda_m3_min) ? composicao.demanda_m3_min.toFixed(1) : '—'} m³/min · ${totalAtivo} de ${total}</span>`;
             grafico.appendChild(header);
-            document.getElementById('resumo-composicao').innerText = `${total} unidade(s) · FAD máx. ${fadTotal.toFixed(2)} m³/min`;
+
+            const secadoras = composicao.utilidades.secadoras;
+            const filtros = composicao.utilidades.filtros;
+            const vasos = composicao.utilidades.vasos_pulmao;
+            const capacidadeSecagem = (secadoras.quantidade || 0) * (secadoras.capacidade_unitaria_m3_min || 0);
+            const volumeTotal = (vasos.quantidade || 0) * (vasos.volume_unitario_m3 || 0);
+            const filtro = catalogoFiltros.find(modelo => modelo.id === filtros.modelo_id);
+            const fatorFiltro = fatorCorrecaoFiltroLocal(composicao.setpoint_bar) || 0;
+            const capacidadeFiltragem = (filtros.quantidade || 0) * (filtro?.capacidade_m3_min || 0) * fatorFiltro;
+            const tecnologiaSecagem = { psa: 'PSA', tambor_rotativo: 'tambor', refrigeracao: 'refrigeração' }[secadoras.tecnologia] || secadoras.tecnologia;
+            const utilidades = document.createElement('div');
+            utilidades.className = 'mt-3 flex flex-wrap justify-center gap-3 text-xs';
+            utilidades.innerHTML = `
+                <div class="bg-cyan-950/50 border border-cyan-700 rounded px-4 py-2"><b>SECADORAS · ${tecnologiaSecagem.toUpperCase()}</b><br>${secadoras.quantidade || 0} × ${Number(secadoras.capacidade_unitaria_m3_min || 0).toFixed(1)} m³/min · ${secadoras.distribuicao === 'por_trem' ? 'uma por trem' : 'comum(ns)'}</div>
+                <div class="bg-emerald-950/50 border border-emerald-700 rounded px-4 py-2"><b>FILTRAGEM</b><br>${filtros.quantidade || 0} linha(s) · ${capacidadeFiltragem.toFixed(1)} m³/min na pressão do projeto</div>
+                <div class="bg-violet-950/50 border border-violet-700 rounded px-4 py-2"><b>VASOS PULMÃO</b><br>${vasos.quantidade || 0} × ${Number(vasos.volume_unitario_m3 || 0).toFixed(1)} m³ · ${vasos.distribuicao === 'por_trem' ? 'um por trem' : 'comum(ns)'}</div>
+            `;
+            grafico.appendChild(utilidades);
+
+            const filosofia = document.getElementById('filosofia-operacao');
+            if (filosofia.options.length !== total) {
+                filosofia.innerHTML = Array.from({ length: total }, (_, indice) => `<option value="${indice + 1}">${indice + 1} de ${total}</option>`).join('');
+            }
+            if (totalAtivo > 0) filosofia.value = String(totalAtivo);
+            capacidades.sort((a, b) => b - a);
+            let acumulada = 0;
+            let minimo = null;
+            capacidades.forEach((capacidade, indice) => {
+                acumulada += capacidade;
+                if (minimo === null && acumulada + 1e-9 >= demandasProjetoLocal().projeto) minimo = indice + 1;
+            });
+            const reserva = total - totalAtivo;
+            const minimoTexto = minimo === null ? 'demanda acima da FAD instalada' : `mínimo estimado: ${minimo} em serviço + ${reserva} reserva = ${minimo + reserva} instalados`;
+            const demandas = demandasProjetoLocal();
+            document.getElementById('dimensionamento-composicao').innerHTML = `<b>${totalAtivo} de ${total}</b> · FAD ativa ${fadAtiva.toFixed(2)} / instalada ${fadTotal.toFixed(2)} m³/min · demanda de projeto ${demandas.projeto.toFixed(2)} m³/min · ${minimoTexto}. A estimativa preserva a reserva atual.`;
+            const torres = secadoras.tecnologia === 'psa' ? `, ${2 * (secadoras.quantidade || 0)} torre(s)` : ', um pacote por secadora';
+            document.getElementById('resumo-secadoras').innerText = `${tecnologiaSecagem}: capacidade agregada ${capacidadeSecagem.toFixed(2)} m³/min · ${secadoras.quantidade || 0} secadora(s)${torres} · PDP ${secadoras.ponto_orvalho_c} °C.`;
+            document.getElementById('resumo-filtros').innerText = `${filtro ? `${filtro.fabricante} ${filtro.modelo}` : 'Filtro não encontrado'} · ${capacidadeFiltragem.toFixed(2)} m³/min agregados a ${composicao.setpoint_bar.toFixed(1)} bar (fator ${fatorFiltro.toFixed(3)}).`;
+            const volumeRecomendado = atualizarResumoRequisitos.volume;
+            document.getElementById('resumo-vasos').innerText = `Volume geométrico agregado: ${volumeTotal.toFixed(2)} m³ · ${vasos.quantidade || 0} vaso(s)${volumeRecomendado !== null && Number.isFinite(volumeRecomendado) ? ` · mínimo estimado para autonomia: ${volumeRecomendado.toFixed(2)} m³` : ''}.`;
+            const secadoraComercial = catalogoSecadoras.find(modelo => modelo.id === secadoras.modelo_id);
+            document.getElementById('fontes-secadora').innerHTML = secadoraComercial
+                ? `<a href="${secadoraComercial.fonte_url}" target="_blank" rel="noopener" class="text-blue-400 underline">Fonte dos dados</a> · <a href="${secadoraComercial.manual_url || secadoraComercial.fonte_url}" target="_blank" rel="noopener" class="text-blue-400 underline">Manual/documentação</a><br>${secadoraComercial.fonte_descricao} (consulta ${secadoraComercial.data_consulta}).`
+                : 'Modelo personalizado: capacidade e PDP são premissas do usuário, sem fonte comercial associada.';
+            document.getElementById('fontes-filtros').innerHTML = filtro
+                ? `<a href="${filtro.fonte_url}" target="_blank" rel="noopener" class="text-blue-400 underline">Brochura e tabela de correção</a><br>${filtro.fonte_descricao} (consulta ${filtro.data_consulta}).`
+                : 'Selecione um filtro catalogado.';
+            document.getElementById('resumo-composicao').innerText = `${totalAtivo} em serviço + ${reserva} reserva · FAD ativa ${fadAtiva.toFixed(2)} m³/min`;
             if (!document.getElementById('view-layout').classList.contains('hidden')) reconstruirLayout();
+        }
+
+        function exibirDimensionamento(dimensionamento) {
+            if (!dimensionamento) return;
+            const minimo = dimensionamento.minimo_unidades_em_servico === null
+                ? 'Não há combinação dos modelos instalados que atenda à demanda.'
+                : `Mínimo estimado: ${dimensionamento.minimo_unidades_em_servico} em serviço e ${dimensionamento.minimo_unidades_instaladas} instalados, mantendo ${dimensionamento.unidades_reserva} de reserva.`;
+            document.getElementById('dimensionamento-validado').innerHTML = `
+                <div class="bg-slate-900/70 border border-slate-700 rounded p-3 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2 text-slate-300">
+                    <div><b class="text-cyan-200">Compressores:</b> ${dimensionamento.filosofia_operacao} · ${dimensionamento.fad_em_servico_m3_min.toFixed(2)} m³/min ativos<br>Demanda de projeto: ${dimensionamento.demanda_projeto_m3_min.toFixed(2)} m³/min<br>${minimo}</div>
+                    <div><b class="text-cyan-200">Secagem:</b> ${dimensionamento.secadora_modelo}<br>${dimensionamento.secadoras_instaladas} × ${(dimensionamento.capacidade_secagem_total_m3_min / Math.max(1, dimensionamento.secadoras_instaladas)).toFixed(2)} = ${dimensionamento.capacidade_secagem_total_m3_min.toFixed(2)} m³/min<br>PDP ${dimensionamento.ponto_orvalho_secadora_c ?? '—'} °C · purga considerada ${dimensionamento.purga_secagem_percentual.toFixed(1)}%</div>
+                    <div><b class="text-emerald-200">Filtragem:</b> ${dimensionamento.filtro_modelo}<br>${dimensionamento.filtros_instalados} corpos de filtro · ${dimensionamento.capacidade_filtragem_total_m3_min.toFixed(2)} m³/min<br>${dimensionamento.distribuicao_filtros === 'por_trem' ? 'Uma linha por trem' : 'Comum aos trens'}</div>
+                    <div><b class="text-violet-200">Vasos:</b> ${dimensionamento.vasos_pulmao_instalados} · volume total ${dimensionamento.volume_pulmao_total_m3.toFixed(2)} m³<br>${dimensionamento.volume_pulmao_recomendado_m3 === null ? 'Sem requisito de autonomia' : `Mínimo para autonomia: ${dimensionamento.volume_pulmao_recomendado_m3.toFixed(2)} m³`}<br>${dimensionamento.distribuicao_vasos === 'por_trem' ? 'Um por trem' : 'Comum aos trens'}</div>
+                </div>`;
         }
 
         function exibirValidacao(validacao) {
@@ -2812,11 +3562,13 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             });
             const data = await r.json();
             exibirValidacao(data.validacao);
+            exibirDimensionamento(data.dimensionamento);
             const modelos = composicao.unidades.map(grupo => catalogoModelosComerciais.find(modelo => modelo.id === grupo.modelo_id)).filter(Boolean);
             document.getElementById('fontes-header').innerHTML = modelos.map(modelo =>
-                `<div><b>${modelo.fabricante} ${modelo.modelo}</b>: <a href="${modelo.fonte_url}" target="_blank" rel="noopener" class="text-blue-400 underline">fonte oficial</a> (consulta ${modelo.data_consulta}).</div>`
+                `<div><b>${modelo.fabricante} ${modelo.modelo}</b>: <a href="${modelo.fonte_url}" target="_blank" rel="noopener" class="text-blue-400 underline">fonte dos dados</a> · <a href="${modelo.manual_url || modelo.fonte_url}" target="_blank" rel="noopener" class="text-blue-400 underline">manual/documentação</a> (consulta ${modelo.data_consulta}).<br><span class="text-slate-500">${modelo.fonte_descricao}</span></div>`
             ).join('');
             if (data.validacao.compativel) {
+                reconstruirLayout(data.composicao);
                 await carregarFrota();
             }
         }
@@ -2828,6 +3580,7 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
         }
 
         function reconstruirLayout(composicao = coletarComposicao()) {
+            layoutSelecao = null;
             const base = coletarUnidadesSemLayout();
             const layout = composicao.layout || {};
             const posicoes = layout.posicoes && layout.posicoes.length === base.length
@@ -2854,7 +3607,8 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                 layoutUnidades.forEach((unidade, indice) => Object.assign(unidade, automaticas[indice]));
             }
             const vasos = layout.vasos && layout.vasos.length > 0 ? layout.vasos : catalogoVasosPadrao;
-            layoutVasos = vasos.map(vaso => ({
+            const configurados = vasosConfiguradosLocal(composicao.utilidades || utilidadesPadraoLocal(), vasos);
+            layoutVasos = configurados.map(vaso => ({
                 ...vaso,
                 x: vaso.posicao ? vaso.posicao.x_m : null,
                 y: vaso.posicao ? vaso.posicao.y_m : null
@@ -2877,7 +3631,7 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                     vaso.x = x;
                     vaso.y = y;
                 }
-                x += vaso.diametro_m + 2 * afastamento;
+                x += dimensoesVasoLayout(vaso).comprimento + 2 * afastamento;
             });
         }
 
@@ -2918,6 +3672,15 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                 : { comprimento: unidade.comprimento, largura: unidade.largura };
         }
 
+        function dimensoesVasoLayout(vaso) {
+            return {
+                comprimento: vaso.comprimento_m ?? vaso.diametro_m,
+                largura: vaso.largura_m ?? vaso.diametro_m,
+                retangular: vaso.comprimento_m !== null && vaso.comprimento_m !== undefined
+                    || vaso.largura_m !== null && vaso.largura_m !== undefined
+            };
+        }
+
         function limitesLayoutAtual() {
             const afastamento = parseFloat(document.getElementById('layout-afastamento').value) || 0;
             let largura = 1;
@@ -2933,10 +3696,11 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                 baseMaquinas += dim.comprimento * dim.largura;
             });
             layoutVasos.forEach(vaso => {
-                largura = Math.max(largura, vaso.x + vaso.diametro_m + afastamento);
-                altura = Math.max(altura, vaso.y + vaso.diametro_m + afastamento);
+                const dim = dimensoesVasoLayout(vaso);
+                largura = Math.max(largura, vaso.x + dim.comprimento + afastamento);
+                altura = Math.max(altura, vaso.y + dim.largura + afastamento);
                 alturaMaxima = Math.max(alturaMaxima, vaso.altura_m);
-                baseVasos += Math.PI * vaso.diametro_m * vaso.diametro_m / 4;
+                baseVasos += dim.retangular ? dim.comprimento * dim.largura : Math.PI * vaso.diametro_m * vaso.diametro_m / 4;
             });
             return { largura, altura, alturaMaxima, baseMaquinas, baseVasos };
         }
@@ -2953,17 +3717,21 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                         unidade.x + dim.comprimento + afastamento, unidade.y + dim.largura + afastamento]
                 };
             });
-            const vasos = layoutVasos.map((vaso, indice) => ({
-                chave: `V${indice}`,
-                nome: vaso.id,
-                envelope: [vaso.x - afastamento, vaso.y - afastamento,
-                    vaso.x + vaso.diametro_m + afastamento, vaso.y + vaso.diametro_m + afastamento]
-            }));
+            const vasos = layoutVasos.map((vaso, indice) => {
+                const dim = dimensoesVasoLayout(vaso);
+                return {
+                    chave: `V${indice}`,
+                    nome: vaso.id,
+                    envelope: [vaso.x - afastamento, vaso.y - afastamento,
+                        vaso.x + dim.comprimento + afastamento, vaso.y + dim.largura + afastamento]
+                };
+            });
             const equipamentos = [...maquinas, ...vasos];
             for (let i = 0; i < equipamentos.length; i++) {
                 for (let j = i + 1; j < equipamentos.length; j++) {
                     const a = equipamentos[i].envelope, b = equipamentos[j].envelope;
-                    if (a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]) {
+                    const tolerancia = 1e-6;
+                    if (a[0] < b[2] - tolerancia && a[2] > b[0] + tolerancia && a[1] < b[3] - tolerancia && a[3] > b[1] + tolerancia) {
                         colisoes.push([equipamentos[i], equipamentos[j]]);
                     }
                 }
@@ -2986,12 +3754,84 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             return `rgb(${r},${g},${b})`;
         }
 
+        function corCanvasFundo() {
+            return getComputedStyle(document.documentElement).getPropertyValue('--canvas-bg').trim() || '#020617';
+        }
+
+        function corCanvasTexto() {
+            return getComputedStyle(document.documentElement).getPropertyValue('--canvas-text').trim() || '#f8fafc';
+        }
+
         function prepararCanvas(id) {
             const canvas = document.getElementById(id);
             const rect = canvas.getBoundingClientRect();
             canvas.width = Math.max(400, Math.round(rect.width));
             canvas.height = Math.max(420, Math.round(rect.height));
             return [canvas, canvas.getContext('2d')];
+        }
+
+        function passoAjusteLayout() {
+            return parseFloat(document.getElementById('layout-passo').value) || 0.05;
+        }
+
+        function equipamentoSelecionadoLayout() {
+            if (!layoutSelecao) return null;
+            return layoutSelecao.tipo === 'vaso' ? layoutVasos[layoutSelecao.indice] : layoutUnidades[layoutSelecao.indice];
+        }
+
+        function selecionarEquipamentoLayout(tipo, indice) {
+            const existe = tipo === 'vaso' ? layoutVasos[indice] : layoutUnidades[indice];
+            if (!existe) return;
+            layoutSelecao = { tipo, indice };
+            desenharLayout();
+        }
+
+        function atualizarPainelSelecaoLayout() {
+            const destino = document.getElementById('layout-selecao');
+            const equipamento = equipamentoSelecionadoLayout();
+            if (!equipamento) {
+                destino.innerHTML = '<div class="bg-slate-900/60 border border-slate-700 rounded p-2.5 text-[11px] text-slate-400">Selecione uma máquina, secadora, filtro ou vaso na planta ou na tabela para ajustar X/Y com precisão.</div>';
+                return;
+            }
+            const unidade = layoutSelecao.tipo === 'unidade';
+            const tag = unidade ? `U${String(equipamento.indice + 1).padStart(2, '0')} · ${equipamento.modelo.modelo}` : `${equipamento.id} · ${equipamento.nome}`;
+            destino.innerHTML = `
+                <div class="bg-slate-900/70 border border-cyan-800 rounded p-3 space-y-2">
+                    <div class="text-xs text-cyan-200 font-bold">Selecionado: ${tag}</div>
+                    <div class="flex flex-wrap items-end gap-2 text-[11px] text-slate-300">
+                        <label>X [m]<input type="number" min="0" step="${passoAjusteLayout()}" value="${equipamento.x.toFixed(3)}" onchange="atualizarCoordenadaSelecionada('x', this.value)" class="ml-1 w-24 bg-slate-950 border border-slate-700 rounded p-1.5 text-slate-200"></label>
+                        <label>Y [m]<input type="number" min="0" step="${passoAjusteLayout()}" value="${equipamento.y.toFixed(3)}" onchange="atualizarCoordenadaSelecionada('y', this.value)" class="ml-1 w-24 bg-slate-950 border border-slate-700 rounded p-1.5 text-slate-200"></label>
+                        ${unidade ? `<label>Rotação<select onchange="atualizarCoordenadaSelecionada('rotacao', this.value)" class="ml-1 bg-slate-950 border border-slate-700 rounded p-1.5 text-slate-200">${[0, 90, 180, 270].map(angulo => `<option value="${angulo}" ${equipamento.rotacao === angulo ? 'selected' : ''}>${angulo}°</option>`).join('')}</select></label>` : ''}
+                        <div class="flex items-center gap-1" aria-label="Mover selecionado">
+                            <button title="Mover para a esquerda" onclick="moverSelecaoLayout(-1, 0)" class="bg-slate-700 hover:bg-slate-600 px-2 py-1.5 rounded">←</button>
+                            <button title="Mover para cima" onclick="moverSelecaoLayout(0, 1)" class="bg-slate-700 hover:bg-slate-600 px-2 py-1.5 rounded">↑</button>
+                            <button title="Mover para baixo" onclick="moverSelecaoLayout(0, -1)" class="bg-slate-700 hover:bg-slate-600 px-2 py-1.5 rounded">↓</button>
+                            <button title="Mover para a direita" onclick="moverSelecaoLayout(1, 0)" class="bg-slate-700 hover:bg-slate-600 px-2 py-1.5 rounded">→</button>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function atualizarCoordenadaSelecionada(campo, valor) {
+            const equipamento = equipamentoSelecionadoLayout();
+            const numero = Number(valor);
+            if (!equipamento || !Number.isFinite(numero) || (campo !== 'rotacao' && numero < 0) || (campo === 'rotacao' && ![0, 90, 180, 270].includes(numero))) {
+                document.getElementById('layout-render-status').innerHTML = '<div class="bg-red-950/60 border border-red-700 text-red-300 rounded p-2">Coordenada ou rotação inválida. X/Y devem ser não negativos e a rotação deve ser múltipla de 90°.</div>';
+                desenharLayout();
+                return;
+            }
+            equipamento[campo] = numero;
+            document.getElementById('layout-render-status').innerHTML = '';
+            desenharLayout();
+        }
+
+        function moverSelecaoLayout(direcaoX, direcaoY, multiplicador = 1) {
+            const equipamento = equipamentoSelecionadoLayout();
+            if (!equipamento) return;
+            const passo = passoAjusteLayout() * multiplicador;
+            equipamento.x = Math.max(0, Math.round((equipamento.x + direcaoX * passo) * 1e6) / 1e6);
+            equipamento.y = Math.max(0, Math.round((equipamento.y + direcaoY * passo) * 1e6) / 1e6);
+            desenharLayout();
         }
 
         function desenharLayout() {
@@ -3011,9 +3851,9 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             document.getElementById('layout-alertas').innerHTML = colisoes.map(([a, b]) =>
                 `<div class="bg-red-950/60 border border-red-700 text-red-300 rounded p-2">Colisão ou afastamento insuficiente entre ${a.nome} e ${b.nome}.</div>`
             ).join('');
-            document.getElementById('layout-dimensoes').innerHTML = layoutUnidades.map(unidade => `
+            document.getElementById('layout-dimensoes').innerHTML = layoutUnidades.map((unidade, indice) => `
                 <tr>
-                    <td class="py-2 font-bold text-cyan-300">U${String(unidade.indice + 1).padStart(2, '0')}</td>
+                    <td class="py-2 font-bold text-cyan-300"><button onclick="selecionarEquipamentoLayout('unidade', ${indice})" class="underline">U${String(unidade.indice + 1).padStart(2, '0')}</button></td>
                     <td>${unidade.modelo.fabricante}<br><span class="text-slate-400">${unidade.modelo.modelo}</span></td>
                     <td>${unidade.comprimento.toFixed(3)} × ${unidade.largura.toFixed(3)} × ${unidade.altura.toFixed(3)}</td>
                     <td>${unidade.modelo.massa_kg ?? '—'}</td>
@@ -3021,17 +3861,21 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                     <td><a class="text-blue-400 underline" target="_blank" rel="noopener" href="${unidade.modelo.fonte_dimensoes_url || unidade.modelo.fonte_url}">dimensões</a></td>
                 </tr>
             `).join('');
-            document.getElementById('layout-vasos-dimensoes').innerHTML = layoutVasos.map((vaso, indice) => `
+            document.getElementById('layout-vasos-dimensoes').innerHTML = layoutVasos.map((vaso, indice) => {
+                const retangular = vaso.comprimento_m !== null && vaso.comprimento_m !== undefined || vaso.largura_m !== null && vaso.largura_m !== undefined;
+                const campos = retangular ? ['comprimento_m', 'largura_m', 'altura_m', 'volume_m3'] : ['diametro_m', null, 'altura_m', 'volume_m3'];
+                return `
                 <tr>
-                    <td class="py-2 font-bold text-violet-300">${vaso.id}</td>
+                    <td class="py-2 font-bold text-violet-300"><button onclick="selecionarEquipamentoLayout('vaso', ${indice})" class="underline">${vaso.id}</button></td>
                     <td>${vaso.nome}<br><span class="text-slate-400">${vaso.tipo}</span></td>
-                    ${['diametro_m', 'altura_m', 'volume_m3'].map(campo => `
-                        <td><input type="number" min="0.01" step="0.05" value="${vaso[campo] ?? ''}" ${campo === 'volume_m3' && vaso[campo] === null ? 'placeholder="—"' : ''} onchange="atualizarDimensaoVaso(${indice}, '${campo}', this.value)" class="w-24 bg-slate-900 border border-slate-700 rounded p-1.5 text-slate-200"></td>
+                    ${campos.map(campo => campo === null ? '<td class="text-slate-600">—</td>' : `
+                        <td><input type="number" min="0.01" step="0.05" value="${vaso[campo] ?? ''}" ${campo === 'volume_m3' && vaso[campo] === null ? 'placeholder="—" readonly' : ''} ${campo === 'volume_m3' && vaso.tipo === 'vaso_pulmao' ? 'readonly title="Edite o volume no painel Vasos pulmão da aba Frota"' : ''} onchange="atualizarDimensaoVaso(${indice}, '${campo}', this.value)" class="w-20 bg-slate-900 border border-slate-700 rounded p-1.5 text-slate-200 ${campo === 'volume_m3' ? 'opacity-70' : ''}"></td>
                     `).join('')}
-                    <td class="font-mono text-slate-300">${vaso.x.toFixed(2)}</td>
-                    <td class="font-mono text-slate-300">${vaso.y.toFixed(2)}</td>
-                </tr>
-            `).join('');
+                    <td><input type="number" min="0" step="${passoAjusteLayout()}" value="${vaso.x.toFixed(3)}" onchange="atualizarPosicaoVaso(${indice}, 'x', this.value)" class="w-20 bg-slate-900 border border-slate-700 rounded p-1.5 text-slate-200"></td>
+                    <td><input type="number" min="0" step="${passoAjusteLayout()}" value="${vaso.y.toFixed(3)}" onchange="atualizarPosicaoVaso(${indice}, 'y', this.value)" class="w-20 bg-slate-900 border border-slate-700 rounded p-1.5 text-slate-200"></td>
+                </tr>`;
+            }).join('');
+            atualizarPainelSelecaoLayout();
         }
 
         function atualizarDimensaoVaso(indice, campo, valor) {
@@ -3051,6 +3895,56 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             desenharLayout();
         }
 
+        function atualizarPosicaoVaso(indice, campo, valor) {
+            if (!layoutVasos[indice]) return;
+            layoutSelecao = { tipo: 'vaso', indice };
+            atualizarCoordenadaSelecionada(campo, valor);
+        }
+
+        function conexoesArLayout(yAr, yArSeco) {
+            const torres = layoutVasos.filter(vaso => ['torre_psa', 'secadora_tambor', 'secadora_refrigeracao'].includes(vaso.tipo));
+            const receptores = layoutVasos.filter(vaso => vaso.tipo === 'vaso_pulmao');
+            const secadoraComum = torres.some(vaso => vaso.trem === null || vaso.trem === undefined);
+            const vasoComum = receptores.some(vaso => vaso.trem === null || vaso.trem === undefined);
+            const conexoes = [];
+            const centroVaso = vaso => ({ x: vaso.x + dimensoesVasoLayout(vaso).comprimento / 2, y: vaso.y });
+            layoutUnidades.forEach(unidade => {
+                const dim = dimensoesUnidade(unidade);
+                const origem = { x: unidade.x + dim.comprimento / 2, y: unidade.y };
+                const dedicadas = torres.filter(vaso => vaso.trem === unidade.indice + 1);
+                if (dedicadas.length === 0) {
+                    conexoes.push({ origem, destino: { x: origem.x, y: yAr }, tipo: 'umido' });
+                } else {
+                    dedicadas.forEach(torre => conexoes.push({ origem, destino: centroVaso(torre), tipo: 'umido' }));
+                }
+            });
+            torres.forEach(torre => {
+                const origem = centroVaso(torre);
+                if (torre.trem === null || torre.trem === undefined) {
+                    conexoes.push({ origem, destino: { x: origem.x, y: yAr }, tipo: 'umido' });
+                    conexoes.push({ origem, destino: { x: origem.x, y: yArSeco }, tipo: 'seco' });
+                } else {
+                    const receptor = receptores.find(vaso => vaso.trem === torre.trem);
+                    conexoes.push({
+                        origem,
+                        destino: receptor ? centroVaso(receptor) : { x: origem.x, y: yArSeco },
+                        tipo: 'seco'
+                    });
+                }
+            });
+            receptores.forEach(vaso => {
+                const dedicada = torres.some(torre => torre.trem !== null && torre.trem === vaso.trem);
+                if (!dedicada) conexoes.push({ origem: centroVaso(vaso), destino: { x: centroVaso(vaso).x, y: yArSeco }, tipo: 'seco' });
+            });
+            layoutVasos.filter(vaso => vaso.tipo === 'filtro_pre').forEach(filtro => {
+                conexoes.push({ origem: centroVaso(filtro), destino: { x: centroVaso(filtro).x, y: yAr }, tipo: 'umido' });
+            });
+            layoutVasos.filter(vaso => ['filtro_pos', 'filtro_carvao'].includes(vaso.tipo)).forEach(filtro => {
+                conexoes.push({ origem: centroVaso(filtro), destino: { x: centroVaso(filtro).x, y: yArSeco }, tipo: 'seco' });
+            });
+            return { conexoes, secadoraComum, headerSeco: secadoraComum || vasoComum };
+        }
+
         function desenharUtilidadesPlanta(ctx, ox, oy, escala, largura, corredor) {
             const px = x => ox + x * escala;
             const py = y => oy - y * escala;
@@ -3068,15 +3962,23 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             const yAguaEntrada = yAr - 0.35;
             const yAguaRetorno = yAr - 0.70;
             const yArSeco = yAr - 1.05;
-            linha(0, yAr, largura, yAr, '#22d3ee', false, 3);
+            const ar = conexoesArLayout(yAr, yArSeco);
+            if (ar.secadoraComum) linha(0, yAr, largura, yAr, '#22d3ee', false, 3);
             linha(0, yAguaEntrada, largura, yAguaEntrada, '#38bdf8');
             linha(0, yAguaRetorno, largura, yAguaRetorno, '#2563eb', true);
-            linha(0, yArSeco, largura, yArSeco, '#67e8f9', true, 2);
+            if (ar.headerSeco) linha(0, yArSeco, largura, yArSeco, '#67e8f9', true, 2);
+            ar.conexoes.forEach(conexao => linha(
+                conexao.origem.x,
+                conexao.origem.y,
+                conexao.destino.x,
+                conexao.destino.y,
+                conexao.tipo === 'seco' ? '#67e8f9' : '#22d3ee',
+                conexao.tipo === 'seco',
+                1.4
+            ));
             layoutUnidades.forEach(unidade => {
                 const dim = dimensoesUnidade(unidade);
                 const cx = unidade.x + dim.comprimento / 2;
-                const cy = unidade.y + dim.largura / 2;
-                linha(cx, unidade.y, cx, yAr, '#22d3ee', false, 1.4);
                 linha(cx - 0.10, unidade.y, cx - 0.10, yAguaEntrada, '#38bdf8', false, 1.2);
                 linha(cx + 0.10, unidade.y, cx + 0.10, yAguaRetorno, '#2563eb', true, 1.2);
                 const x0 = unidade.x + 0.12 * dim.comprimento;
@@ -3091,26 +3993,19 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                 ctx.font = 'bold 8px sans-serif';
                 ctx.fillText('ÓLEO', px(x0), py(y1) - 3);
             });
-            layoutVasos.forEach(vaso => {
-                const cx = vaso.x + vaso.diametro_m / 2;
-                if (vaso.tipo === 'torre_psa') {
-                    linha(cx, vaso.y, cx, yAr, '#22d3ee', false, 1.4);
-                    linha(cx, vaso.y, cx, yArSeco, '#67e8f9', true, 1.4);
-                } else if (vaso.tipo === 'vaso_pulmao') {
-                    linha(cx, vaso.y, cx, yArSeco, '#67e8f9', true, 1.4);
-                } else {
-                    linha(cx, vaso.y, cx, yAr, '#22d3ee', false, 1.4);
-                }
-            });
             ctx.font = 'bold 10px sans-serif';
-            ctx.fillStyle = '#67e8f9';
-            ctx.fillText('AR COMPRIMIDO', px(0.05), py(yAr) + 15);
+            if (ar.secadoraComum) {
+                ctx.fillStyle = '#67e8f9';
+                ctx.fillText('AR ÚMIDO — COLETOR COMUM', px(0.05), py(yAr) + 15);
+            }
             ctx.fillStyle = '#7dd3fc';
             ctx.fillText('ÁGUA — ALIMENTAÇÃO', px(0.05), py(yAguaEntrada) + 14);
             ctx.fillStyle = '#60a5fa';
             ctx.fillText('ÁGUA — RETORNO', px(0.05), py(yAguaRetorno) + 14);
-            ctx.fillStyle = '#a5f3fc';
-            ctx.fillText('AR SECO → VASO PULMÃO', px(0.05), py(yArSeco) + 14);
+            if (ar.headerSeco) {
+                ctx.fillStyle = '#a5f3fc';
+                ctx.fillText('AR SECO — COLETOR COMUM', px(0.05), py(yArSeco) + 14);
+            }
         }
 
         function desenharPlanta() {
@@ -3124,7 +4019,7 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             const ox = 35, oy = h - 35 - margemUtilidades * escala;
             layoutPlantaTransform = { escala, ox, oy };
             ctx.clearRect(0, 0, w, h);
-            ctx.fillStyle = '#020617';
+            ctx.fillStyle = corCanvasFundo();
             ctx.fillRect(0, 0, w, h);
             ctx.strokeStyle = '#1e293b';
             ctx.lineWidth = 0.6;
@@ -3137,7 +4032,8 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             desenharUtilidadesPlanta(ctx, ox, oy, escala, limites.largura, corredor);
             const colisoes = colisoesLayout();
             const emColisao = new Set(colisoes.flat().map(equipamento => equipamento.chave));
-            layoutUnidades.forEach(unidade => {
+            layoutUnidades.forEach((unidade, indice) => {
+                const selecionado = layoutSelecao?.tipo === 'unidade' && layoutSelecao.indice === indice;
                 const dim = dimensoesUnidade(unidade);
                 const x = ox + unidade.x * escala;
                 const y = oy - (unidade.y + dim.largura) * escala;
@@ -3151,8 +4047,8 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                     ctx.setLineDash([]);
                 }
                 ctx.fillStyle = ajustarCor(corModelo(unidade.modelo), 0.55);
-                ctx.strokeStyle = emColisao.has(`U${unidade.indice}`) ? '#ef4444' : corModelo(unidade.modelo);
-                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = emColisao.has(`U${unidade.indice}`) ? '#ef4444' : selecionado ? '#f8fafc' : corModelo(unidade.modelo);
+                ctx.lineWidth = selecionado ? 3 : 1.5;
                 ctx.fillRect(x, y, largura, altura);
                 ctx.strokeRect(x, y, largura, altura);
                 ctx.fillStyle = '#f8fafc';
@@ -3163,30 +4059,55 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                 ctx.fillText(`${dim.comprimento.toFixed(2)} × ${dim.largura.toFixed(2)} m`, x + 5, y + altura - 7);
             });
             layoutVasos.forEach((vaso, indice) => {
-                const cx = ox + (vaso.x + vaso.diametro_m / 2) * escala;
-                const cy = oy - (vaso.y + vaso.diametro_m / 2) * escala;
-                const raio = vaso.diametro_m * escala / 2;
-                if (afastamento > 0) {
-                    ctx.strokeStyle = emColisao.has(`V${indice}`) ? '#ef4444' : '#64748b';
-                    ctx.setLineDash([5, 4]);
+                const dim = dimensoesVasoLayout(vaso);
+                const selecionado = layoutSelecao?.tipo === 'vaso' && layoutSelecao.indice === indice;
+                const emConflito = emColisao.has(`V${indice}`);
+                const cor = vaso.tipo.startsWith('filtro_') ? '#34d399' : vaso.tipo.startsWith('secadora_') ? '#22d3ee' : '#a78bfa';
+                const cx = ox + (vaso.x + dim.comprimento / 2) * escala;
+                const cy = oy - (vaso.y + dim.largura / 2) * escala;
+                if (dim.retangular) {
+                    const x = ox + vaso.x * escala;
+                    const y = oy - (vaso.y + dim.largura) * escala;
+                    const largura = dim.comprimento * escala;
+                    const altura = dim.largura * escala;
+                    if (afastamento > 0) {
+                        ctx.strokeStyle = emConflito ? '#ef4444' : '#64748b';
+                        ctx.setLineDash([5, 4]);
+                        ctx.strokeRect(x - afastamento * escala, y - afastamento * escala, largura + 2 * afastamento * escala, altura + 2 * afastamento * escala);
+                        ctx.setLineDash([]);
+                    }
+                    ctx.fillStyle = vaso.tipo.startsWith('filtro_') ? 'rgba(16, 185, 129, 0.42)' : 'rgba(8, 145, 178, 0.48)';
+                    ctx.strokeStyle = emConflito ? '#ef4444' : selecionado ? '#f8fafc' : cor;
+                    ctx.lineWidth = selecionado ? 3 : 2;
+                    ctx.fillRect(x, y, Math.max(5, largura), Math.max(5, altura));
+                    ctx.strokeRect(x, y, Math.max(5, largura), Math.max(5, altura));
+                } else {
+                    const raio = vaso.diametro_m * escala / 2;
+                    if (afastamento > 0) {
+                        ctx.strokeStyle = emConflito ? '#ef4444' : '#64748b';
+                        ctx.setLineDash([5, 4]);
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, raio + afastamento * escala, 0, 2 * Math.PI);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+                    ctx.fillStyle = 'rgba(139, 92, 246, 0.48)';
+                    ctx.strokeStyle = emConflito ? '#ef4444' : selecionado ? '#f8fafc' : cor;
+                    ctx.lineWidth = selecionado ? 3 : 2;
                     ctx.beginPath();
-                    ctx.arc(cx, cy, raio + afastamento * escala, 0, 2 * Math.PI);
+                    ctx.arc(cx, cy, Math.max(4, raio), 0, 2 * Math.PI);
+                    ctx.fill();
                     ctx.stroke();
-                    ctx.setLineDash([]);
                 }
-                ctx.fillStyle = 'rgba(139, 92, 246, 0.48)';
-                ctx.strokeStyle = emColisao.has(`V${indice}`) ? '#ef4444' : '#a78bfa';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.arc(cx, cy, Math.max(4, raio), 0, 2 * Math.PI);
-                ctx.fill();
-                ctx.stroke();
                 ctx.fillStyle = '#f8fafc';
                 ctx.textAlign = 'center';
                 ctx.font = 'bold 10px sans-serif';
                 ctx.fillText(vaso.id, cx, cy + 3);
-                ctx.font = '9px sans-serif';
-                ctx.fillText(`Ø${vaso.diametro_m.toFixed(2)} × H${vaso.altura_m.toFixed(2)} m`, cx, cy - Math.max(8, raio) - 7);
+                if (dim.comprimento >= 0.60) {
+                    ctx.font = '9px sans-serif';
+                    const cota = dim.retangular ? `${dim.comprimento.toFixed(2)} × ${dim.largura.toFixed(2)} × H${vaso.altura_m.toFixed(2)} m` : `Ø${vaso.diametro_m.toFixed(2)} × H${vaso.altura_m.toFixed(2)} m`;
+                    ctx.fillText(cota, cx, cy - Math.max(8, dim.largura * escala / 2) - 7);
+                }
                 ctx.textAlign = 'left';
             });
         }
@@ -3215,14 +4136,20 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             const yAguaEntrada = yAr - 0.35;
             const yAguaRetorno = yAr - 0.70;
             const yArSeco = yAr - 1.05;
-            linha([0, yAr, 0.04], [limites.largura, yAr, 0.04], '#22d3ee', false, 2.5);
+            const ar = conexoesArLayout(yAr, yArSeco);
+            if (ar.secadoraComum) linha([0, yAr, 0.04], [limites.largura, yAr, 0.04], '#22d3ee', false, 2.5);
             linha([0, yAguaEntrada, 0.04], [limites.largura, yAguaEntrada, 0.04], '#38bdf8');
             linha([0, yAguaRetorno, 0.04], [limites.largura, yAguaRetorno, 0.04], '#2563eb', true);
-            linha([0, yArSeco, 0.04], [limites.largura, yArSeco, 0.04], '#67e8f9', true, 2);
+            if (ar.headerSeco) linha([0, yArSeco, 0.04], [limites.largura, yArSeco, 0.04], '#67e8f9', true, 2);
+            ar.conexoes.forEach(conexao => linha(
+                [conexao.origem.x, conexao.origem.y, 0.05],
+                [conexao.destino.x, conexao.destino.y, 0.05],
+                conexao.tipo === 'seco' ? '#67e8f9' : '#22d3ee',
+                conexao.tipo === 'seco'
+            ));
             layoutUnidades.forEach(unidade => {
                 const dim = dimensoesUnidade(unidade);
                 const cx = unidade.x + dim.comprimento / 2;
-                linha([cx, unidade.y, 0.05], [cx, yAr, 0.05], '#22d3ee');
                 linha([cx - 0.10, unidade.y, 0.05], [cx - 0.10, yAguaEntrada, 0.05], '#38bdf8');
                 linha([cx + 0.10, unidade.y, 0.05], [cx + 0.10, yAguaRetorno, 0.05], '#2563eb', true);
                 const x0 = unidade.x + 0.12 * dim.comprimento;
@@ -3235,21 +4162,48 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                 linha([x1, y1, z], [x0, y1, z], '#f59e0b');
                 linha([x0, y1, z], [x0, y0, z], '#f59e0b');
             });
-            layoutVasos.forEach(vaso => {
-                const cx = vaso.x + vaso.diametro_m / 2;
-                if (vaso.tipo === 'torre_psa') {
-                    linha([cx, vaso.y, 0.05], [cx, yAr, 0.05], '#22d3ee');
-                    linha([cx, vaso.y, 0.05], [cx, yArSeco, 0.05], '#67e8f9', true);
-                } else if (vaso.tipo === 'vaso_pulmao') {
-                    linha([cx, vaso.y, 0.05], [cx, yArSeco, 0.05], '#67e8f9', true);
-                } else {
-                    linha([cx, vaso.y, 0.05], [cx, yAr, 0.05], '#22d3ee');
-                }
-            });
         }
 
-        function desenhar3d() {
-            const [canvas, ctx] = prepararCanvas('layout-3d');
+        function desenharBloco3d(ctx, x, y, comprimento, largura, altura, cor, etiqueta, centro, escala, w, h) {
+            const x0 = x, y0 = y, x1 = x + comprimento, y1 = y + largura;
+            const pontos = [
+                [x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0],
+                [x0, y0, altura], [x1, y0, altura], [x1, y1, altura], [x0, y1, altura]
+            ].map(p => projeto3d(p[0], p[1], p[2], centro, escala, w, h));
+            const faces = [
+                { ids: [0, 1, 5, 4], cor: ajustarCor(cor, 0.50) },
+                { ids: [1, 2, 6, 5], cor: ajustarCor(cor, 0.65) },
+                { ids: [2, 3, 7, 6], cor: ajustarCor(cor, 0.75) },
+                { ids: [3, 0, 4, 7], cor: ajustarCor(cor, 0.58) },
+                { ids: [4, 5, 6, 7], cor: ajustarCor(cor, 1.05) }
+            ];
+            faces.sort((a, b) => {
+                const da = a.ids.reduce((s, id) => s + pontos[id][2], 0) / a.ids.length;
+                const db = b.ids.reduce((s, id) => s + pontos[id][2], 0) / b.ids.length;
+                return da - db;
+            });
+            faces.forEach(face => {
+                ctx.beginPath();
+                face.ids.forEach((id, i) => i === 0 ? ctx.moveTo(pontos[id][0], pontos[id][1]) : ctx.lineTo(pontos[id][0], pontos[id][1]));
+                ctx.closePath();
+                ctx.fillStyle = face.cor;
+                ctx.fill();
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+            });
+            const topo = projeto3d((x0 + x1) / 2, (y0 + y1) / 2, altura + 0.08, centro, escala, w, h);
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(etiqueta, topo[0], topo[1]);
+            ctx.textAlign = 'left';
+        }
+
+        function desenhar3d(canvasDestino = null) {
+            const [canvas, ctx] = canvasDestino
+                ? [canvasDestino, canvasDestino.getContext('2d')]
+                : prepararCanvas('layout-3d');
             const w = canvas.width, h = canvas.height;
             const corredor = parseFloat(document.getElementById('layout-corredor').value) || 0;
             const limites = limitesLayoutAtual();
@@ -3259,7 +4213,7 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                 h / (limites.largura * 0.45 + limites.altura * 0.45 + limites.alturaMaxima + 1.5)
             ) * layoutZoom;
             ctx.clearRect(0, 0, w, h);
-            ctx.fillStyle = '#020617';
+            ctx.fillStyle = corCanvasFundo();
             ctx.fillRect(0, 0, w, h);
             ctx.strokeStyle = '#1e293b';
             ctx.lineWidth = 0.7;
@@ -3281,45 +4235,21 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             });
             ordenadas.forEach(unidade => {
                 const dim = dimensoesUnidade(unidade);
-                const x0 = unidade.x, y0 = unidade.y, x1 = unidade.x + dim.comprimento, y1 = unidade.y + dim.largura;
-                const pontos = [
-                    [x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0],
-                    [x0, y0, unidade.altura], [x1, y0, unidade.altura],
-                    [x1, y1, unidade.altura], [x0, y1, unidade.altura]
-                ].map(p => projeto3d(p[0], p[1], p[2], centro, escala, w, h));
-                const cor = corModelo(unidade.modelo);
-                const faces = [
-                    { ids: [0, 1, 5, 4], cor: ajustarCor(cor, 0.50) },
-                    { ids: [1, 2, 6, 5], cor: ajustarCor(cor, 0.65) },
-                    { ids: [2, 3, 7, 6], cor: ajustarCor(cor, 0.75) },
-                    { ids: [3, 0, 4, 7], cor: ajustarCor(cor, 0.58) },
-                    { ids: [4, 5, 6, 7], cor: ajustarCor(cor, 1.05) }
-                ];
-                faces.sort((a, b) => {
-                    const da = a.ids.reduce((s, id) => s + pontos[id][2], 0) / a.ids.length;
-                    const db = b.ids.reduce((s, id) => s + pontos[id][2], 0) / b.ids.length;
-                    return da - db;
-                });
-                faces.forEach(face => {
-                    ctx.beginPath();
-                    face.ids.forEach((id, i) => i === 0 ? ctx.moveTo(pontos[id][0], pontos[id][1]) : ctx.lineTo(pontos[id][0], pontos[id][1]));
-                    ctx.closePath();
-                    ctx.fillStyle = face.cor;
-                    ctx.fill();
-                    ctx.strokeStyle = '#0f172a';
-                    ctx.lineWidth = 0.8;
-                    ctx.stroke();
-                });
-                const topo = projeto3d((x0 + x1) / 2, (y0 + y1) / 2, unidade.altura + 0.08, centro, escala, w, h);
-                ctx.fillStyle = '#f8fafc';
-                ctx.font = 'bold 11px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(`U${String(unidade.indice + 1).padStart(2, '0')} · ${unidade.modelo.modelo}`, topo[0], topo[1]);
-                ctx.textAlign = 'left';
+                desenharBloco3d(
+                    ctx, unidade.x, unidade.y, dim.comprimento, dim.largura, unidade.altura,
+                    corModelo(unidade.modelo), `U${String(unidade.indice + 1).padStart(2, '0')} · ${unidade.modelo.modelo}`,
+                    centro, escala, w, h
+                );
             });
             layoutVasos.forEach(vaso => {
-                const cx = vaso.x + vaso.diametro_m / 2;
-                const cy = vaso.y + vaso.diametro_m / 2;
+                const dim = dimensoesVasoLayout(vaso);
+                if (dim.retangular) {
+                    const cor = vaso.tipo.startsWith('filtro_') ? '#34d399' : '#22d3ee';
+                    desenharBloco3d(ctx, vaso.x, vaso.y, dim.comprimento, dim.largura, vaso.altura_m, cor, vaso.id, centro, escala, w, h);
+                    return;
+                }
+                const cx = vaso.x + dim.comprimento / 2;
+                const cy = vaso.y + dim.largura / 2;
                 const raio = vaso.diametro_m / 2;
                 const segmentos = 14;
                 const base = [];
@@ -3371,27 +4301,36 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                 const py = (event.clientY - rect.top) * planta.height / rect.height;
                 const { escala, ox, oy } = layoutPlantaTransform;
                 const x = (px - ox) / escala, y = (oy - py) / escala;
+                layoutArrasto = null;
+                layoutSelecao = null;
                 for (let i = layoutUnidades.length - 1; i >= 0; i--) {
                     const unidade = layoutUnidades[i];
                     const dim = dimensoesUnidade(unidade);
                     if (x >= unidade.x && x <= unidade.x + dim.comprimento && y >= unidade.y && y <= unidade.y + dim.largura) {
-                        layoutArrasto = { indice: i, dx: x - unidade.x, dy: y - unidade.y };
-                        planta.setPointerCapture(event.pointerId);
+                        layoutArrasto = { tipo: 'unidade', indice: i, dx: x - unidade.x, dy: y - unidade.y };
+                        layoutSelecao = { tipo: 'unidade', indice: i };
                         break;
                     }
                 }
                 if (!layoutArrasto) {
                     for (let i = layoutVasos.length - 1; i >= 0; i--) {
                         const vaso = layoutVasos[i];
-                        const cx = vaso.x + vaso.diametro_m / 2;
-                        const cy = vaso.y + vaso.diametro_m / 2;
-                        if (Math.hypot(x - cx, y - cy) <= vaso.diametro_m / 2) {
+                        const dim = dimensoesVasoLayout(vaso);
+                        const cx = vaso.x + dim.comprimento / 2;
+                        const cy = vaso.y + dim.largura / 2;
+                        const atingiu = dim.retangular
+                            ? x >= vaso.x - 4 / escala && x <= vaso.x + dim.comprimento + 4 / escala && y >= vaso.y - 4 / escala && y <= vaso.y + dim.largura + 4 / escala
+                            : Math.hypot(x - cx, y - cy) <= Math.max(vaso.diametro_m / 2, 7 / escala);
+                        if (atingiu) {
                             layoutArrasto = { tipo: 'vaso', indice: i, dx: x - vaso.x, dy: y - vaso.y };
-                            planta.setPointerCapture(event.pointerId);
+                            layoutSelecao = { tipo: 'vaso', indice: i };
                             break;
                         }
                     }
                 }
+                if (layoutArrasto) planta.setPointerCapture(event.pointerId);
+                planta.focus({ preventScroll: true });
+                desenharLayout();
             });
             planta.addEventListener('pointermove', event => {
                 if (!layoutArrasto) return;
@@ -3402,12 +4341,26 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                 const equipamento = layoutArrasto.tipo === 'vaso'
                     ? layoutVasos[layoutArrasto.indice]
                     : layoutUnidades[layoutArrasto.indice];
-                equipamento.x = Math.max(0, (px - ox) / escala - layoutArrasto.dx);
-                equipamento.y = Math.max(0, (oy - py) / escala - layoutArrasto.dy);
+                let novoX = Math.max(0, (px - ox) / escala - layoutArrasto.dx);
+                let novoY = Math.max(0, (oy - py) / escala - layoutArrasto.dy);
+                if (document.getElementById('layout-encaixe').checked) {
+                    const passo = passoAjusteLayout();
+                    novoX = Math.round(novoX / passo) * passo;
+                    novoY = Math.round(novoY / passo) * passo;
+                }
+                equipamento.x = Math.max(0, Math.round(novoX * 1e6) / 1e6);
+                equipamento.y = Math.max(0, Math.round(novoY * 1e6) / 1e6);
                 desenharLayout();
             });
             planta.addEventListener('pointerup', () => { layoutArrasto = null; });
             planta.addEventListener('pointercancel', () => { layoutArrasto = null; });
+            planta.addEventListener('keydown', event => {
+                const direcoes = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+                const direcao = direcoes[event.key];
+                if (!direcao || !layoutSelecao) return;
+                event.preventDefault();
+                moverSelecaoLayout(direcao[0], direcao[1], event.shiftKey ? 10 : 1);
+            });
 
             const canvas3d = document.getElementById('layout-3d');
             canvas3d.addEventListener('pointerdown', event => {
@@ -3427,6 +4380,47 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                 layoutZoom = Math.max(0.45, Math.min(3.0, layoutZoom * (event.deltaY < 0 ? 1.1 : 0.9)));
                 desenhar3d();
             }, { passive: false });
+        }
+
+        async function renderizarModeloCompleto() {
+            const botao = document.getElementById('btn-renderizar-modelo');
+            const status = document.getElementById('layout-render-status');
+            botao.disabled = true;
+            botao.innerText = 'Renderizando modelo...';
+            try {
+                if (layoutUnidades.length === 0 && layoutVasos.length === 0) throw new Error('Configure ao menos um equipamento antes de renderizar.');
+                layoutZoom = 1.0;
+                desenharLayout();
+                const canvas = document.createElement('canvas');
+                canvas.width = 2400;
+                canvas.height = 1600;
+                desenhar3d(canvas);
+                const ctx = canvas.getContext('2d');
+                const nome = document.getElementById('frota-nome').value.trim() || 'Frota industrial';
+                ctx.fillStyle = corCanvasTexto();
+                ctx.font = 'bold 34px sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Layout completo — ${nome}`, 45, 55);
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '20px sans-serif';
+                ctx.fillText(`${layoutUnidades.length} compressores · ${layoutVasos.length} equipamentos de tratamento/armazenamento · envelopes preliminares em metros`, 45, 90);
+                ctx.fillText('Rotas esquemáticas; confirmar interfaces, afastamentos e acessos no projeto de detalhamento.', 45, 120);
+                const blob = await new Promise((resolve, reject) => canvas.toBlob(resultado => resultado ? resolve(resultado) : reject(new Error('Falha ao gerar o PNG.')), 'image/png'));
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `${nome.replace(/[^a-zA-Z0-9]+/g, '_') || 'layout_frota'}_modelo_completo.png`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                status.innerHTML = `<div class="bg-emerald-950/60 border border-emerald-700 text-emerald-300 rounded p-2">Modelo completo renderizado em PNG (2400 × 1600): ${layoutUnidades.length} compressores e ${layoutVasos.length} equipamentos de tratamento/armazenamento, com as utilidades visíveis.</div>`;
+            } catch (erro) {
+                status.innerHTML = `<div class="bg-red-950/60 border border-red-700 text-red-300 rounded p-2">${erro.message}</div>`;
+            } finally {
+                botao.disabled = false;
+                botao.innerText = 'Renderizar modelo completo (PNG)';
+            }
         }
 
         async function exportarLayoutDxf() {
@@ -3463,9 +4457,10 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             }
             frotasSalvasCache.forEach(frota => {
                 const total = frota.unidades.reduce((soma, unidade) => soma + unidade.quantidade, 0);
+                const ativos = frota.unidades.reduce((soma, unidade) => soma + (unidade.em_servico ?? unidade.quantidade), 0);
                 const option = document.createElement('option');
                 option.value = frota.id;
-                option.innerText = `${frota.nome} — ${total} unidade(s)`;
+                option.innerText = `${frota.nome} — ${ativos} de ${total} em serviço`;
                 select.appendChild(option);
             });
             if (composicaoId && frotasSalvasCache.some(frota => frota.id === composicaoId)) {
@@ -3477,16 +4472,51 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             composicaoId = frota.id;
             document.getElementById('frota-nome').value = frota.nome;
             document.getElementById('setpoint-header').value = frota.setpoint_bar;
+            document.getElementById('demanda-unidade').value = 'm3_min';
+            alterarUnidadeDemanda.unidade = 'm3_min';
             document.getElementById('demanda-header').value = frota.demanda_m3_min;
+            document.getElementById('demanda-pico-header').value = frota.demanda_pico_m3_min ?? '';
+            document.getElementById('qualidade-header').value = frota.qualidade_requerida || 'ISO 8573-1 Classe 0';
+            document.getElementById('pdp-requerido').value = frota.ponto_orvalho_requerido_c ?? -40;
+            document.getElementById('perdas-rede').value = frota.perdas_rede_percent ?? 0;
+            document.getElementById('margem-capacidade').value = frota.margem_capacidade_percent ?? 0;
+            document.getElementById('autonomia-reserva').value = frota.autonomia_reserva_s ?? 0;
+            document.getElementById('pressao-minima-rede').value = frota.pressao_minima_rede_bar ?? 7;
             document.getElementById('controle-header').checked = frota.controlador_comum;
             document.getElementById('retencao-header').checked = frota.retencao_individual;
             document.getElementById('isolamento-header').checked = frota.isolamento_individual;
             document.getElementById('protecao-header').checked = frota.protecao_individual;
+            const padrao = utilidadesPadraoLocal();
+            const utilidades = {
+                ...padrao,
+                ...(frota.utilidades || {}),
+                secadoras: { ...padrao.secadoras, ...(frota.utilidades?.secadoras || {}) },
+                filtros: { ...padrao.filtros, ...(frota.utilidades?.filtros || {}) },
+                vasos_pulmao: { ...padrao.vasos_pulmao, ...(frota.utilidades?.vasos_pulmao || {}) }
+            };
+            document.getElementById('secadoras-tecnologia').value = utilidades.secadoras.tecnologia;
+            atualizarModelosSecadoras();
+            document.getElementById('secadoras-modelo').value = utilidades.secadoras.modelo_id;
+            document.getElementById('secadoras-quantidade').value = utilidades.secadoras.quantidade;
+            document.getElementById('secadoras-capacidade').value = utilidades.secadoras.capacidade_unitaria_m3_min;
+            document.getElementById('secadoras-pdp').value = utilidades.secadoras.ponto_orvalho_c;
+            document.getElementById('secadoras-purga').value = utilidades.secadoras.purga_percentual;
+            document.getElementById('secadoras-distribuicao').value = utilidades.secadoras.distribuicao;
+            document.getElementById('filtros-modelo').value = utilidades.filtros.modelo_id;
+            document.getElementById('filtros-quantidade').value = utilidades.filtros.quantidade;
+            document.getElementById('filtros-distribuicao').value = utilidades.filtros.distribuicao;
+            document.getElementById('filtros-pre').checked = utilidades.filtros.pre_coalescente;
+            document.getElementById('filtros-pos').checked = utilidades.filtros.pos_particulas;
+            document.getElementById('filtros-carbono').checked = utilidades.filtros.carvao_ativado;
+            document.getElementById('vasos-quantidade').value = utilidades.vasos_pulmao.quantidade;
+            document.getElementById('vasos-volume').value = utilidades.vasos_pulmao.volume_unitario_m3;
+            document.getElementById('vasos-distribuicao').value = utilidades.vasos_pulmao.distribuicao;
             document.getElementById('editor-unidades').innerHTML = '';
-            frota.unidades.forEach(unidade => adicionarUnidadeEditor(unidade.modelo_id, unidade.quantidade, unidade.setpoint_bar));
+            frota.unidades.forEach(unidade => adicionarUnidadeEditor(unidade.modelo_id, unidade.quantidade, unidade.setpoint_bar, unidade.em_servico ?? unidade.quantidade));
             document.getElementById('validacao-header').innerHTML = '<div class="text-slate-400">Composição carregada para edição; a simulação ativa não foi alterada.</div>';
             layoutUnidades = [];
             layoutVasos = [];
+            layoutSelecao = null;
             atualizarGraficoComposicao();
             reconstruirLayout(frota);
         }
@@ -3502,10 +4532,29 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             layoutUnidades = [];
             layoutVasos = [];
             document.getElementById('frota-nome').value = 'Nova frota industrial';
+            const utilidades = utilidadesPadraoLocal();
+            document.getElementById('secadoras-tecnologia').value = utilidades.secadoras.tecnologia;
+            atualizarModelosSecadoras();
+            document.getElementById('secadoras-modelo').value = utilidades.secadoras.modelo_id;
+            document.getElementById('secadoras-quantidade').value = utilidades.secadoras.quantidade;
+            document.getElementById('secadoras-capacidade').value = utilidades.secadoras.capacidade_unitaria_m3_min;
+            document.getElementById('secadoras-pdp').value = utilidades.secadoras.ponto_orvalho_c;
+            document.getElementById('secadoras-purga').value = utilidades.secadoras.purga_percentual;
+            document.getElementById('secadoras-distribuicao').value = utilidades.secadoras.distribuicao;
+            document.getElementById('filtros-modelo').value = utilidades.filtros.modelo_id;
+            document.getElementById('filtros-quantidade').value = utilidades.filtros.quantidade;
+            document.getElementById('filtros-distribuicao').value = utilidades.filtros.distribuicao;
+            document.getElementById('filtros-pre').checked = utilidades.filtros.pre_coalescente;
+            document.getElementById('filtros-pos').checked = utilidades.filtros.pos_particulas;
+            document.getElementById('filtros-carbono').checked = utilidades.filtros.carvao_ativado;
+            document.getElementById('vasos-quantidade').value = utilidades.vasos_pulmao.quantidade;
+            document.getElementById('vasos-volume').value = utilidades.vasos_pulmao.volume_unitario_m3;
+            document.getElementById('vasos-distribuicao').value = utilidades.vasos_pulmao.distribuicao;
             document.getElementById('editor-unidades').innerHTML = '';
-            if (catalogoModelosComerciais.length > 0) adicionarUnidadeEditor(catalogoModelosComerciais[0].id, 1, 8.6);
+            if (catalogoModelosComerciais.length > 0) adicionarUnidadeEditor('atlas_zt75_vsd_10_4', 1, 8.6, 1);
             document.getElementById('validacao-header').innerHTML = '';
-            atualizarGraficoComposicao();
+            document.getElementById('dimensionamento-validado').innerHTML = '';
+            atualizarConfiguracaoUtilidades();
         }
 
         async function salvarComposicao(comoNova) {
@@ -3518,8 +4567,10 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             });
             const data = await r.json();
             if (data.validacao) exibirValidacao(data.validacao);
+            exibirDimensionamento(data.dimensionamento);
             if (data.salva) {
                 composicaoId = data.frota.id;
+                reconstruirLayout(data.frota);
                 await carregarFrotasSalvas();
                 document.getElementById('validacao-header').innerHTML += '<div class="text-emerald-300 font-bold">Frota salva e disponível para futuras edições.</div>';
             } else if (data.erro) {
@@ -3593,7 +4644,10 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
                             <h4 class="font-bold text-white text-base">${m.nome}</h4>
                             <div class="text-xs text-slate-400 font-mono">${m.maquina_id} · ${m.t_operacao_dias.toFixed(0)} dias de operação</div>
                         </div>
-                        <span class="text-xs px-2.5 py-1 rounded font-bold bg-slate-800 text-slate-200 border border-slate-700">${stTxt}</span>
+                        <div class="flex flex-col items-end gap-1">
+                            <span class="text-[10px] px-2 py-0.5 rounded font-bold ${m.em_servico ? 'bg-cyan-950 text-cyan-200 border border-cyan-700' : 'bg-slate-800 text-slate-300 border border-slate-600'}">${m.em_servico ? 'EM SERVIÇO' : 'RESERVA'}</span>
+                            <span class="text-xs px-2.5 py-1 rounded font-bold bg-slate-800 text-slate-200 border border-slate-700">${stTxt}</span>
+                        </div>
                     </div>
                     <div class="grid grid-cols-4 gap-3 my-3 text-xs font-mono bg-slate-900/80 p-3 rounded border border-slate-800">
                         <div><span class="text-slate-400 block">Health Index:</span><span class="font-bold text-sm" style="color:${hiCor};">${(m.hi * 100).toFixed(1)}%</span></div>
@@ -3993,23 +5047,20 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             });
         }
 
-        // Gerenciamento de Tema (Claro / Escuro / Auto)
         function setTheme(mode) {
             localStorage.setItem('theme_preference', mode);
-            ['light', 'dark', 'auto'].forEach(m => {
+            ['light', 'dark', 'soft-light', 'soft-dark', 'auto'].forEach(m => {
                 const btn = document.getElementById(`btn-theme-${m}`);
                 if (btn) btn.classList.toggle('active', m === mode);
             });
-
-            let isLight = false;
-            if (mode === 'light') {
-                isLight = true;
-            } else if (mode === 'auto') {
-                isLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-            }
-
-            document.documentElement.classList.toggle('theme-light', isLight);
+            const efetivo = mode === 'auto'
+                ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'soft-light' : 'soft-dark')
+                : mode;
+            document.documentElement.classList.toggle('theme-light', efetivo === 'light' || efetivo === 'soft-light');
+            document.documentElement.classList.toggle('theme-soft-light', efetivo === 'soft-light');
+            document.documentElement.classList.toggle('theme-soft-dark', efetivo === 'soft-dark');
             if (chartNos) carregarDashboard();
+            if (!document.getElementById('view-layout').classList.contains('hidden')) desenharLayout();
         }
 
         // Detecta preferência salva

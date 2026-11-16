@@ -3,9 +3,9 @@
 ## Organização geral
 
 - **Público:** operadores, técnicos de manutenção e profissionais em formação.
-- **Carga de conteúdo:** 17 horas (1020 minutos).
+- **Carga de conteúdo:** 17 horas e 10 minutos (1030 minutos).
 - **Pausas previstas:** 2 horas e 50 minutos (170 minutos), distribuídas em dezessete pausas de 10 minutos.
-- **Duração total:** 19 horas e 50 minutos (1190 minutos), em três encontros; o almoço não está computado.
+- **Duração total:** 20 horas (1200 minutos), em três encontros; o almoço não está computado.
 - **Finalidade pedagógica:** reconhecer a máquina completa, inspecionar componentes e construir diagnósticos preditivos fundamentados, com tempo para recuperação ativa, prática e revisão.
 - **Documentos sincronizados:** `Plano_de_Aula_Compressores.tex`, `apresentacao_treinamento_compressores.tex` e o Capítulo 30 de `compressores.tex`.
 - **Fontes compartilhadas por plano e slides:** agenda, pesos e gabarito em `treinamento_comum.tex`.
@@ -57,18 +57,18 @@ A última pausa pode ser usada como transição entre encontros quando ocorrerem
 
 A avaliação final não ocorre neste encontro. Cada participante registra uma dúvida e revisa seu mapa de componentes para a atividade espaçada seguinte.
 
-## Terceiro encontro — 340 min de conteúdo + 60 min de pausas
+## Terceiro encontro — 350 min de conteúdo + 60 min de pausas
 
 | Sequência | Conteúdo e ponto de parada | Conteúdo | Pausa após o bloco |
 |---|---|---:|---:|
 | 1 | **Revisão espaçada:** reconstruir os mapas sem consulta e corrigir | 30 min | 10 min |
 | 2 | **Oficina comercial:** reconhecimento, função, interfaces, inspeção e variáveis monitoráveis | 45 min | 10 min |
 | 3 | **Clínica de monitoramento preditivo:** quatro estações e discussão | 75 min | 10 min |
-| 4 | **Comparação de fabricantes:** projeto, operação, manutenção e seleção no header | 60 min | 10 min |
+| 4 | **Comparação de fabricantes:** projeto, operação, manutenção, filosofia “X de Y” e utilidades comuns ou por trem | 70 min | 10 min |
 | 5 | **Cadeia de evidências e prática avançada:** caso multicausal, defesa e revisão | 45 min | 10 min |
 | 6 | **Avaliação individual**, sem interrupção | 55 min | 10 min após a entrega |
 | 7 | **Correção, gabarito, síntese e continuidade** | 30 min | — |
-| **Total** | **5h40 de atividades e seis pausas** | **340 min** | **60 min** |
+| **Total** | **5h50 de atividades e seis pausas** | **350 min** | **60 min** |
 
 ## Preparação e condução
 
@@ -100,9 +100,11 @@ Não foi localizada, nesta seleção, fotografia HBR com licença livre verifica
 
 O arquivo `catalogo/compressores_comerciais.json` é compartilhado pelos aplicativos Python e Rust. Cada modelo registra fonte oficial, data de consulta, pressão, FAD, acionamento, controle, qualidade do ar e notas de manutenção.
 
-A prática deve incluir uma combinação compatível e uma rejeitada. Na versão Rust, o editor visual permite definir quantidade e setpoint por grupo de modelos, ver cada unidade ligada ao header e salvar composições nomeadas para recarregar e editar. Aplicar à simulação é uma ação separada de salvar ou carregar para editar. A validação verifica interseção de pressão, setpoint, demanda × FAD agregada, qualidade do ar, controle/sequenciamento, retenção, isolamento e proteções. A seleção altera identificação e capacidade das unidades simuladas, sem inferir geometria específica dos airends. A compatibilidade exibida é preliminar e didática, não liberação de engenharia.
+A prática deve incluir uma combinação compatível e uma rejeitada. Na versão Rust, o editor visual permite definir quantidade instalada, quantidade em serviço e setpoint por grupo de modelos, selecionar a filosofia **“X de Y”** e salvar composições nomeadas para recarregar e editar. Aplicar à simulação é uma ação separada de salvar ou carregar para editar. A validação verifica interseção de pressão, setpoint, demanda × FAD em serviço, qualidade do ar, controle/sequenciamento, retenção, isolamento e proteções. O resumo distingue FAD instalada e ativa, informa o mínimo necessário e identifica as reservas, que não acumulam horas nem dano enquanto paradas. A seleção altera identificação e capacidade das unidades simuladas, sem inferir geometria específica dos airends. A compatibilidade exibida é preliminar e didática, não liberação de engenharia.
 
-Na aba **Layout 2D/3D**, a prática continua com envelopes dimensionais documentados pelos fabricantes. O aluno pode usar o arranjo automático, arrastar máquinas e vasos na planta, girar e aproximar o 3D, alterar afastamentos, verificar colisões e área ocupada e exportar a planta em DXF, em metros. O vaso pulmão de 2 m³ e as duas torres PSA têm posição e dimensões editáveis e persistidas com a composição. A sequência de ar é compressores → coletor úmido → PSA-A/B em paralelo → coletor seco → vaso pulmão. Alimentação e retorno de água de resfriamento aparecem como coletores com ramais por máquina; a lubrificação é mostrada como circuito local de cada pacote, sem coletor de óleo compartilhado entre fabricantes. As posições fazem parte da composição salva. Os blocos e as rotas são estudo preliminar de alocação, não desenho de fabricação nem isométrico de tubulação; dimensões dos vasos, afastamentos, ventilação, extração de componentes, tubulações, carga do piso e acessos devem ser confirmados no manual da variante instalada, no projeto dos vasos e no CAD da estrutura real.
+**Prática de frota e utilidades (10 min):** usar duas unidades de 12,0 e uma de 11,9 m³/min, com demanda de 20,0 m³/min. Comparar **2 de 3** (24,0 m³/min ativos e uma reserva), **3 de 3** (35,9 m³/min ativos e sem reserva) e **1 de 3**, que deve ser rejeitado. Configurar duas secadoras comuns de 10,0 m³/min e observar que atendem à demanda, mas geram aviso por não cobrirem toda a FAD ativa. Depois configurar três secadoras por trem de 12,0 m³/min e três vasos de 1,5 m³, um por trem. Cada secadora PSA continua tendo duas torres alternadas. Salvar, recarregar e confirmar quantidades, capacidades, distribuição e estados operacionais.
+
+Na aba **Layout 2D/3D**, a prática continua com envelopes dimensionais documentados pelos fabricantes. O aluno pode usar o arranjo automático, arrastar máquinas e vasos na planta, girar e aproximar o 3D, alterar afastamentos, verificar colisões e área ocupada e exportar a planta em DXF, em metros. Quantidade, volume e distribuição dos vasos são configurados na aba Frota; diâmetros, alturas e posições são editáveis e persistidos. As interligações representam secadoras e vasos comuns ou dedicados a cada trem, sem criar coletores comuns quando a configuração é totalmente individual. Alimentação e retorno de água de resfriamento aparecem como coletores com ramais por máquina; a lubrificação é mostrada como circuito local de cada pacote, sem coletor de óleo compartilhado entre fabricantes. Os blocos e as rotas são estudo preliminar de alocação, não desenho de fabricação, P&ID ou isométrico de tubulação. Volume geométrico não define autonomia sem faixa de pressão e perfil de demanda; dimensões dos vasos, afastamentos, ventilação, extração de componentes, tubulações, carga do piso e acessos devem ser confirmados no manual da variante instalada, no projeto dos vasos e no CAD da estrutura real.
 
 ## Compilação
 
