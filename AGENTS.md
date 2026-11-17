@@ -37,6 +37,17 @@ CAD paramétrico de rotores de parafuso (`cad/pecas/`).
   fechar; commitar após o "sim" do autor. Mensagens em PT-BR no estilo
   conventional (`feat:`, `fix:`, `docs:`, `chore:`). **Push só com pedido
   explícito.**
+- **Backlogs só com trabalho aberto.** Ao implementar, fechar o item no arquivo
+  de origem com sua verificação. Ao concluir o bloco, transferir o registro para
+  `CHANGELOG.md` com ID, origem, data, verificação e commit; manter decisões em
+  aberto separadas de itens executáveis. Não reescrever os contextos cronológicos.
+- **Versão global SemVer.** `VERSION` é a referência legível da versão `vX.Y.Z`
+  de todo o repositório; `CHANGELOG.md` registra entregas em `Não lançado` até o
+  fechamento do marco. PATCH corrige/documenta, MINOR acrescenta bloco funcional
+  compatível e MAJOR introduz incompatibilidade. Em cada marco versionado,
+  sincronizar `VERSION`, `CHANGELOG.md`, `compressor2/Cargo.toml`, `Cargo.lock` e
+  a versão exposta pela API no mesmo commit. Criar tag anotada `vX.Y.Z` somente
+  após verificação e aprovação do autor na hora; push da tag só com pedido explícito.
 - **Certeza < 100% ⇒ procurar skill primeiro**; se não houver, buscar na
   Web / artigos técnicos especializados ANTES de construir, e registrar o
   aprendizado na skill especialista depois.

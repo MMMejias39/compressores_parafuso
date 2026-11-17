@@ -2194,3 +2194,12 @@ JavaScript; ajuste 0,05 m e rotação 90°; renderização inspecionada; salvar,
 recuperar posições/tecnologia/filtro e excluir a frota temporária; `frotas: []`
 ao final. Tema soft-light persistiu após recarga, com canvas e título contrastantes.
 BKA-01 está implementado no backlog de origem.
+
+
+## Histórico de entregas e versão global (17/11/2026)
+
+A pedido do autor, BKA-01 foi retirado do backlog ativo e migrado para `CHANGELOG.md` com sua verificação histórica e o commit `c3e2819`. `Backlog_aplicativo.md` fica somente com trabalho aberto; candidatos citados em relatórios antigos continuam exigindo verificação direta antes de entrar no backlog.
+
+O repositório passa a usar uma versão semântica global, iniciada em `2.0.0` no arquivo `VERSION`. Em cada marco, changelog, workspace/lockfile Cargo, API e tag `vX.Y.Z` devem corresponder ao mesmo commit. A versão de `/api/health`, antes fixa no código, passa a ser lida de `CARGO_PKG_VERSION`, com teste de API. Commit e tag continuam condicionados à aprovação do autor na hora; push, a pedido explícito.
+
+**Verificação:** `cargo test --workspace` com **88 testes aprovados** (70 `sim_core`, 12 app e 6 `rotor_design`). O novo teste chama `/api/health` e exige que a resposta coincida com `CARGO_PKG_VERSION` e com o `VERSION` da raiz. No servidor reconstruído, a chamada real respondeu `{"service":"Digital Twin Compressor2 (Rust Axum)","status":"ok","version":"2.0.0"}`; o servidor temporário foi encerrado. Permanecem os avisos preexistentes de `dt_dias` e do import `executar_ciclo_supervisorio_frota`. O `cargo fmt --check` encontra o baseline de formatação preexistente do workspace; apenas a linha nova foi formatada, sem reformatar os demais arquivos.

@@ -34,7 +34,7 @@ implementações de referência que a acompanham:
    mais o Modo Treinamento ativado pela barra lateral.
 5. **O aplicativo Rust 2.0** (`compressor2/`): reimplementação de alta
    performance (workspace Cargo, `sim_core` + servidor Axum/Tokio com SPA),
-   criada em 27/08/2026. 82 testes unitários e de API, conformidade WCAG 2.1 AA
+   criada em 27/08/2026. 88 testes unitários e de API, conformidade WCAG 2.1 AA
    auditada.
 
 Objetivo declarado: menor consumo energético, menor CO2eq e manutenção preditiva
@@ -58,6 +58,8 @@ arquivo chamado `teorias.*` nesta máquina.
 ├── CONTEXTO_app.md           # histórico cronológico do app
 ├── CONTEXTO_kimi.md          # este arquivo
 ├── README.md                 # entrada geral do repositório
+├── VERSION                   # versão semântica global do repositório
+├── CHANGELOG.md              # versões, correções entregues, verificações e commits
 ├── aplicativo/               # app Streamlit (Python)
 │   ├── app.py
 │   ├── compressor_sim/       # motor de cálculo + EKF/VAE/PIML/MPC/PSO
@@ -89,6 +91,13 @@ O autor (Marcelo Moreira Mejias) espera que a IA atue como **coautora técnica**
 - Verifique antes de declarar pronto: compile o `.tex`, rode os testes, abra o
   app no navegador quando for pertinente.
 - **Commits periódicos, mediante aprovação do autor na hora** (regra de 01/11/2026): propor o commit quando um bloco de trabalho verificado fechar; commitar após o 'sim' do autor. Mensagens em PT-BR, estilo conventional (feat:/fix:/docs:/chore:). **Push só com pedido explícito.**
+- **Backlogs e entregas separados.** Fechar o item na origem e, ao concluir o bloco,
+  migrar o registro para `CHANGELOG.md` com verificação e commit. Os backlogs ficam
+  somente com trabalho aberto; decisões pendentes têm seção própria.
+- **Versão global SemVer.** `VERSION`, changelog, manifestos/lockfile Cargo e API
+  devem indicar a mesma versão em cada marco. Grandes blocos compatíveis incrementam
+  MINOR; incompatibilidades, MAJOR; correções, PATCH. Tag anotada `vX.Y.Z` somente
+  após verificação e aprovação do autor na hora; push somente com pedido explícito.
 - Mantenha o diff mínimo e focado. Limpeza oportunista não é bem-vinda.
 - **Manter histórico e aprendizado nos `.md` com contextos especialistas** —
   qualquer IA futura deve poder continuar sem a sessão anterior. Achados e
@@ -134,7 +143,7 @@ redação genérica, são convenção de organização de arquivo):
 - Nomenclatura centralizada no início de cada volume (Volume II: distribuída
   também por capítulo desde 13/09/2026, via
   `scripts/gerar_nomenclatura_por_capitulo.py` — ver `CONTEXTO.md`,
-  "Backlog_edicao_completa.md" para o histórico do bug já corrigido nesse
+  "CHANGELOG.md" para o histórico do bug já corrigido nesse
   gerador).
 
 ### App Python (`aplicativo/`)
@@ -160,7 +169,7 @@ redação genérica, são convenção de organização de arquivo):
 
 ### App Rust (`compressor2/`)
 
-- `cargo test --workspace` (82 testes) e `cargo run --bin compressor2`
+- `cargo test --workspace` (88 testes) e `cargo run --bin compressor2`
   (servidor em `localhost:8080`).
 - Física espelhada do Python: `sistema.rs` e `sistema.py` devem concordar.
 
@@ -180,8 +189,8 @@ redação genérica, são convenção de organização de arquivo):
 ## 6. Estado atual (verificado em 13/09/2026, reverificado em 27/09/2026)
 
 ### Volume 0 — `Volume_0_Notacoes_e_Calculo.tex`
-- Criado em 12/09/2026; backlog por criticidade (`Backlog_volume0.md`)
-  implementado **8/8** no mesmo dia.
+- Criado em 12/09/2026; backlog por criticidade implementado **8/8** no mesmo
+  dia e arquivado em `CHANGELOG.md` em 17/11/2026.
 - 42 páginas, 10 capítulos, 36 equações, 7 figuras, 7 tabelas, 18 exercícios
   resolvidos. Compilação 3× com 0 erros, 0 overfulls, 0 referências
   indefinidas; varredura de auto-referência 0/36.
@@ -212,7 +221,7 @@ redação genérica, são convenção de organização de arquivo):
   "183 páginas, 227 equações" registrado desde 13/09 estava congelado — a
   contagem de páginas subiu porque um bug real no gerador de nomenclatura por
   capítulo impedia `compressores.tex` de compilar até 26/09/2026 (ver
-  `Backlog_edicao_completa.md`); a de equações porque já eram 228 desde
+  `CHANGELOG.md`); a de equações porque já eram 228 desde
   20/08/2026 e nenhuma sessão tinha notado a divergência. Novo salto de 196
   para 204 páginas, mesmo dia: Objetivos de Aprendizagem e Exercícios
   Resolvidos acrescentados aos nove capítulos da Parte II — ver CONTEXTO.md,
@@ -229,7 +238,7 @@ redação genérica, são convenção de organização de arquivo):
 - Todos os relatórios externos recebidos até hoje estão **encerrados**:
   `relatorio_diagramacao.md`, `dicas_kimi.md` (31/07 e 16/08),
   `dicas_COPILOT.md`, `Manus_parecer_final_compressores.md`,
-  `Backlog_kimi_compress.md` (13/13), `Backlog_edicao_completa.md` (bloqueio
+  `Backlog_kimi_compress.md` (13/13), `CHANGELOG.md` (bloqueio
   corrigido em 26/09/2026) e `Gemini_ajuste.pdf`.
   `melhorias_gemini.md` está majoritariamente vencido — ver o cabeçalho de
   status no próprio arquivo.
@@ -239,15 +248,15 @@ redação genérica, são convenção de organização de arquivo):
   VAE, PIML, MPC, PSO) mais três caminhos de identificação de $K$ (EKF
   aumentado, PIML inverso, Levenberg-Marquardt). Painel de Falhas cobre 10 dos
   59 mecanismos. `venv/` presente e operacional (110/110 verde em 02/11/2026).
-- **Rust 2.0**: 87 testes, 7 nós termodinâmicos, telemetria PI, supervisório de
+- **Rust 2.0**: 88 testes, 7 nós termodinâmicos, telemetria PI, supervisório de
   frota com composições salvas e filosofia “X de Y”, fluxo de projeto básico em
   seis fases, 14 compressores, 11 secadoras PSA/tambor/refrigeração e 7 filtros
   com fontes e manuais. Layout 2D/3D/DXF editável, PNG completo e paletas suaves
   persistentes. ASME VIII Div. 1.
 - Pendências do app: importador PI com indicadores fixos, VAE/PIML e EHI,
   discriminação multicausal sem validação abrangente, configuração PSA limitada
-  e IC 95% de RUL ausente no gráfico. Backlog visual concluído em
-  `Backlog_aplicativo.md`.
+  e IC 95% de RUL ausente no gráfico. A entrega visual BKA-01 foi arquivada em
+  `CHANGELOG.md`; `Backlog_aplicativo.md` contém apenas trabalho aberto.
 
 ### Pendências abertas nos livros (verificadas em 13/09/2026, reconferidas em 27/09/2026)
 1. `dicas_ollama.md` itens 2, 3, 4, 5 e 7 — ver o próprio arquivo, que traz
@@ -261,7 +270,8 @@ redação genérica, são convenção de organização de arquivo):
 
 ## 7. O que fazer ao retomar
 
-1. Ler `README.md`, `CONTEXTO.md` (fim) e `CONTEXTO_app.md` (fim).
+1. Ler `README.md`, `VERSION`, `CHANGELOG.md` (seção `Não lançado`),
+   `CONTEXTO.md` (fim), `CONTEXTO_app.md` (fim) e os backlogs ativos do domínio.
 2. Verificar `git status` e `git log --oneline -10` para saber o estado real —
    nunca confiar em hash ou contagem citada de memória em arquivo de contexto.
 3. Se for mexer nos livros: carregar a skill `redacao-tecnica` antes de
@@ -288,5 +298,5 @@ Antes de declarar uma tarefa concluída:
 
 ---
 
-*Última atualização: 15/11/2026 — estado conferido diretamente contra os
-arquivos do repositório, não contra registros anteriores.*
+*Última atualização: 17/11/2026 — fluxo de backlogs, histórico e versionamento
+global sincronizado com os arquivos do repositório.*

@@ -96,7 +96,7 @@ async fn health_handler() -> Json<serde_json::Value> {
     Json(serde_json::json!({
         "status": "ok",
         "service": "Digital Twin Compressor2 (Rust Axum)",
-        "version": "2.0.0"
+        "version": env!("CARGO_PKG_VERSION")
     }))
 }
 
@@ -635,6 +635,7 @@ mod tests {
             caminho_frotas: Arc::new(PathBuf::from(".tools/frotas-teste.json")),
         };
         Router::new()
+            .route("/api/health", get(health_handler))
             .route("/api/frota", get(frota_handler))
             .route("/api/frota/composicao", post(frota_composicao_handler))
             .route("/api/diagnostico/laboratorio", post(diagnostico_laboratorio_handler))
@@ -643,6 +644,20 @@ mod tests {
             .route("/api/trilha/modulos/:id/avaliar", post(trilha_avaliar_handler))
             .route("/api/trilha/progresso", post(trilha_progresso_handler))
             .with_state(state)
+    }
+
+    #[tokio::test]
+    async fn test_health_usa_versao_do_manifesto() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server.get("/api/health").await;
+        res.assert_status_ok();
+        let json = res.json::<serde_json::Value>();
+        assert_eq!(json["status"], "ok");
+        assert_eq!(json["version"], env!("CARGO_PKG_VERSION"));
+        assert_eq!(
+            env!("CARGO_PKG_VERSION"),
+            include_str!("../../../../VERSION").trim()
+        );
     }
 
     #[tokio::test]

@@ -4895,3 +4895,14 @@ O autor também pediu opções visuais menos contrastadas. `Backlog_aplicativo.m
 foi criado para o app e o item BKA-01 está implementado: temas Areia e Grafite,
 com preferência persistente e canvases/título do PNG adaptados. O bloco foi
 verificado com 87 testes Rust e uso real no Chrome, sem exceções JavaScript.
+
+
+## Backlogs ativos, histórico de correções e versão global (17/11/2026)
+
+A pedido do autor, os backlogs passaram a conter somente trabalho aberto. As entregas B0-01 a B0-08, as correções de conformidade do Volume 0 e o bloqueio da Edição Completa foram migrados para `CHANGELOG.md`, preservando datas, verificações históricas e commits. As decisões sobre `\clearpage` no Volume I e o nível das Partes no outline continuam abertas e separadas das entregas.
+
+Os registros cronológicos anteriores deste arquivo não foram reescritos. `dicas_backlog.md` e a skill `gestao-backlog` agora orientam fechar o item na origem, verificar o bloco e transferir sua entrega ao changelog.
+
+O autor escolheu versionamento semântico global `vX.Y.Z`. A linha de base é `2.0.0`, registrada em `VERSION`, sem inventar versões retroativas para commits antigos. Em cada marco, `VERSION`, changelog, manifestos/lockfile Cargo, API e tag devem ficar alinhados no mesmo commit. Commit e tag exigem autorização do autor na hora; push requer pedido explícito.
+
+**Verificação do bloco:** todos os IDs migrados foram localizados no changelog; as duas decisões permanecem abertas; `git diff --check` passou e `arquivos_apoio/` não foi alterado. A suíte Rust teve 88 testes aprovados. Nenhum `.tex` foi modificado, portanto não houve recompilação LaTeX neste bloco. O `cargo fmt --check` do workspace apresenta o baseline de formatação preexistente, que não foi reformatado por ser fora do escopo.

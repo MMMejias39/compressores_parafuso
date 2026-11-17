@@ -21,6 +21,8 @@ Este repositório reúne o ecossistema completo de engenharia, modelagem matemá
    - **Versão Rust 2.0 (`compressor2/`)**: Implementação industrial de alta performance em Rust (Axum + Vanilla JS/Tailwind/Chart.js). Servidor assíncrono nativo, tempo de resposta sub-milissegundo, conformidade visual **WCAG 2.1 AA** (auditoria automatizada via Chrome Headless), arquitetura dinâmica de trens de compressores, catálogo comercial com validação de compatibilidade no header, editor visual de frotas com quantidades instalada/ativa e setpoint por modelo, filosofia “X de Y”, dimensionamento da demanda, secadoras e vasos comuns ou por trem, composições salvas e editáveis, layout 2D/3D com envelopes dimensionais, vasos posicionáveis, redes esquemáticas de água/ar e lubrificação local e exportação DXF para CAD, 7 nós termodinâmicos, 26+ tags industriais OSIsoft PI, arena de treinamento de operadores com parecer causal, trilha didática com cinco módulos e dez questões, e conformidade estrutural com **ASME VIII Div. 1**.
    - **Versão Python (`aplicativo/`)**: Simulador analítico e exploratório em Python 3.10+ com interface Streamlit, catálogo comercial e validação de frota mista no header, servindo de protótipo de pesquisa e validação física das equações.
 
+**Versão e histórico.** A versão semântica global do repositório está em `VERSION`. O arquivo `CHANGELOG.md` reúne as correções e funcionalidades entregues, suas verificações e os commits de cada marco; os `Backlog_*.md` contêm apenas trabalho aberto. Os contextos cronológicos continuam em `CONTEXTO.md` e `CONTEXTO_app.md`.
+
 ---
 
 ## 🏭 Arquitetura do Sistema Físico e Nós Termodinâmicos
@@ -75,7 +77,7 @@ O simulador modela o trem contínuo de ar comprimido para instalações offshore
 # Navegar até o diretório do projeto Rust
 cd compressor2
 
-# Executar a suíte de 82 testes unitários e de API
+# Executar a suíte de 88 testes unitários e de API
 cargo test --workspace
 
 # Iniciar o servidor web
@@ -113,6 +115,9 @@ A aplicação conta com alternância de temas (**☀️ Claro**, **🌙 Escuro**
 ```
 Compressores/
 ├── README.md                      # Visão geral do ecossistema
+├── VERSION                        # Versão semântica global do repositório
+├── CHANGELOG.md                   # Entregas, verificações, commits e marcos de versão
+├── Backlog_*.md                   # Somente trabalho aberto e decisões pendentes
 ├── CONTEXTO.md                    # Fundamentação técnica e normas de engenharia (livro)
 ├── CONTEXTO_app.md                # Histórico cronológico de sessões de desenvolvimento (livro + interface)
 ├── Volume_0_Notacoes_e_Calculo.tex/.pdf  # Volume 0 — pré-requisitos matemáticos

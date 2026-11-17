@@ -28,9 +28,11 @@ de origem.
 3. **Item sem verificação não é item.** Cada item traz o comando que confirma
    que ele ainda está aberto, para que a próxima sessão (ou você mesmo, mais
    tarde) reconfirme em segundos sem reler todo o histórico.
-4. **Fechar o item no arquivo de origem.** Ao implementar, atualizar o status
-   *onde o item nasceu* — nunca só num changelog/contexto separado, sob pena
-   de as duas fontes divergirem.
+4. **Fechar na origem e arquivar no bloco verificado.** Ao implementar, atualizar
+   o status *onde o item nasceu* — nunca só num changelog/contexto separado. Ao
+   fechar o bloco, transferir o registro concluído para `CHANGELOG.md` com ID,
+   origem, data, verificação e commit. O backlog fica só com trabalho aberto, e
+   o changelog preserva a rastreabilidade da entrega.
 5. **Separar item executável de decisão em aberto.** "Implementar se
    possível" ou "avaliar viabilidade" não é um item de backlog — ou vira uma
    decisão fechada com o responsável, ou vai para uma lista de
@@ -84,9 +86,11 @@ o mesmo defeito uma vez em vez de duas.
    atual por verificação direta.
 6. "Implementar se possível" sem decisão — vira status congelado na sessão
    seguinte.
-7. Reescrever entradas antigas de um registro cronológico (changelog,
-   contexto) em vez de sempre acrescentar — o registro é a ferramenta de
-   auditoria do projeto; editar o passado destrói essa função.
+7. Reescrever entradas antigas de `CONTEXTO.md` ou `CONTEXTO_app.md` em vez de
+   sempre acrescentar — esses registros cronológicos são ferramentas de
+   auditoria; editar o passado destrói essa função. No `CHANGELOG.md`, mover
+   entregas de `Não lançado` para a versão no fechamento do marco é o fluxo
+   previsto, não reescrita do histórico já lançado.
 8. Declarar um item pronto sem rodar a verificação que o próprio item define.
 
 ## 5. Rotina barata de fim de sessão
@@ -95,7 +99,10 @@ o mesmo defeito uma vez em vez de duas.
 - Comparar contagens relevantes contra um baseline registrado (testes
   passando, warnings, métricas do projeto) — qualquer regressão nova é
   regressão até provado o contrário.
-- Atualizar o status dos itens tocados nos arquivos de origem.
+- Atualizar o status dos itens tocados nos arquivos de origem e, ao fechar o
+  bloco, transferir os concluídos para `CHANGELOG.md` com sua rastreabilidade.
+- Se o bloco formar um marco, alinhar `VERSION`, manifestos/lockfile Cargo,
+  changelog e tag global no mesmo commit, com aprovação do autor na hora.
 - Deixar o estado do repositório limpo ou explicado (nada persistido sem
   pedido explícito, se essa for a convenção do projeto).
 

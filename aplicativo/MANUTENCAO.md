@@ -15,9 +15,12 @@ ver `GUIA_CODIGO.md`.
 4. Verificar a UI (ver "Como verificar mudanças na UI" abaixo).
 5. Atualizar `CONTEXTO_app.md` com uma entrada nova (o que mudou, por quê,
    o que foi verificado) — nunca reescrever entradas antigas.
-6. Se a mudança também afetar o livro (nova equação, correção), replicar
+6. Fechar o item no backlog de origem e, ao concluir o bloco, transferir o
+   registro para `../CHANGELOG.md` com ID, verificação e commit. O backlog fica
+   apenas com trabalho aberto.
+7. Se a mudança também afetar o livro (nova equação, correção), replicar
    lá **também** — ver "Sincronia entre livro e app" abaixo.
-7. **Commits periódicos, mediante aprovação do autor na hora** (regra de 01/11/2026): propor o commit quando um bloco de trabalho verificado fechar; commitar após o 'sim' do autor. Mensagens em PT-BR, estilo conventional (feat:/fix:/docs:/chore:). **Push só com pedido explícito.**
+8. **Commits periódicos, mediante aprovação do autor na hora** (regra de 01/11/2026): propor o commit quando um bloco de trabalho verificado fechar; commitar após o 'sim' do autor. Mensagens em PT-BR, estilo conventional (feat:/fix:/docs:/chore:). Para um marco versionado, alinhar `../VERSION`, changelog, manifestos Cargo e tag global `vX.Y.Z`. **Push só com pedido explícito.**
 
 ## Como adicionar uma equação nova do livro
 

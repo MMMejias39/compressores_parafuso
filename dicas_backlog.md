@@ -68,8 +68,8 @@ lista. Ficam aqui só as restrições específicas de **backlog** (não de prosa
   (13 blocos `NOMENCLATURA-CAP` inseridos dentro do argumento do `\section`,
   por um regex do gerador que não tratava `\textbf{}` aninhado) — já
   corrigido no `.tex` e no próprio gerador
-  (`scripts/gerar_nomenclatura_por_capitulo.py`). Ver `Backlog_edicao_completa.md`
-  para o diagnóstico completo; nenhum backlog novo precisa mais desse passo 0.
+  (`scripts/gerar_nomenclatura_por_capitulo.py`). Ver `CHANGELOG.md` para o
+  diagnóstico arquivado; nenhum backlog novo precisa mais desse passo 0.
 
 ### 3.4 Fechamento de um item de livro
 
@@ -81,8 +81,10 @@ lista. Ficam aqui só as restrições específicas de **backlog** (não de prosa
 3. `pdftoppm` nas páginas alteradas — o log esteve limpo em todas as versões
    da capa; o defeito só aparecia no render.
 4. Varreduras de aspas + auto-referência.
-5. Status atualizado no `.md` de origem, e entrada no `CONTEXTO.md` se for
-   estrutural.
+5. Status atualizado no `.md` de origem; ao fechar o bloco, registro concluído
+   transferido ao `CHANGELOG.md` com ID, verificação e commit.
+6. Entrada nova no `CONTEXTO.md` se a mudança for estrutural, sem reescrever o
+   histórico anterior.
 
 ---
 
@@ -137,15 +139,18 @@ mede nada de verdade.**
 3. Suíte 100% verde.
 4. Verificação de UI (§4.3).
 5. Entrada nova no `CONTEXTO_app.md` (nunca reescrever entradas antigas).
-6. Sincronia com o livro: **app primeiro, livro depois**, registrando a ordem.
-7. **Commits periódicos, mediante aprovação do autor na hora** (regra de 01/11/2026): propor o commit quando um bloco de trabalho verificado fechar; commitar após o 'sim' do autor. Mensagens em PT-BR, estilo conventional (feat:/fix:/docs:/chore:). **Push só com pedido explícito.**
+6. Status atualizado no item de origem e, ao fechar o bloco, registro migrado ao
+   `CHANGELOG.md`; o backlog ativo não conserva o bloco concluído.
+7. Sincronia com o livro: **app primeiro, livro depois**, registrando a ordem.
+8. **Commits periódicos, mediante aprovação do autor na hora** (regra de 01/11/2026): propor o commit quando um bloco de trabalho verificado fechar; commitar após o 'sim' do autor. Mensagens em PT-BR, estilo conventional (feat:/fix:/docs:/chore:). Marcos globais também alinham `VERSION`, manifestos Cargo e tag `vX.Y.Z`. **Push só com pedido explícito.**
 
 ### 4.5 Fechamento de um item de código
 
 - `pytest` completo + contagem de casos.
 - UI verificada (AppTest ou navegador).
 - Se o livro também mudou: `pdflatex` 3× e contagens de baseline.
-- Status atualizado no `.md` de origem do item.
+- Status atualizado no `.md` de origem e entrega registrada no `CHANGELOG.md` ao
+  fechar o bloco.
 
 ---
 
@@ -174,7 +179,7 @@ skill `redacao-tecnica`, §7.
 
 ## 7. Exemplo aplicado
 
-**Livro** (padrão `Backlog_volume0.md`):
+**Livro** (template da skill `gestao-backlog`; entregas arquivadas em `CHANGELOG.md`):
 
 ```markdown
 ### BK-14 — Hierarquia de fidelidade (surrogate × alta fidelidade)
