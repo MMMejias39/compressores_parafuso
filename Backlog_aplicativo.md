@@ -6,7 +6,7 @@ As entregas concluídas são transferidas para `CHANGELOG.md`, com ID, origem, v
 
 ## Itens ativos
 
-Nenhum item aberto registrado neste arquivo em 18/11/2026. Candidatos mencionados em contextos ou relatórios antigos só entram aqui depois de verificação direta, conforme a skill `gestao-backlog`.
+Nenhum item aberto registrado neste arquivo em 19/11/2026. Candidatos mencionados em contextos ou relatórios antigos só entram aqui depois de verificação direta, conforme a skill `gestao-backlog`.
 
 ## Decisões em aberto
 
@@ -14,5 +14,6 @@ Nenhuma decisão registrada neste arquivo.
 
 ## Histórico
 
+- **BKA-03 — Ilustrações paramétricas realistas dos equipamentos:** implementado e verificado em 19/11/2026, com os 14 modelos, rotações, câmera e PNG real; migrado para `CHANGELOG.md`. Commit deste bloco: `feat: melhora realismo dos equipamentos no layout 3D`.
 - **BKA-02 — Importação offline genérica e EKF com observações reais:** implementado e verificado em 18/11/2026, incluindo API real e navegador; migrado para `CHANGELOG.md`. Commit deste bloco: `feat: importa telemetria offline e calcula EKF com observações reais`.
 - **BKA-01 — Paletas de trabalho com contraste suavizado:** implementado em 15/11/2026 e migrado para `CHANGELOG.md` em 17/11/2026; commit `c3e2819`.

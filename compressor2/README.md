@@ -135,11 +135,15 @@ quando autonomia e pressão mínima são informadas, a API calcula o volume tota
 balanço isotérmico explícito, sem margem adicional. Sem esses dados, apresenta
 somente volume geométrico.
 
-A planta e o 3D incluem todos os equipamentos. Vasos e torres usam cilindros;
-secadoras não PSA e filtros usam envelopes retangulares com dimensões do catálogo.
-Posições são ajustáveis por arrasto, coordenadas X/Y, botões e setas do teclado,
-com passo configurável, encaixe opcional e rotação de máquinas em múltiplos de 90°.
-O botão de renderização gera um PNG de 2400×1600 com todo o modelo e as utilidades.
+A planta e o 3D incluem todos os equipamentos. A axonométrica apresenta
+ilustrações paramétricas próprias: pacotes com skid, painéis, venezianas e
+controlador; vasos com cabeçotes arredondados e suportes; manifolds PSA;
+secadoras e filtros diferenciados por forma. Os envelopes continuam sendo os
+dados de catálogo; cores e detalhes são ilustrativos, não réplicas OEM nem
+posições documentadas de portas/bocais. Posições são ajustáveis por arrasto,
+coordenadas X/Y, botões e setas do teclado, com passo configurável, encaixe
+opcional e rotação de máquinas em múltiplos de 90°. O botão de renderização
+gera um PNG de 2400×1600 com todo o modelo e as utilidades.
 Há temas claro, escuro, Areia e Grafite suavizados, persistidos no navegador; o modo
 automático escolhe as variantes suaves conforme a preferência do sistema.
 

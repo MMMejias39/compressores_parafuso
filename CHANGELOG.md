@@ -6,6 +6,14 @@ A versão global do repositório está em `VERSION` e segue SemVer (`vX.Y.Z`). D
 
 ## Não lançado
 
+### BKA-03 — Ilustrações paramétricas realistas dos equipamentos
+
+- **Origem:** pedido do autor e `Backlog_aplicativo.md`.
+- **Entrega em 19/11/2026:** substituição dos blocos e cilindros simples da axonométrica por ilustrações próprias de pacotes industriais. Compressores receberam skid, carenagem, juntas de painel, venezianas, controlador e cores ilustrativas por fabricante; vasos e torres receberam cabeçotes arredondados, suportes e acabamento metálico; torres PSA têm manifolds; secadoras por refrigeração/tambor e filtros têm representações distintas. Envelopes, posições, rotações, colisões e DXF permanecem inalterados. Não foram copiadas fotos nem afirmadas posições OEM de portas ou bocais.
+- **Revisão externa calibrada:** Gemini Pro não respondeu por créditos esgotados. GLM 5.3 e Deepseek v4.1, via Ollama Cloud, revisaram o plano. Foram aceitas as recomendações convergentes de silhueta, diferenciação por forma, ordenação determinística e declaração dos limites. Não se adotaram sugestões incompatíveis com os dados, como vaso pulmão horizontal ou supressão das dimensões documentadas.
+- **Verificação:** `cargo test --workspace` com **102 testes aprovados**; `node --check` e `git diff --check` aprovados. Todos os 14 modelos foram renderizados no Chrome, com rotações 0/90/180/270° e câmera nos quatro quadrantes. A frota de três fabricantes e cinco acessórios ficou sem colisões e sem exceções JavaScript. O botão real exportou PNG 2400×1600, inspecionado junto com as capturas antes/depois nos temas claro e escuro; o contraste do subtítulo foi corrigido e reinspecionado.
+- **Commit:** este bloco, com a mensagem `feat: melhora realismo dos equipamentos no layout 3D`.
+
 ### BKA-02 — Importação offline genérica e EKF com observações reais
 
 - **Origem:** `Backlog_aplicativo.md`.

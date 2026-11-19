@@ -215,6 +215,14 @@ Em representação técnica:
   Git. Depois, conferir chamada, caption, licença, largura, referências e páginas
   subsequentes afetadas pela nova dimensão.
 
+### Aprendizado medido — Canvas axonométrico do app Rust (19/11/2026)
+
+- Separar envelope de ocupação/colisão da ilustração: detalhes visuais devem ficar dentro do envelope e não alterar DXF, posições ou validação.
+- Para pacotes rotacionados, mapear coordenadas locais para os quatro quadrantes antes da projeção; desenhar decalques somente nas duas faces verticais mais próximas e desempatar faces por identificador.
+- Vasos pulmão deste aplicativo são verticais; sugestões externas de torná-los horizontais contradizem os dados `Ø × H` e devem ser rejeitadas. PSA se distingue pelo par e pelo manifold, não apenas pela cor.
+- Painéis, bases, venezianas e suportes genéricos podem melhorar a leitura sem inventar anatomia interna. A UI e o PNG devem declarar que são ilustrações paramétricas, não réplicas OEM nem posições documentadas de portas/bocais.
+- Inspecionar o arquivo exportado além da tela: textos do PNG devem usar a cor de texto do tema; um subtítulo legível no Canvas escuro pode desaparecer no tema claro.
+
 ## 11. Verificação obrigatória antes de aceitar
 
 ### Conteúdo e engenharia

@@ -251,8 +251,9 @@ redação genérica, são convenção de organização de arquivo):
 - **Rust 2.0**: 102 testes, 7 nós termodinâmicos, telemetria PI, supervisório de
   frota com composições salvas e filosofia “X de Y”, fluxo de projeto básico em
   seis fases, 14 compressores, 11 secadoras PSA/tambor/refrigeração e 7 filtros
-  com fontes e manuais. Layout 2D/3D/DXF editável, PNG completo e paletas suaves
-  persistentes. ASME VIII Div. 1.
+  com fontes e manuais. Layout 2D/3D/DXF editável com ilustrações paramétricas
+  realistas dos pacotes e acessórios, PNG completo e paletas suaves persistentes.
+  ASME VIII Div. 1.
 - Pendências do app: VAE/PIML e EHI, discriminação multicausal sem validação
   abrangente, configuração PSA limitada e IC 95% de RUL ausente no gráfico.
   A importação offline BKA-02 usa CSV/JSON, aliases, unidades e observações
@@ -299,5 +300,5 @@ Antes de declarar uma tarefa concluída:
 
 ---
 
-*Última atualização: 18/11/2026 — importação offline BKA-02 verificada e
-arquivada; estado do aplicativo Rust sincronizado com os 102 testes atuais.*
+*Última atualização: 19/11/2026 — ilustrações paramétricas BKA-03 verificadas
+e arquivadas; estado do aplicativo Rust sincronizado com os 102 testes atuais.*

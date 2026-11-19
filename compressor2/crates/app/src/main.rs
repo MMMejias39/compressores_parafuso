@@ -1849,7 +1849,7 @@ async fn index_handler() -> Html<&'static str> {
             <div class="flex flex-wrap justify-between items-center gap-3">
                 <div>
                     <h2 class="text-lg font-bold text-white">Layout de alocação da frota</h2>
-                    <p class="text-xs text-slate-400">Envelopes dimensionais em metros, afastamentos editáveis, planta e visualização 3D. Os blocos são para estudo preliminar de ocupação, não modelos de fabricação.</p>
+                    <p class="text-xs text-slate-400">Envelopes dimensionais em metros, afastamentos editáveis, planta e visualização 3D. As ilustrações paramétricas usam detalhes visuais genéricos e cores ilustrativas; não são réplicas OEM nem modelos de fabricação.</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <button id="btn-renderizar-modelo" onclick="renderizarModeloCompleto()" class="bg-cyan-700 hover:bg-cyan-600 text-xs px-3 py-2 rounded font-bold text-white">Renderizar modelo completo (PNG)</button>
@@ -1894,7 +1894,7 @@ async fn index_handler() -> Html<&'static str> {
                 </div>
                 <div class="card p-4">
                     <div class="flex justify-between items-center mb-2">
-                        <h3 class="text-sm font-bold text-slate-200">Visualização 3D dos envelopes</h3>
+                        <h3 class="text-sm font-bold text-slate-200">Visualização 3D dos equipamentos</h3>
                         <span class="text-[11px] text-slate-400">Arraste para girar · roda do mouse para zoom</span>
                     </div>
                     <canvas id="layout-3d" class="w-full h-[520px] bg-slate-950 border border-slate-700 rounded cursor-grab"></canvas>
@@ -1906,7 +1906,7 @@ async fn index_handler() -> Html<&'static str> {
                 <span><b class="text-blue-500">- -</b> Água: retorno</span>
                 <span><b class="text-amber-400">□</b> Lubrificação local do pacote</span>
                 <span><b class="text-violet-400">○</b> Vasos e torres</span>
-                <span class="text-slate-400">Rotas esquemáticas; não são isométricos de tubulação.</span>
+                <span class="text-slate-400">Rotas esquemáticas; não são isométricos de tubulação. Detalhes e cores dos equipamentos são ilustrativos, sem localizar portas ou bocais do OEM.</span>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
                 <div id="layout-area" class="card p-4 text-slate-300"></div>
@@ -4557,40 +4557,265 @@ async fn index_handler() -> Html<&'static str> {
             });
         }
 
-        function desenharBloco3d(ctx, x, y, comprimento, largura, altura, cor, etiqueta, centro, escala, w, h) {
-            const x0 = x, y0 = y, x1 = x + comprimento, y1 = y + largura;
+        function estiloCompressor(modelo) {
+            if (modelo.fabricante.includes('Atlas')) return { corpo: '#8b9aa3', detalhe: '#2c6f88' };
+            if (modelo.fabricante.includes('Kaeser')) return { corpo: '#a3a59f', detalhe: '#b89a24' };
+            if (modelo.fabricante.includes('Ingersoll')) return { corpo: '#8b9296', detalhe: '#c06d2d' };
+            if (modelo.fabricante.includes('Gardner')) return { corpo: '#7e968a', detalhe: '#287054' };
+            return { corpo: corModelo(modelo), detalhe: ajustarCor(corModelo(modelo), 0.65) };
+        }
+
+        function pontoFace(pontos, u, v) {
+            const baixo = [pontos[0][0] + (pontos[1][0] - pontos[0][0]) * u, pontos[0][1] + (pontos[1][1] - pontos[0][1]) * u];
+            const alto = [pontos[3][0] + (pontos[2][0] - pontos[3][0]) * u, pontos[3][1] + (pontos[2][1] - pontos[3][1]) * u];
+            return [baixo[0] + (alto[0] - baixo[0]) * v, baixo[1] + (alto[1] - baixo[1]) * v];
+        }
+
+        function poligonoFace(ctx, pontos, coordenadas) {
+            ctx.beginPath();
+            coordenadas.forEach(([u, v], indice) => {
+                const ponto = pontoFace(pontos, u, v);
+                if (indice === 0) ctx.moveTo(ponto[0], ponto[1]);
+                else ctx.lineTo(ponto[0], ponto[1]);
+            });
+            ctx.closePath();
+        }
+
+        function desenharDetalheFace(ctx, pontos, estilo, tipo, indiceFace) {
+            if (tipo === 'base') return;
+            ctx.save();
+            poligonoFace(ctx, pontos, [[0, 0], [1, 0], [1, 1], [0, 1]]);
+            ctx.clip();
+            ctx.strokeStyle = ajustarCor(estilo.corpo, 0.58);
+            ctx.lineWidth = 0.75;
+            [0.34, 0.67].forEach(u => {
+                poligonoFace(ctx, pontos, [[u, 0.06], [u, 0.94]]);
+                ctx.stroke();
+            });
+            poligonoFace(ctx, pontos, [[0.04, 0.10], [0.96, 0.10]]);
+            ctx.stroke();
+            if (indiceFace % 2 === 0) {
+                ctx.fillStyle = ajustarCor(estilo.corpo, 0.52);
+                poligonoFace(ctx, pontos, [[0.10, 0.48], [0.46, 0.48], [0.46, 0.84], [0.10, 0.84]]);
+                ctx.fill();
+                ctx.strokeStyle = ajustarCor(estilo.corpo, 1.20);
+                ctx.lineWidth = 0.65;
+                for (let v = 0.51; v <= 0.82; v += 0.035) {
+                    poligonoFace(ctx, pontos, [[0.12, v], [0.44, v]]);
+                    ctx.stroke();
+                }
+            } else if (tipo === 'secadora_tambor') {
+                ctx.fillStyle = ajustarCor(estilo.corpo, 0.72);
+                ctx.strokeStyle = estilo.detalhe;
+                ctx.lineWidth = 1.4;
+                poligonoFace(ctx, pontos, Array.from({ length: 25 }, (_, i) => {
+                    const a = 2 * Math.PI * i / 24;
+                    return [0.52 + 0.25 * Math.cos(a), 0.53 + 0.30 * Math.sin(a)];
+                }));
+                ctx.fill();
+                ctx.stroke();
+            } else {
+                ctx.fillStyle = '#26343a';
+                poligonoFace(ctx, pontos, [[0.62, 0.50], [0.86, 0.50], [0.86, 0.76], [0.62, 0.76]]);
+                ctx.fill();
+                ctx.fillStyle = '#6fa5aa';
+                poligonoFace(ctx, pontos, [[0.65, 0.61], [0.83, 0.61], [0.83, 0.71], [0.65, 0.71]]);
+                ctx.fill();
+                ctx.fillStyle = '#b9c6c9';
+                [0.68, 0.75, 0.82].forEach(u => {
+                    poligonoFace(ctx, pontos, [[u - 0.012, 0.54], [u + 0.012, 0.54], [u + 0.012, 0.57], [u - 0.012, 0.57]]);
+                    ctx.fill();
+                });
+            }
+            ctx.fillStyle = estilo.detalhe;
+            poligonoFace(ctx, pontos, [[0.10, 0.87], [0.34, 0.87], [0.34, 0.93], [0.10, 0.93]]);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function desenharBloco3d(ctx, x, y, comprimento, largura, altura, cor, etiqueta, centro, escala, w, h, opcoes = {}) {
+            const rotacao = opcoes.rotacao || 0;
+            const z0 = opcoes.z0 || 0;
+            const z1 = opcoes.z1 ?? altura;
+            const tipo = opcoes.tipo || 'compressor';
+            const estilo = { corpo: cor, detalhe: opcoes.detalhe || ajustarCor(cor, 0.62) };
+            const mapear = (u, v, z) => {
+                let px, py;
+                if (rotacao === 90) { px = x + v * largura; py = y + (1 - u) * comprimento; }
+                else if (rotacao === 180) { px = x + (1 - u) * comprimento; py = y + (1 - v) * largura; }
+                else if (rotacao === 270) { px = x + (1 - v) * largura; py = y + u * comprimento; }
+                else { px = x + u * comprimento; py = y + v * largura; }
+                return projeto3d(px, py, z, centro, escala, w, h);
+            };
             const pontos = [
-                [x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0],
-                [x0, y0, altura], [x1, y0, altura], [x1, y1, altura], [x0, y1, altura]
-            ].map(p => projeto3d(p[0], p[1], p[2], centro, escala, w, h));
-            const faces = [
-                { ids: [0, 1, 5, 4], cor: ajustarCor(cor, 0.50) },
-                { ids: [1, 2, 6, 5], cor: ajustarCor(cor, 0.65) },
-                { ids: [2, 3, 7, 6], cor: ajustarCor(cor, 0.75) },
-                { ids: [3, 0, 4, 7], cor: ajustarCor(cor, 0.58) },
-                { ids: [4, 5, 6, 7], cor: ajustarCor(cor, 1.05) }
+                mapear(0, 0, z0), mapear(1, 0, z0), mapear(1, 1, z0), mapear(0, 1, z0),
+                mapear(0, 0, z1), mapear(1, 0, z1), mapear(1, 1, z1), mapear(0, 1, z1)
             ];
-            faces.sort((a, b) => {
+            const faces = [
+                { ids: [0, 1, 5, 4], cor: ajustarCor(cor, 0.64), indice: 0, vertical: true },
+                { ids: [1, 2, 6, 5], cor: ajustarCor(cor, 0.76), indice: 1, vertical: true },
+                { ids: [2, 3, 7, 6], cor: ajustarCor(cor, 0.86), indice: 2, vertical: true },
+                { ids: [3, 0, 4, 7], cor: ajustarCor(cor, 0.70), indice: 3, vertical: true },
+                { ids: [4, 5, 6, 7], cor: ajustarCor(cor, 1.08), indice: 4, vertical: false }
+            ];
+            const verticais = faces.filter(face => face.vertical).sort((a, b) => {
                 const da = a.ids.reduce((s, id) => s + pontos[id][2], 0) / a.ids.length;
                 const db = b.ids.reduce((s, id) => s + pontos[id][2], 0) / b.ids.length;
                 return da - db;
             });
+            verticais.forEach((face, indice) => { face.detalhar = indice >= 2; });
+            faces.sort((a, b) => {
+                const da = a.ids.reduce((s, id) => s + pontos[id][2], 0) / a.ids.length;
+                const db = b.ids.reduce((s, id) => s + pontos[id][2], 0) / b.ids.length;
+                return da - db || a.indice - b.indice;
+            });
             faces.forEach(face => {
+                const projetados = face.ids.map(id => pontos[id]);
                 ctx.beginPath();
-                face.ids.forEach((id, i) => i === 0 ? ctx.moveTo(pontos[id][0], pontos[id][1]) : ctx.lineTo(pontos[id][0], pontos[id][1]));
+                projetados.forEach((ponto, indice) => indice === 0 ? ctx.moveTo(ponto[0], ponto[1]) : ctx.lineTo(ponto[0], ponto[1]));
                 ctx.closePath();
                 ctx.fillStyle = face.cor;
                 ctx.fill();
-                ctx.strokeStyle = '#0f172a';
+                ctx.strokeStyle = ajustarCor(cor, 0.48);
                 ctx.lineWidth = 0.8;
                 ctx.stroke();
+                if (face.detalhar) desenharDetalheFace(ctx, projetados, estilo, tipo, face.indice);
+                if (!face.vertical && tipo !== 'base') {
+                    ctx.strokeStyle = ajustarCor(cor, 0.72);
+                    ctx.lineWidth = 0.8;
+                    poligonoFace(ctx, projetados, [[0.06, 0.08], [0.94, 0.08], [0.94, 0.92], [0.06, 0.92]]);
+                    ctx.stroke();
+                    if (tipo === 'secadora_refrigeracao') {
+                        [0.30, 0.70].forEach(centroFan => {
+                            ctx.fillStyle = ajustarCor(cor, 0.62);
+                            ctx.strokeStyle = estilo.detalhe;
+                            poligonoFace(ctx, projetados, Array.from({ length: 25 }, (_, i) => {
+                                const a = 2 * Math.PI * i / 24;
+                                return [centroFan + 0.13 * Math.cos(a), 0.50 + 0.28 * Math.sin(a)];
+                            }));
+                            ctx.fill();
+                            ctx.stroke();
+                        });
+                    }
+                }
             });
-            const topo = projeto3d((x0 + x1) / 2, (y0 + y1) / 2, altura + 0.08, centro, escala, w, h);
-            ctx.fillStyle = '#f8fafc';
-            ctx.font = 'bold 11px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(etiqueta, topo[0], topo[1]);
-            ctx.textAlign = 'left';
+            if (etiqueta) {
+                const topo = mapear(0.5, 0.5, altura + 0.08);
+                ctx.font = `bold ${Math.max(8, Math.min(12, escala * 0.12))}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = corCanvasFundo();
+                ctx.strokeText(etiqueta, topo[0], topo[1]);
+                ctx.fillStyle = corCanvasTexto();
+                ctx.fillText(etiqueta, topo[0], topo[1]);
+                ctx.textAlign = 'left';
+            }
+        }
+
+        function desenharVasoIndustrial3d(ctx, vaso, dim, centro, escala, w, h) {
+            const filtro = vaso.tipo.startsWith('filtro_');
+            const cx = vaso.x + dim.comprimento / 2;
+            const cy = vaso.y + dim.largura / 2;
+            const raio = filtro ? Math.min(dim.comprimento, dim.largura) * 0.42 : vaso.diametro_m / 2;
+            const altura = vaso.altura_m;
+            const cor = filtro ? '#82928f' : vaso.tipo === 'torre_psa' ? '#9daeb5' : '#8199a6';
+            const cabeca = Math.min(raio * 0.55, altura * 0.10);
+            const apoio = filtro ? 0 : Math.min(altura * 0.10, 0.22);
+            const aneis = filtro
+                ? [{ z: altura * 0.03, r: 0.72 }, { z: altura * 0.09, r: 1 }, { z: altura * 0.73, r: 1 }]
+                : [
+                    { z: apoio, r: 0.38 }, { z: apoio + cabeca * 0.55, r: 0.84 },
+                    { z: apoio + cabeca, r: 1 }, { z: altura - cabeca, r: 1 },
+                    { z: altura - cabeca * 0.42, r: 0.82 }, { z: altura - cabeca * 0.08, r: 0.20 }
+                ];
+            if (!filtro) {
+                for (let i = 0; i < 4; i++) {
+                    const a = Math.PI / 4 + i * Math.PI / 2;
+                    const lado = Math.max(0.035, raio * 0.16);
+                    const x = cx + Math.cos(a) * raio * 0.62 - lado / 2;
+                    const y = cy + Math.sin(a) * raio * 0.62 - lado / 2;
+                    desenharBloco3d(ctx, x, y, lado, lado, apoio + cabeca * 0.65, '#3e4a50', '', centro, escala, w, h, { z0: 0, z1: apoio + cabeca * 0.65, tipo: 'base' });
+                }
+            }
+            const segmentos = 24;
+            const pontos = aneis.map(anel => Array.from({ length: segmentos }, (_, i) => {
+                const a = 2 * Math.PI * i / segmentos;
+                return projeto3d(cx + raio * anel.r * Math.cos(a), cy + raio * anel.r * Math.sin(a), anel.z, centro, escala, w, h);
+            }));
+            const faces = [];
+            for (let nivel = 0; nivel < aneis.length - 1; nivel++) {
+                for (let i = 0; i < segmentos; i++) {
+                    const j = (i + 1) % segmentos;
+                    const ids = [i, j, segmentos + j, segmentos + i];
+                    const projetados = [pontos[nivel][i], pontos[nivel][j], pontos[nivel + 1][j], pontos[nivel + 1][i]];
+                    const profundidade = projetados.reduce((s, p) => s + p[2], 0) / 4;
+                    const luz = 0.64 + 0.30 * (0.5 + 0.5 * Math.cos(2 * Math.PI * (i + 0.5) / segmentos - layoutYaw));
+                    faces.push({ projetados, profundidade, cor: ajustarCor(cor, luz), chave: `${nivel}-${i}` });
+                }
+            }
+            faces.sort((a, b) => a.profundidade - b.profundidade || a.chave.localeCompare(b.chave));
+            faces.forEach(face => {
+                ctx.beginPath();
+                face.projetados.forEach((ponto, indice) => indice === 0 ? ctx.moveTo(ponto[0], ponto[1]) : ctx.lineTo(ponto[0], ponto[1]));
+                ctx.closePath();
+                ctx.fillStyle = face.cor;
+                ctx.fill();
+                ctx.strokeStyle = ajustarCor(cor, 0.62);
+                ctx.lineWidth = 0.35;
+                ctx.stroke();
+            });
+            const topo = pontos[pontos.length - 1];
+            ctx.beginPath();
+            topo.forEach((ponto, indice) => indice === 0 ? ctx.moveTo(ponto[0], ponto[1]) : ctx.lineTo(ponto[0], ponto[1]));
+            ctx.closePath();
+            ctx.fillStyle = ajustarCor(cor, 1.08);
+            ctx.fill();
+            ctx.strokeStyle = ajustarCor(cor, 0.65);
+            ctx.stroke();
+            if (!filtro) {
+                const bocal0 = projeto3d(cx, cy, altura - cabeca * 0.08, centro, escala, w, h);
+                const bocal1 = projeto3d(cx, cy, altura, centro, escala, w, h);
+                ctx.strokeStyle = '#55666e';
+                ctx.lineWidth = Math.max(1.5, raio * escala * 0.10);
+                ctx.beginPath(); ctx.moveTo(bocal0[0], bocal0[1]); ctx.lineTo(bocal1[0], bocal1[1]); ctx.stroke();
+            }
+            if (vaso.id) {
+                const etiqueta = projeto3d(cx, cy, altura + 0.10, centro, escala, w, h);
+                ctx.font = `bold ${Math.max(8, Math.min(11, escala * 0.11))}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = corCanvasFundo();
+                ctx.strokeText(vaso.id, etiqueta[0], etiqueta[1]);
+                ctx.fillStyle = corCanvasTexto();
+                ctx.fillText(vaso.id, etiqueta[0], etiqueta[1]);
+                ctx.textAlign = 'left';
+            }
+        }
+
+        function desenharFiltroIndustrial3d(ctx, vaso, dim, centro, escala, w, h) {
+            desenharVasoIndustrial3d(ctx, vaso, dim, centro, escala, w, h);
+            desenharBloco3d(ctx, vaso.x, vaso.y, dim.comprimento, dim.largura, vaso.altura_m, '#65777b', vaso.id, centro, escala, w, h, {
+                z0: vaso.altura_m * 0.70, z1: vaso.altura_m, tipo: 'base'
+            });
+        }
+
+        function desenharManifoldsPsa3d(ctx, centro, escala, w, h) {
+            const torres = layoutVasos.filter(vaso => vaso.tipo === 'torre_psa');
+            torres.filter(vaso => vaso.id.endsWith('-A')).forEach(primeira => {
+                const segunda = torres.find(vaso => vaso.id === `${primeira.id.slice(0, -1)}B` && vaso.trem === primeira.trem);
+                if (!segunda) return;
+                const altura = Math.min(primeira.altura_m, segunda.altura_m);
+                [0.22, 0.84].forEach(fracao => {
+                    const a = projeto3d(primeira.x + primeira.diametro_m / 2, primeira.y + primeira.diametro_m / 2, altura * fracao, centro, escala, w, h);
+                    const b = projeto3d(segunda.x + segunda.diametro_m / 2, segunda.y + segunda.diametro_m / 2, altura * fracao, centro, escala, w, h);
+                    ctx.strokeStyle = '#42535b';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+                    ctx.strokeStyle = '#9aabb2';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(a[0], a[1] - 1); ctx.lineTo(b[0], b[1] - 1); ctx.stroke();
+                });
+            });
         }
 
         function desenhar3d(canvasDestino = null) {
@@ -4627,60 +4852,39 @@ async fn index_handler() -> Html<&'static str> {
                 return da - db;
             });
             ordenadas.forEach(unidade => {
-                const dim = dimensoesUnidade(unidade);
-                desenharBloco3d(
-                    ctx, unidade.x, unidade.y, dim.comprimento, dim.largura, unidade.altura,
-                    corModelo(unidade.modelo), `U${String(unidade.indice + 1).padStart(2, '0')} · ${unidade.modelo.modelo}`,
-                    centro, escala, w, h
-                );
+                const estilo = estiloCompressor(unidade.modelo);
+                const base = Math.min(0.14, unidade.altura * 0.07);
+                const etiqueta = `U${String(unidade.indice + 1).padStart(2, '0')} · ${unidade.modelo.modelo}`;
+                desenharBloco3d(ctx, unidade.x, unidade.y, unidade.comprimento, unidade.largura, base, '#35434a', '', centro, escala, w, h, {
+                    z0: 0, z1: base, rotacao: unidade.rotacao, tipo: 'base'
+                });
+                desenharBloco3d(ctx, unidade.x, unidade.y, unidade.comprimento, unidade.largura, unidade.altura, estilo.corpo, etiqueta, centro, escala, w, h, {
+                    z0: base, z1: unidade.altura, rotacao: unidade.rotacao, detalhe: estilo.detalhe, tipo: 'compressor'
+                });
             });
-            layoutVasos.forEach(vaso => {
+            desenharManifoldsPsa3d(ctx, centro, escala, w, h);
+            const ordenadasVasos = [...layoutVasos].sort((a, b) => {
+                const da = projeto3d(a.x, a.y, 0, centro, escala, w, h)[2];
+                const db = projeto3d(b.x, b.y, 0, centro, escala, w, h)[2];
+                return da - db || a.id.localeCompare(b.id);
+            });
+            ordenadasVasos.forEach(vaso => {
                 const dim = dimensoesVasoLayout(vaso);
-                if (dim.retangular) {
-                    const cor = vaso.tipo.startsWith('filtro_') ? '#34d399' : '#22d3ee';
-                    desenharBloco3d(ctx, vaso.x, vaso.y, dim.comprimento, dim.largura, vaso.altura_m, cor, vaso.id, centro, escala, w, h);
+                if (dim.retangular && vaso.tipo.startsWith('filtro_')) {
+                    desenharFiltroIndustrial3d(ctx, vaso, dim, centro, escala, w, h);
                     return;
                 }
-                const cx = vaso.x + dim.comprimento / 2;
-                const cy = vaso.y + dim.largura / 2;
-                const raio = vaso.diametro_m / 2;
-                const segmentos = 14;
-                const base = [];
-                const topo = [];
-                for (let i = 0; i < segmentos; i++) {
-                    const angulo = 2 * Math.PI * i / segmentos;
-                    const x = cx + raio * Math.cos(angulo);
-                    const y = cy + raio * Math.sin(angulo);
-                    base.push(projeto3d(x, y, 0, centro, escala, w, h));
-                    topo.push(projeto3d(x, y, vaso.altura_m, centro, escala, w, h));
+                if (dim.retangular) {
+                    const cor = vaso.tipo === 'secadora_refrigeracao' ? '#8b9fa3' : '#829b96';
+                    const detalhe = vaso.tipo === 'secadora_refrigeracao' ? '#316475' : '#356d5c';
+                    const base = Math.min(0.10, vaso.altura_m * 0.06);
+                    desenharBloco3d(ctx, vaso.x, vaso.y, dim.comprimento, dim.largura, base, '#35434a', '', centro, escala, w, h, { z0: 0, z1: base, tipo: 'base' });
+                    desenharBloco3d(ctx, vaso.x, vaso.y, dim.comprimento, dim.largura, vaso.altura_m, cor, vaso.id, centro, escala, w, h, {
+                        z0: base, z1: vaso.altura_m, detalhe, tipo: vaso.tipo
+                    });
+                    return;
                 }
-                for (let i = 0; i < segmentos; i++) {
-                    const j = (i + 1) % segmentos;
-                    ctx.beginPath();
-                    ctx.moveTo(base[i][0], base[i][1]);
-                    ctx.lineTo(base[j][0], base[j][1]);
-                    ctx.lineTo(topo[j][0], topo[j][1]);
-                    ctx.lineTo(topo[i][0], topo[i][1]);
-                    ctx.closePath();
-                    ctx.fillStyle = i % 2 ? 'rgba(109, 40, 217, 0.72)' : 'rgba(139, 92, 246, 0.62)';
-                    ctx.fill();
-                    ctx.strokeStyle = '#4c1d95';
-                    ctx.lineWidth = 0.6;
-                    ctx.stroke();
-                }
-                ctx.beginPath();
-                topo.forEach((ponto, indice) => indice === 0 ? ctx.moveTo(ponto[0], ponto[1]) : ctx.lineTo(ponto[0], ponto[1]));
-                ctx.closePath();
-                ctx.fillStyle = '#a78bfa';
-                ctx.fill();
-                ctx.strokeStyle = '#ddd6fe';
-                ctx.stroke();
-                const etiqueta = projeto3d(cx, cy, vaso.altura_m + 0.12, centro, escala, w, h);
-                ctx.fillStyle = '#f8fafc';
-                ctx.font = 'bold 11px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(vaso.id, etiqueta[0], etiqueta[1]);
-                ctx.textAlign = 'left';
+                desenharVasoIndustrial3d(ctx, vaso, dim, centro, escala, w, h);
             });
         }
 
@@ -4794,9 +4998,9 @@ async fn index_handler() -> Html<&'static str> {
                 ctx.font = 'bold 34px sans-serif';
                 ctx.textAlign = 'left';
                 ctx.fillText(`Layout completo — ${nome}`, 45, 55);
-                ctx.fillStyle = '#94a3b8';
+                ctx.fillStyle = corCanvasTexto();
                 ctx.font = '20px sans-serif';
-                ctx.fillText(`${layoutUnidades.length} compressores · ${layoutVasos.length} equipamentos de tratamento/armazenamento · envelopes preliminares em metros`, 45, 90);
+                ctx.fillText(`${layoutUnidades.length} compressores · ${layoutVasos.length} equipamentos · ilustração paramétrica, não réplica OEM · envelopes preliminares em metros`, 45, 90);
                 ctx.fillText('Rotas esquemáticas; confirmar interfaces, afastamentos e acessos no projeto de detalhamento.', 45, 120);
                 const blob = await new Promise((resolve, reject) => canvas.toBlob(resultado => resultado ? resolve(resultado) : reject(new Error('Falha ao gerar o PNG.')), 'image/png'));
                 const url = URL.createObjectURL(blob);
