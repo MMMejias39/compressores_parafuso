@@ -25,6 +25,7 @@ pub mod pso;
 pub mod ekf;
 pub mod fadiga;
 pub mod pi_telemetry;
+pub mod pi_import;
 pub mod frota;
 pub mod modelos_comerciais;
 pub mod treinamento;
@@ -37,9 +38,10 @@ pub use pso::otimizar as pso_otimizar;
 pub use psa_ciclo::simular_ciclo_psa;
 pub use dinamica::simular_transiente;
 pub use mpc::simular_mpc;
-pub use ekf::simular_ekf;
+pub use ekf::{executar_ekf_observacoes, simular_ekf, ResultadoEkfObservado};
 pub use calib_lm::{calibrar_parametros_lm, ResultadoCalibLm};
 pub use pi_telemetry::{extrair_snapshot_pi, exportar_csv, SnapshotTag, TagPI};
+pub use pi_import::{importar as importar_pi, ImportacaoPi, ObservacaoEkf, PreparacaoEkf};
 pub use frota::{criar_frota_padrao_offshore, criar_frota_com_capacidade, executar_ciclo_supervisorio_frota, MaquinaFrota, PainelMaquina};
 pub use modelos_comerciais::{
     carregar_catalogo, carregar_catalogo_filtros, carregar_catalogo_secadoras,
@@ -54,7 +56,7 @@ pub use modelos_comerciais::{
 };
 pub use treinamento::{
     aplicar_falha, avaliar_resposta, classificar_falha, classificar_falha_detalhado,
-    gerar_caso_cego, simular_laboratorio, CasoCego, ContribuicaoResiduo,
+    classificar_falha_snapshot, gerar_caso_cego, simular_laboratorio, CasoCego, ContribuicaoResiduo,
     HipoteseDiagnostico, MecanismoFalha, ResultadoLaboratorio,
 };
 

@@ -27,6 +27,7 @@ compressor2/
     │       ├── calib_lm.rs    # Calibração em lote via Levenberg-Marquardt
     │       ├── ekf.rs         # Filtro de Kalman Estendido com teste NIS
     │       ├── pi_telemetry.rs# Catálogo de 26+ tags industriais OSIsoft PI (ISA 18.2)
+    │       ├── pi_import.rs   # Importação offline CSV/JSON, aliases, unidades e alinhamento
     │       ├── frota.rs       # Supervisório de frota offshore com RUL probabilístico (IC 95%)
     │       └── treinamento.rs # Diagnóstico causal de falhas e arena de treinamento
     └── app/                   # Aplicação servidora Axum e Single-Page Application (SPA)
@@ -55,7 +56,7 @@ compressor2/
 ```bash
 cargo test --workspace
 ```
-*Garante a aprovação dos 88 testes físicos, matemáticos, de API e de convergência dos algoritmos.*
+*Garante a aprovação dos 102 testes físicos, matemáticos, de API e de convergência dos algoritmos.*
 
 ### Execução do Servidor Web
 ```bash
@@ -79,6 +80,7 @@ Acesse: **`http://localhost:8080`**
 | `/api/frotas-salvas` | `GET`, `POST` | Lista, cria ou atualiza composições persistentes de frota |
 | `/api/frotas-salvas/:id` | `GET`, `DELETE` | Consulta ou exclui uma composição salva, sem alterar a frota ativa |
 | `/api/pi/snapshot` | `GET` | Snapshot instantâneo das tags OSIsoft PI do ponto de operação atual |
+| `/api/pi/importar/analisar` | `POST` | Importa CSV/JSON longo ou largo, normaliza aliases/unidades/qualidade, alinha observações e executa EKF e diagnóstico compatível |
 | `/api/telemetria` | `POST` | Gera snapshot de telemetria multivariável OSIsoft PI com ruído calibrado |
 | `/api/dinamica/simular` | `POST` | Simulação transiente contínua ($P_{vaso}, P_{in}, P_{out}$) com $T_{sim}$ e $\Delta t$ |
 | `/api/treinamento/caso` | `POST` | Sorteia caso operacional cego com mecanismo de falha |

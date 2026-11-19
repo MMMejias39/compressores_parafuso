@@ -6,7 +6,14 @@ A versão global do repositório está em `VERSION` e segue SemVer (`vX.Y.Z`). D
 
 ## Não lançado
 
-Nenhuma alteração posterior à linha de base registrada nesta seção.
+### BKA-02 — Importação offline genérica e EKF com observações reais
+
+- **Origem:** `Backlog_aplicativo.md`.
+- **Entrega em 18/11/2026:** importação local de CSV/JSON nos formatos longo e largo, sem conexão ou SDK do PI; aliases configuráveis, conversões explícitas de unidades, validação de qualidade/timestamps e alinhamento temporal com tolerância. A rota `POST /api/pi/importar/analisar` executa o EKF com as observações importadas e informa NIS, incertezas, histórico e canais ausentes, sem indicadores fixos ou declaração automática de segurança. O diagnóstico multimecanismo usa somente tags compatíveis e informa quando os canais não discriminam as hipóteses.
+- **Correções físicas:** `ekf::medicao_2()` passou a ler a entrada HP (`res.nos[3]`) para `T_HP_in`; o snapshot PI teve corrigidos os mapeamentos de sucção LP, descargas LP/HP, saída do aftercooler e PDP. O classificador passou a aceitar snapshots externos e a parear hipóteses pelo sufixo físico da tag.
+- **Interface:** formulário de aliases, tolerância e incertezas; prévia normalizada; resultados calculados e erros explícitos. A inspeção visual encontrou e corrigiu o contraste dos cartões e mensagens nos quatro temas.
+- **Verificação:** `cargo test --workspace` com **102 testes aprovados** (80 `sim_core`, 16 app/API e 6 `rotor_design`), incluindo parser, aliases, unidades, qualidade, alinhamento, canal de temperatura e sensibilidade a observações distintas. Servidor real respondeu `200` a CSV longo com aliases/conversões e JSON largo, com estimativas EKF diferentes, e `422` para canal obrigatório ausente. No Chrome: exemplo com seis amostras, upload CSV com duas amostras, diagnóstico, prévia e erro por canal ausente; zero exceções JavaScript. `node --check` e `git diff --check` aprovados; capturas inspecionadas nos temas Areia, Claro, Grafite e Escuro.
+- **Commit:** este bloco, com a mensagem `feat: importa telemetria offline e calcula EKF com observações reais`.
 
 ## v2.0.0 — 2026-11-17
 

@@ -61,7 +61,7 @@ O simulador modela o trem contínuo de ar comprimido para instalações offshore
 | :--- | :--- | :--- |
 | **🚢 Supervisório de Frota** | Monitoramento de frota com $N$ compressores em paralelo, Health Index composto (HI) bilateral e prognóstico de Vida Útil Restante (RUL) com intervalo de confiança de 95%. | Eq. 26.4 (HI), Eq. 19.10 (RUL IC 95%), Eq. 21.7 (NIS $\chi^2$) |
 | **📊 Dashboard do Ativo** | Visualização em tempo real dos 7 nós termodinâmicos, balanço exergético, emissões de $\text{CO}_2$, telemetria PI expansível e gráficos dinâmicos. | ISO 1217, Eq. 17.3 (Exergia Destruída), Eq. 11.11 (SPC) |
-| **📡 Telemetria PI & Dados** | Geração de telemetria sintética, exportação CSV e ingestão/upload para inspeção tabular. A conexão da telemetria externa ao EKF/diagnóstico permanece pendente. | Tabela 18.1 (26+ tags ISA 18.2), EKF NIS Test |
+| **📡 Telemetria PI & Dados** | Geração e exportação de telemetria sintética; importação offline CSV/JSON com aliases, unidades, qualidade e alinhamento temporal; EKF e diagnóstico calculados a partir das observações importadas, sem conexão ou SDK do PI. | Tabela 18.1 (26+ tags ISA 18.2), EKF NIS Test |
 | **🔬 Diagnóstico & IA** | Classificador de falhas por resíduo mínimo ponderado ($\hat{m}_{falha}$), contribuições das tags ao resíduo, EKF de estado aumentado, PSO para setpoint ótimo $\pi^*$ e controle preditivo MPC. | Eq. 29.2 (Classificador), EKF (Cap. 28), PSO (Eq. 24.3), MPC (Cap. 14) |
 | **🛠️ Sistema & Dinâmica** | Visão transiente do vaso pulmão ($P_{vaso}, P_{in}, P_{out}$) frente a perturbações de demanda, modos VSD vs Carga/Alívio, secador PSA (Gantt) e controle de parâmetros de integração ($T_{sim}, \Delta t$). | $\frac{dP}{dt} = \frac{RT}{V}(\dot{m}_{in} - \dot{m}_{out})$, Rampa VSD ($\tau=5s$), Limites ASME VIII |
 | **🎯 Arena de Treinamento** | Simulador de casos cegos operacionais para operadores e engenheiros, avaliando hipótese causal, subsistema e severidade com parecer técnico fundamentado. | 11 mecanismos de falha do livro |
@@ -77,7 +77,7 @@ O simulador modela o trem contínuo de ar comprimido para instalações offshore
 # Navegar até o diretório do projeto Rust
 cd compressor2
 
-# Executar a suíte de 88 testes unitários e de API
+# Executar a suíte de 102 testes unitários e de API
 cargo test --workspace
 
 # Iniciar o servidor web

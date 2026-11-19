@@ -23,6 +23,14 @@ pub struct ResultadoEkf {
     pub r_f_true: Vec<f64>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ResultadoEkfObservado {
+    pub x_hat: Vec<[f64; 2]>,
+    pub std: Vec<[f64; 2]>,
+    pub nis: Vec<f64>,
+    pub z: Vec<[f64; 2]>,
+}
+
 /// Resultado de um EKF aumentado (estado 3D: [folga, r_f, K]).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ResultadoEkfAumentado {
@@ -94,7 +102,7 @@ fn medicao_2(x: &[f64], base: &Params) -> Vec<f64> {
     p.folga_rel = x[0].max(0.0);
     p.r_f_equiv = x[1].max(0.0);
     let res = sistema::simular(&p);
-    vec![res.nos[0].m_dot, res.nos[2].t_c + 273.15]
+    vec![res.nos[0].m_dot, res.nos[3].t_c + 273.15]
 }
 
 /// Um ciclo de predição-correção do EKF para estado de 2 elementos.
@@ -202,6 +210,57 @@ pub fn simular_ekf(
     }
 }
 
+pub fn executar_ekf_observacoes(
+    params_base: &Params,
+    observacoes: &[[f64; 2]],
+    sigma_m_dot: f64,
+    sigma_t_hp: f64,
+    q_proc_diag: [f64; 2],
+    x0: [f64; 2],
+    p0_diag: [f64; 2],
+) -> Result<ResultadoEkfObservado, String> {
+    if observacoes.is_empty() {
+        return Err("Nenhuma observação foi fornecida ao EKF.".to_string());
+    }
+    if !sigma_m_dot.is_finite()
+        || !sigma_t_hp.is_finite()
+        || sigma_m_dot <= 0.0
+        || sigma_t_hp <= 0.0
+    {
+        return Err("As incertezas dos canais do EKF devem ser positivas e finitas.".to_string());
+    }
+    if observacoes
+        .iter()
+        .any(|z| !z[0].is_finite() || !z[1].is_finite() || z[0] <= 0.0 || z[1] <= 0.0)
+    {
+        return Err("As observações do EKF devem ser finitas e fisicamente positivas.".to_string());
+    }
+
+    let mut x_hat = x0;
+    let mut p_cov = [[p0_diag[0], 0.0], [0.0, p0_diag[1]]];
+    let q_proc = [[q_proc_diag[0], 0.0], [0.0, q_proc_diag[1]]];
+    let r_meas = [[sigma_m_dot * sigma_m_dot, 0.0], [0.0, sigma_t_hp * sigma_t_hp]];
+    let mut resultado = ResultadoEkfObservado {
+        x_hat: Vec::with_capacity(observacoes.len()),
+        std: Vec::with_capacity(observacoes.len()),
+        nis: Vec::with_capacity(observacoes.len()),
+        z: observacoes.to_vec(),
+    };
+
+    for &z_k in observacoes {
+        let (xn, pn, _innov, nis) = passo_ekf_2(x_hat, p_cov, z_k, params_base, q_proc, r_meas);
+        if xn.iter().chain(pn.iter().flatten()).any(|v| !v.is_finite()) || !nis.is_finite() {
+            return Err("O EKF produziu valores não finitos; revise escala, unidades e covariâncias.".to_string());
+        }
+        x_hat = xn;
+        p_cov = pn;
+        resultado.x_hat.push(x_hat);
+        resultado.std.push([p_cov[0][0].max(0.0).sqrt(), p_cov[1][1].max(0.0).sqrt()]);
+        resultado.nis.push(nis);
+    }
+    Ok(resultado)
+}
+
 // ── Testes ────────────────────────────────────────────────────────────────────
 #[cfg(test)]
 mod tests {
@@ -228,6 +287,52 @@ mod tests {
             assert!(xh[0] >= 0.0);
             assert!(xh[1] >= 0.0);
         }
+    }
+
+    #[test]
+    fn test_medicao_usa_saida_intercooler_e_responde_ao_fouling() {
+        let base = Params::default();
+        let limpo = medicao_2(&[FOLGA_REL_DEFAULT, 0.0], &base);
+        let com_fouling = medicao_2(&[FOLGA_REL_DEFAULT, 0.0005], &base);
+        let resultado = sistema::simular(&Params {
+            folga_rel: FOLGA_REL_DEFAULT,
+            r_f_equiv: 0.0,
+            ..base.clone()
+        });
+        assert!((limpo[1] - (resultado.nos[3].t_c + 273.15)).abs() < 1e-9);
+        assert!((com_fouling[1] - limpo[1]).abs() > 1e-6);
+    }
+
+    #[test]
+    fn test_ekf_observacoes_distingue_cenarios_sem_ground_truth() {
+        let base = Params::default();
+        let saudavel: Vec<[f64; 2]> = (0..15)
+            .map(|_| medicao_2(&[FOLGA_REL_DEFAULT, 0.0], &base).try_into().unwrap())
+            .collect();
+        let degradado: Vec<[f64; 2]> = (0..15)
+            .map(|_| medicao_2(&[0.010, 0.001], &base).try_into().unwrap())
+            .collect();
+        let executar = |observacoes: &[[f64; 2]]| {
+            executar_ekf_observacoes(
+                &base,
+                observacoes,
+                1e-4,
+                0.5,
+                [1e-8, 1e-8],
+                [FOLGA_REL_DEFAULT, 0.0],
+                [1e-6, 1e-6],
+            )
+            .unwrap()
+        };
+        let res_saudavel = executar(&saudavel);
+        let res_degradado = executar(&degradado);
+        assert_eq!(res_degradado.z, degradado);
+        let x_saudavel = res_saudavel.x_hat.last().unwrap();
+        let x_degradado = res_degradado.x_hat.last().unwrap();
+        assert!((x_degradado[0] - x_saudavel[0]).abs() > 1e-5);
+        assert!(x_degradado[1] > x_saudavel[1] + 1e-7);
+        assert!(res_degradado.nis.iter().all(|nis| nis.is_finite()));
+        assert!(executar_ekf_observacoes(&base, &[], 1e-4, 0.5, [1e-8, 1e-10], [0.002, 0.0], [1e-6, 1e-6]).is_err());
     }
 
     use crate::constantes::FOLGA_REL_DEFAULT;

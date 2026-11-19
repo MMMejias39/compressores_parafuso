@@ -13,16 +13,17 @@ use axum::{
     Router,
 };
 use serde::Deserialize;
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use tower_http::cors::{Any, CorsLayer};
 
 use sim_core::{
-    avaliar_resposta, classificar_falha, criar_frota_padrao_offshore,
-    executar_ciclo_supervisorio_frota, extrair_snapshot_pi, gerar_caso_cego,
-    pso_otimizar, simular, simular_ciclo_psa, simular_ekf, simular_laboratorio,
-    simular_mpc, simular_transiente, trilha_didatica, CasoCego, MaquinaFrota, Params,
-    ResultadoSistema,
+    avaliar_resposta, classificar_falha, classificar_falha_snapshot,
+    criar_frota_padrao_offshore, executar_ciclo_supervisorio_frota, executar_ekf_observacoes,
+    extrair_snapshot_pi, gerar_caso_cego, importar_pi, pso_otimizar, simular,
+    simular_ciclo_psa, simular_ekf, simular_laboratorio, simular_mpc, simular_transiente,
+    trilha_didatica, CasoCego, MaquinaFrota, Params, ResultadoSistema,
 };
 
 #[derive(Clone)]
@@ -68,6 +69,7 @@ async fn main() {
             get(frotas_salvas_obter_handler).delete(frotas_salvas_excluir_handler),
         )
         .route("/api/pi/snapshot", get(pi_snapshot_handler))
+        .route("/api/pi/importar/analisar", post(pi_importar_analisar_handler))
         .route("/api/telemetria", post(telemetria_handler))
         .route("/api/treinamento/catalogo", get(treinamento_catalogo_handler))
         .route("/api/treinamento/caso", post(treinamento_caso_handler))
@@ -549,6 +551,152 @@ async fn pso_otimizar_handler(Json(req): Json<PsoReq>) -> Json<sim_core::pso::Re
 }
 
 #[derive(Deserialize)]
+struct PiImportacaoReq {
+    conteudo: String,
+    #[serde(default)]
+    aliases: HashMap<String, String>,
+    params_base: Option<Params>,
+    tolerancia_alinhamento_s: Option<f64>,
+    sigma_m_dot: Option<f64>,
+    sigma_t_hp_k: Option<f64>,
+}
+
+async fn pi_importar_analisar_handler(
+    Json(req): Json<PiImportacaoReq>,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
+    let importacao = importar_pi(&req.conteudo, &req.aliases).map_err(|erro| {
+        (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "erro": erro })),
+        )
+    })?;
+    let tolerancia = req.tolerancia_alinhamento_s.unwrap_or(60.0);
+    let preparacao = importacao.preparar_ekf(tolerancia).map_err(|erro| {
+        (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            Json(serde_json::json!({
+                "erro": erro,
+                "resumo": &importacao.resumo,
+                "pre_visualizacao": importacao.registros.iter().take(50).collect::<Vec<_>>()
+            })),
+        )
+    })?;
+    let observacoes: Vec<[f64; 2]> = preparacao
+        .observacoes
+        .iter()
+        .map(|obs| [obs.m_dot_seco, obs.t_hp_in_k])
+        .collect();
+    let params_base = req.params_base.unwrap_or_default();
+    let resultado = executar_ekf_observacoes(
+        &params_base,
+        &observacoes,
+        req.sigma_m_dot.unwrap_or(1e-4),
+        req.sigma_t_hp_k.unwrap_or(1.0),
+        [1e-8, 1e-8],
+        [params_base.folga_rel, params_base.r_f_equiv],
+        [1e-6, 1e-6],
+    )
+    .map_err(|erro| {
+        (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            Json(serde_json::json!({ "erro": erro, "resumo": &importacao.resumo })),
+        )
+    })?;
+
+    let n_amostras = resultado.x_hat.len();
+    let ultimo = *resultado.x_hat.last().ok_or_else(|| {
+        (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            Json(serde_json::json!({ "erro": "O EKF não produziu estimativas." })),
+        )
+    })?;
+    let desvios = *resultado.std.last().unwrap();
+    let nis_ultimo = *resultado.nis.last().unwrap();
+    let nis_medio = resultado.nis.iter().sum::<f64>() / n_amostras as f64;
+    let nis_limite = 5.991464547;
+    let inicio = n_amostras.saturating_sub(500);
+    let alinhamento_max = preparacao
+        .observacoes
+        .iter()
+        .map(|obs| obs.delta_alinhamento_s)
+        .fold(0.0_f64, f64::max);
+
+    let snapshot = importacao.snapshot_mais_recente("IMPORTADO");
+    let mut avisos = importacao.resumo.avisos.clone();
+    avisos.extend(preparacao.avisos.clone());
+    if inicio > 0 {
+        avisos.push(format!(
+            "O histórico retornado foi limitado aos últimos 500 pontos de {n_amostras}; todas as amostras foram processadas."
+        ));
+    }
+    let diagnostico = if snapshot.is_empty() {
+        avisos.push(
+            "Diagnóstico multimecanismo indisponível: nenhuma tag importada pertence ao catálogo do classificador."
+                .to_string(),
+        );
+        serde_json::json!({
+            "disponivel": false,
+            "motivo": "Nenhuma tag compatível com o classificador; o resultado EKF continua válido.",
+            "hipoteses": []
+        })
+    } else {
+        let mut tags: Vec<_> = snapshot.keys().cloned().collect();
+        tags.sort();
+        let ranking = classificar_falha_snapshot(&params_base, &snapshot);
+        let discriminativo = ranking
+            .iter()
+            .any(|hipotese| (hipotese.custo_j - ranking[0].custo_j).abs() > 1e-12);
+        if discriminativo {
+            serde_json::json!({
+                "disponivel": true,
+                "tags_utilizadas": tags,
+                "hipoteses": ranking.iter().take(5).collect::<Vec<_>>()
+            })
+        } else {
+            avisos.push(
+                "As tags compatíveis não discriminam as hipóteses; acrescente outros canais medidos."
+                    .to_string(),
+            );
+            serde_json::json!({
+                "disponivel": false,
+                "motivo": "Diagnóstico não discriminatório: todas as hipóteses têm o mesmo custo com os canais disponíveis.",
+                "hipoteses": []
+            })
+        }
+    };
+
+    Ok(Json(serde_json::json!({
+        "status": "analisado",
+        "resumo": &importacao.resumo,
+        "pre_visualizacao": importacao.registros.iter().take(50).collect::<Vec<_>>(),
+        "ekf": {
+            "n_amostras": n_amostras,
+            "folga_rel_estimada": ultimo[0],
+            "r_f_estimado": ultimo[1],
+            "std_folga_rel": desvios[0],
+            "std_r_f": desvios[1],
+            "nis_ultimo": nis_ultimo,
+            "nis_medio": nis_medio,
+            "nis_limite_95_df2": nis_limite,
+            "consistencia_95": if nis_medio <= nis_limite { "Dentro do limite de consistência" } else { "Acima do limite: revisar modelo, sensores e covariâncias" },
+            "alinhamento_max_s": alinhamento_max,
+            "medicoes_sem_par": preparacao.medicoes_sem_par,
+            "historico": {
+                "pontos_totais": n_amostras,
+                "pontos_retornados": n_amostras - inicio,
+                "timestamps": preparacao.observacoes[inicio..].iter().map(|obs| &obs.timestamp).collect::<Vec<_>>(),
+                "x_hat": &resultado.x_hat[inicio..],
+                "std": &resultado.std[inicio..],
+                "nis": &resultado.nis[inicio..],
+                "z": &resultado.z[inicio..]
+            }
+        },
+        "diagnostico": diagnostico,
+        "avisos": avisos
+    })))
+}
+
+#[derive(Deserialize)]
 struct EkfReq {
     n_passos: Option<usize>,
 }
@@ -636,6 +784,7 @@ mod tests {
         };
         Router::new()
             .route("/api/health", get(health_handler))
+            .route("/api/pi/importar/analisar", post(pi_importar_analisar_handler))
             .route("/api/frota", get(frota_handler))
             .route("/api/frota/composicao", post(frota_composicao_handler))
             .route("/api/diagnostico/laboratorio", post(diagnostico_laboratorio_handler))
@@ -658,6 +807,89 @@ mod tests {
             env!("CARGO_PKG_VERSION"),
             include_str!("../../../../VERSION").trim()
         );
+    }
+
+    #[tokio::test]
+    async fn test_importacao_pi_csv_calcula_ekf_com_dados_do_arquivo() {
+        let server = TestServer::new(app()).unwrap();
+        let base = simular(&Params::default());
+        let conteudo = format!(
+            "timestamp,tag,valor\n2026-11-17T10:00:00Z,DT_M_DOT_SECO,{}\n2026-11-17T10:00:00Z,IC_TAC_OUT,{}",
+            base.nos[0].m_dot, base.nos[3].t_c
+        );
+        let res = server
+            .post("/api/pi/importar/analisar")
+            .json(&serde_json::json!({ "conteudo": conteudo }))
+            .await;
+        res.assert_status_ok();
+        let json = res.json::<serde_json::Value>();
+        assert_eq!(json["status"], "analisado");
+        assert_eq!(json["resumo"]["registros_validos"], 2);
+        assert_eq!(json["ekf"]["n_amostras"], 1);
+        assert_eq!(json["diagnostico"]["disponivel"], false);
+        let z = json["ekf"]["historico"]["z"][0].as_array().unwrap();
+        assert!((z[0].as_f64().unwrap() - base.nos[0].m_dot).abs() < 1e-12);
+        assert!((z[1].as_f64().unwrap() - (base.nos[3].t_c + 273.15)).abs() < 1e-9);
+        assert!(!json.to_string().contains("Operação Segura"));
+    }
+
+    #[tokio::test]
+    async fn test_importacao_pi_json_mapeia_aliases_e_diagnostica() {
+        let server = TestServer::new(app()).unwrap();
+        let base = simular(&Params::default());
+        let conteudo = serde_json::json!([
+            {"timestamp":"2026-11-17T10:00:00Z","tag":"Planta.Flow","valor":base.nos[0].m_dot},
+            {"timestamp":"2026-11-17T10:00:00Z","tag":"Planta.Temp","valor":base.nos[3].t_c},
+            {"timestamp":"2026-11-17T10:00:00Z","tag":"CMP01:LP_TDISC","valor":base.nos[2].t_c},
+            {"timestamp":"2026-11-17T10:00:00Z","tag":"CMP01:LP_PSUC","valor":base.nos[1].p_bar}
+        ]);
+        let res = server
+            .post("/api/pi/importar/analisar")
+            .json(&serde_json::json!({
+                "conteudo": conteudo.to_string(),
+                "aliases": {"Planta.Flow":"DT_M_DOT_SECO", "Planta.Temp":"IC_TAC_OUT"}
+            }))
+            .await;
+        res.assert_status_ok();
+        let json = res.json::<serde_json::Value>();
+        assert_eq!(json["resumo"]["registros_validos"], 4);
+        assert_eq!(json["diagnostico"]["disponivel"], true);
+        assert!(!json["diagnostico"]["hipoteses"].as_array().unwrap().is_empty());
+        assert_eq!(json["diagnostico"]["tags_utilizadas"][0], "IMPORTADO:LP_PSUC");
+    }
+
+    #[tokio::test]
+    async fn test_importacao_pi_marca_diagnostico_nao_discriminatorio() {
+        let server = TestServer::new(app()).unwrap();
+        let base = simular(&Params::default());
+        let conteudo = serde_json::json!([
+            {"timestamp":"2026-11-17T10:00:00Z","tag":"DT_M_DOT_SECO","valor":base.nos[0].m_dot},
+            {"timestamp":"2026-11-17T10:00:00Z","tag":"IC_TAC_OUT","valor":base.nos[3].t_c},
+            {"timestamp":"2026-11-17T10:00:00Z","tag":"ELE_VL","valor":4160.0}
+        ]);
+        let res = server
+            .post("/api/pi/importar/analisar")
+            .json(&serde_json::json!({ "conteudo": conteudo.to_string() }))
+            .await;
+        res.assert_status_ok();
+        let json = res.json::<serde_json::Value>();
+        assert_eq!(json["diagnostico"]["disponivel"], false);
+        assert!(json["diagnostico"]["motivo"].as_str().unwrap().contains("não discriminatório"));
+    }
+
+    #[tokio::test]
+    async fn test_importacao_pi_rejeita_canal_ausente() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server
+            .post("/api/pi/importar/analisar")
+            .json(&serde_json::json!({
+                "conteudo": "timestamp,tag,valor\n2026-11-17T10:00:00Z,DT_M_DOT_SECO,0.2"
+            }))
+            .await;
+        assert_eq!(res.status_code(), StatusCode::UNPROCESSABLE_ENTITY);
+        let json = res.json::<serde_json::Value>();
+        assert!(json["erro"].as_str().unwrap().contains("IC_TAC_OUT"));
+        assert_eq!(json["resumo"]["registros_validos"], 1);
     }
 
     #[tokio::test]
@@ -1089,6 +1321,16 @@ async fn index_handler() -> Html<&'static str> {
         html.theme-soft-light .text-slate-400,
         html.theme-soft-light .text-slate-500 { color: #59635d !important; }
         html.theme-soft-light summary { background-color: #e5e4dc !important; color: #303633 !important; }
+        html.theme-light #subview-pi-import .text-cyan-300,
+        html.theme-soft-light #subview-pi-import .text-cyan-300 { color: #155e75 !important; }
+        html.theme-light #subview-pi-import .text-emerald-200,
+        html.theme-soft-light #subview-pi-import .text-emerald-200 { color: #166534 !important; }
+        html.theme-light #subview-pi-import .text-amber-200,
+        html.theme-light #subview-pi-import .text-amber-300,
+        html.theme-soft-light #subview-pi-import .text-amber-200,
+        html.theme-soft-light #subview-pi-import .text-amber-300 { color: #78350f !important; }
+        html.theme-light #subview-pi-import .text-red-200,
+        html.theme-soft-light #subview-pi-import .text-red-200 { color: #991b1b !important; }
         html.theme-soft-light .tab-btn.active,
         html.theme-soft-light .theme-btn.active,
         html.theme-soft-light .subtab-btn.active { background-color: #647d78 !important; color: #f0f2ed !important; }
@@ -1850,40 +2092,61 @@ async fn index_handler() -> Html<&'static str> {
             <!-- SUB-ABA 2: IMPORTADOR PI (SUBIR DADOS) -->
             <div id="subview-pi-import" class="hidden space-y-4">
                 <div class="card p-5">
-                    <h3 class="font-bold text-sm text-white mb-1">Subir Dados de Telemetria Externa (CSV / JSON)</h3>
-                    <p class="text-xs text-slate-400 mb-4">Envie um arquivo CSV de telemetria ou cole as linhas de medições para injetar no Gêmeo Digital e executar diagnósticos preditivos.</p>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="space-y-3">
-                            <label class="text-xs text-slate-300 font-semibold block">1. Selecionar Arquivo do Computador (.csv, .json)</label>
-                            <input type="file" id="input-pi-file" accept=".csv,.json,.txt" onchange="lerArquivoPi(event)" class="w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500 cursor-pointer bg-slate-900 p-2 rounded border border-slate-700">
-                            
-                            <label class="text-xs text-slate-300 font-semibold block pt-2">Ou Cole o Conteúdo CSV / JSON Diretamente:</label>
-                            <textarea id="txt-pi-import" rows="8" placeholder="timestamp,tag,valor&#10;2026-08-26T23:00:00Z,CMP01:P_SUC,1.013&#10;2026-08-26T23:00:00Z,CMP01:T_SUC,30.0&#10;2026-08-26T23:00:00Z,CMP01:P_DISCH_LP,3.12" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-xs font-mono text-white"></textarea>
-                            
-                            <div class="flex gap-2">
-                                <button onclick="processarDadosPiImportados()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-xs px-4 py-2.5 rounded-lg font-bold text-white transition flex items-center justify-center gap-1.5 shadow">
-                                    <span>🔍</span> Analisar e Injetar Dados
-                                </button>
-                                <button onclick="inserirExemploPi()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-2.5 rounded-lg font-bold text-white transition flex items-center justify-center gap-1 shadow">
-                                    <span>📋</span> Exemplo CSV
-                                </button>
-                            </div>
-                        </div>
+                    <h3 class="font-bold text-sm text-white mb-1">Importação offline de telemetria (CSV / JSON)</h3>
+                    <p class="text-xs text-slate-400 mb-4">Processamento na instância local do aplicativo, sem conexão, credenciais ou SDK do OSIsoft PI. Aceita arquivos longos e largos de qualquer instalação; aliases adaptam os nomes das tags e o EKF só usa observações efetivamente importadas.</p>
 
-                        <div class="bg-slate-900/70 p-4 rounded-lg border border-slate-800 flex flex-col justify-between">
-                            <div>
-                                <h4 class="font-bold text-xs text-slate-200 uppercase mb-2">📋 Resultado da Ingestão de Dados</h4>
-                                <div id="import-res-status" class="text-xs text-slate-400 space-y-2">
-                                    <div class="p-3 bg-slate-800/60 rounded border border-slate-700">
-                                        Nenhum arquivo processado ainda. Formato esperado: colunas <code>timestamp, tag, valor</code> ou padrão OSIsoft PI / CSV separado por vírgula ou ponto-e-vírgula.
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                        <div class="space-y-3">
+                            <label class="text-xs text-slate-300 font-semibold block">1. Selecionar arquivo do computador (.csv, .json, .txt)</label>
+                            <input type="file" id="input-pi-file" accept=".csv,.json,.txt" onchange="lerArquivoPi(event)" class="w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500 cursor-pointer bg-slate-900 p-2 rounded border border-slate-700">
+
+                            <label class="text-xs text-slate-300 font-semibold block pt-2">Ou cole o conteúdo CSV / JSON:</label>
+                            <textarea id="txt-pi-import" rows="8" placeholder="timestamp,tag,valor,unidade,qualidade&#10;2026-11-17T10:00:00Z,Empresa.Flow,0.20,kg/s,Good&#10;2026-11-17T10:00:00Z,Empresa.Temp,35.0,°C,Good" class="w-full bg-slate-900 border border-slate-700 rounded p-2.5 text-xs font-mono text-white"></textarea>
+
+                            <details class="bg-slate-900/60 border border-slate-800 rounded p-3">
+                                <summary class="text-xs font-bold text-slate-300 cursor-pointer">Mapeamento e incertezas</summary>
+                                <div class="space-y-3 mt-3">
+                                    <label class="text-xs text-slate-400 block">Aliases em JSON, de tag original para canal canônico:
+                                        <textarea id="txt-pi-aliases" rows="4" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded p-2 text-xs font-mono text-white">{}</textarea>
+                                    </label>
+                                    <p class="text-[11px] text-slate-500">Ex.: {"Empresa.Flow":"DT_M_DOT_SECO","Empresa.Temp":"IC_TAC_OUT"}. A ausência dos canais obrigatórios interrompe a análise, sem substituição fictícia.</p>
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                                        <label class="text-xs text-slate-400">Alinhamento [s]
+                                            <input id="pi-tolerancia-alinhamento" type="number" value="60" min="0" max="3600" step="1" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded p-2 text-xs text-white">
+                                        </label>
+                                        <label class="text-xs text-slate-400">σ vazão [kg/s]
+                                            <input id="pi-sigma-m-dot" type="number" value="0.0001" min="0.0000001" step="0.0001" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded p-2 text-xs text-white">
+                                        </label>
+                                        <label class="text-xs text-slate-400">σ temperatura [K]
+                                            <input id="pi-sigma-temperatura" type="number" value="1.0" min="0.000001" step="0.1" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded p-2 text-xs text-white">
+                                        </label>
                                     </div>
                                 </div>
+                            </details>
+
+                            <div class="flex gap-2">
+                                <button id="btn-analisar-pi" onclick="processarDadosPiImportados()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-xs px-4 py-2.5 rounded-lg font-bold text-white transition flex items-center justify-center gap-1.5 shadow">
+                                    <span>🔍</span> Analisar dados locais
+                                </button>
+                                <button onclick="inserirExemploPi()" class="bg-slate-700 hover:bg-slate-600 text-xs px-3 py-2.5 rounded-lg font-bold text-white transition flex items-center justify-center gap-1 shadow">
+                                    <span>📋</span> Exemplo offline
+                                </button>
                             </div>
-                            <div class="mt-4 pt-3 border-t border-slate-800 text-[11px] text-slate-500">
-                                Suporta tags padrão OSIsoft PI (ex: <code>CMP01:P_DISCH_LP</code>, <code>CMP01:T_DISCH_HP</code>, etc.).
+                            <p class="text-[11px] text-slate-500">Canais EKF: <code>DT_M_DOT_SECO</code> [kg/s] e <code>IC_TAC_OUT</code> [°C]. O diagnóstico multimecanismo é calculado apenas se houver outras tags compatíveis com o classificador.</p>
+                        </div>
+
+                        <div class="bg-slate-900/80 p-4 rounded-lg border border-slate-800">
+                            <h4 class="font-bold text-xs text-slate-200 uppercase mb-2">📋 Resultado calculado</h4>
+                            <div id="import-res-status" class="text-xs text-slate-400 space-y-2">
+                                <div class="p-3 bg-slate-800/60 rounded border border-slate-700">
+                                    Nenhum arquivo analisado. CSV com vírgula ou ponto e vírgula e JSON são aceitos; timestamps sem fuso são usados apenas para ordenação e alinhamento temporal.
+                                </div>
                             </div>
                         </div>
+                    </div>
+                    <div id="import-preview-container" class="hidden mt-5">
+                        <h4 class="font-bold text-xs text-slate-200 mb-2">Prévia normalizada — primeiros 10 registros</h4>
+                        <div id="import-preview" class="overflow-x-auto text-xs"></div>
                     </div>
                 </div>
             </div>
@@ -2613,23 +2876,35 @@ async fn index_handler() -> Html<&'static str> {
             document.body.removeChild(link);
         }
 
-        function inserirExemploPi() {
-            const exemplo = `timestamp,tag,valor
-${new Date().toISOString()},CMP01:P_SUC,1.007
-${new Date().toISOString()},CMP01:T_SUC,30.0
-${new Date().toISOString()},CMP01:DP_FILTRO,6.6
-${new Date().toISOString()},CMP01:P_DISCH_LP,2.83
-${new Date().toISOString()},CMP01:T_DISCH_LP,134.8
-${new Date().toISOString()},CMP01:T_CARCACA_LP,75.4
-${new Date().toISOString()},CMP01:DP_INTERCOOLER,25.0
-${new Date().toISOString()},CMP01:T_OUT_INTERCOOLER,38.2
-${new Date().toISOString()},CMP01:P_DISCH_HP,8.00
-${new Date().toISOString()},CMP01:T_DISCH_HP,148.5
-${new Date().toISOString()},CMP01:PDP_REDE,-40.0
-${new Date().toISOString()},CMP01:W_ELETRICO,62.4
-${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
-            document.getElementById('txt-pi-import').value = exemplo;
-            processarDadosPiImportados();
+        async function inserirExemploPi() {
+            try {
+                const resposta = await fetch('/api/simular', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(getParametros())
+                });
+                if (!resposta.ok) throw new Error('Não foi possível gerar o exemplo pelo modelo local.');
+                const base = await resposta.json();
+                const inicio = Date.now() - 6 * 60000;
+                const linhas = ['timestamp,tag,valor,unidade,qualidade'];
+                for (let i = 0; i < 6; i++) {
+                    const timestamp = new Date(inicio + i * 60000).toISOString();
+                    const vazao = base.nos[0].m_dot + (i - 2.5) * 0.00001;
+                    const temperatura = base.nos[3].t_c + (i - 2.5) * 0.05;
+                    linhas.push(`${timestamp},Empresa.Flow,${vazao},kg/s,Good`);
+                    linhas.push(`${timestamp},Empresa.Temp,${temperatura},°C,Good`);
+                    linhas.push(`${timestamp},CMP01:LP_TDISC,${base.nos[2].t_c},°C,Good`);
+                    linhas.push(`${timestamp},CMP01:LP_PSUC,${base.nos[1].p_bar},bar,Good`);
+                }
+                document.getElementById('txt-pi-aliases').value = JSON.stringify({
+                    "Empresa.Flow": "DT_M_DOT_SECO",
+                    "Empresa.Temp": "IC_TAC_OUT"
+                }, null, 2);
+                document.getElementById('txt-pi-import').value = linhas.join('\n');
+                await processarDadosPiImportados();
+            } catch (erro) {
+                mostrarErroImportacaoPi({ erro: `Falha ao gerar exemplo offline: ${erro.message}` });
+            }
         }
 
         function selecionarAtivo() {
@@ -2665,27 +2940,130 @@ ${new Date().toISOString()},CMP01:SPC_REAL,6.240`;
             reader.readAsText(file);
         }
 
+        function escapeHtmlPi(valor) {
+            return String(valor ?? '').replace(/[&<>"']/g, caractere => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[caractere]);
+        }
+
+        function resumoImportacaoHtml(resumo) {
+            if (!resumo) return '';
+            const desconhecidas = (resumo.tags_desconhecidas || []).length
+                ? `<p class="text-amber-300 mt-2">Tags sem mapeamento: ${escapeHtmlPi(resumo.tags_desconhecidas.join(', '))}</p>` : '';
+            return `<div class="p-3 bg-slate-800/80 rounded border border-slate-700">
+                <b class="text-slate-200">${escapeHtmlPi(resumo.formato)}:</b>
+                ${Number(resumo.registros_validos)} válidos de ${Number(resumo.registros_lidos)} lidos;
+                ${Number(resumo.registros_descartados)} descartados.
+                ${desconhecidas}
+            </div>`;
+        }
+
+        function renderizarPreviaImportada(registros) {
+            const container = document.getElementById('import-preview-container');
+            const preview = document.getElementById('import-preview');
+            if (!registros || !registros.length) {
+                container.classList.add('hidden');
+                preview.innerHTML = '';
+                return;
+            }
+            const linhas = registros.slice(0, 10).map(r => `<tr class="border-b border-slate-800">
+                <td class="p-2">${escapeHtmlPi(r.timestamp)}</td>
+                <td class="p-2">${escapeHtmlPi(r.tag_original)}</td>
+                <td class="p-2 font-mono text-cyan-300">${escapeHtmlPi(r.tag)}</td>
+                <td class="p-2 text-right">${Number(r.valor).toPrecision(6)}</td>
+                <td class="p-2">${escapeHtmlPi(r.unidade)}</td>
+                <td class="p-2">${escapeHtmlPi(r.qualidade)}</td>
+            </tr>`).join('');
+            preview.innerHTML = `<table class="w-full text-left border border-slate-800 rounded">
+                <thead class="bg-slate-900 text-slate-400"><tr>
+                    <th class="p-2">Timestamp</th><th class="p-2">Tag original</th><th class="p-2">Canal</th>
+                    <th class="p-2 text-right">Valor</th><th class="p-2">Unidade</th><th class="p-2">Qualidade</th>
+                </tr></thead><tbody>${linhas}</tbody>
+            </table>`;
+            container.classList.remove('hidden');
+        }
+
+        function mostrarErroImportacaoPi(data) {
+            document.getElementById('import-res-status').innerHTML = `<div class="p-3 bg-red-950/50 border border-red-800 rounded text-red-200">
+                ${escapeHtmlPi(data.erro || 'Não foi possível analisar o arquivo.')}
+            </div>${resumoImportacaoHtml(data.resumo)}`;
+            renderizarPreviaImportada(data.pre_visualizacao || []);
+        }
+
+        function renderizarResultadoImportacaoPi(data) {
+            const e = data.ekf;
+            const consistenciaOk = Number(e.nis_medio) <= Number(e.nis_limite_95_df2);
+            const hipoteses = data.diagnostico.disponivel
+                ? `<div class="p-3 bg-slate-800/80 rounded border border-slate-700">
+                    <b class="text-slate-200">Diagnóstico por resíduo — cinco primeiras hipóteses</b>
+                    <p class="text-slate-400 mb-2">Pesos relativos não são probabilidades calibradas.</p>
+                    ${data.diagnostico.hipoteses.map(h => `<div class="flex justify-between gap-3 py-1 border-b border-slate-800">
+                        <span>${escapeHtmlPi(h.mecanismo_nome)}</span>
+                        <span class="font-mono">J=${Number(h.custo_j).toFixed(3)} · peso=${(100 * Number(h.peso_relativo)).toFixed(1)}%</span>
+                    </div>`).join('')}
+                </div>`
+                : `<div class="p-3 bg-slate-800/60 rounded border border-slate-700">${escapeHtmlPi(data.diagnostico.motivo)}</div>`;
+            const avisos = (data.avisos || []).length
+                ? `<div class="p-3 bg-amber-950/30 border border-amber-800/60 rounded"><b class="text-amber-200">Avisos</b><ul class="list-disc ml-5">${data.avisos.map(a => `<li>${escapeHtmlPi(a)}</li>`).join('')}</ul></div>` : '';
+            document.getElementById('import-res-status').innerHTML = `${resumoImportacaoHtml(data.resumo)}
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="p-3 bg-slate-800/80 rounded"><span class="block text-slate-400">Folga relativa estimada</span><b class="text-cyan-300">${(1000 * Number(e.folga_rel_estimada)).toFixed(3)} μm/m</b><span class="block">σ = ${(1000 * Number(e.std_folga_rel)).toFixed(3)} μm/m</span></div>
+                    <div class="p-3 bg-slate-800/80 rounded"><span class="block text-slate-400">Fouling estimado</span><b class="text-cyan-300">${Number(e.r_f_estimado).toExponential(3)} m²K/W</b><span class="block">σ = ${Number(e.std_r_f).toExponential(3)}</span></div>
+                    <div class="p-3 bg-slate-800/80 rounded"><span class="block text-slate-400">NIS médio / último</span><b>${Number(e.nis_medio).toFixed(3)} / ${Number(e.nis_ultimo).toFixed(3)}</b><span class="block">limite 95% (2 canais) = ${Number(e.nis_limite_95_df2).toFixed(3)}</span></div>
+                    <div class="p-3 bg-slate-800/80 rounded"><span class="block text-slate-400">Amostras EKF / sem par</span><b>${Number(e.n_amostras)} / ${Number(e.medicoes_sem_par)}</b><span class="block">alinhamento máx. = ${Number(e.alinhamento_max_s).toFixed(3)} s</span></div>
+                </div>
+                <div class="p-3 rounded border ${consistenciaOk ? 'bg-emerald-950/30 border-emerald-800 text-emerald-200' : 'bg-amber-950/30 border-amber-800 text-amber-200'}">
+                    ${escapeHtmlPi(e.consistencia_95)}. Esta é uma auditoria do modelo, não uma declaração de operação segura.
+                </div>
+                ${hipoteses}${avisos}`;
+            renderizarPreviaImportada(data.pre_visualizacao || []);
+        }
+
         async function processarDadosPiImportados() {
             const txt = document.getElementById('txt-pi-import').value.trim();
             if (!txt) {
-                alert('Por favor, selecione um arquivo ou cole os dados CSV/JSON.');
+                mostrarErroImportacaoPi({ erro: 'Selecione um arquivo ou cole os dados CSV/JSON.' });
+                return;
+            }
+            let aliases;
+            try {
+                aliases = JSON.parse(document.getElementById('txt-pi-aliases').value || '{}');
+                if (!aliases || Array.isArray(aliases) || typeof aliases !== 'object') {
+                    throw new Error('Os aliases devem formar um objeto JSON.');
+                }
+            } catch (erro) {
+                mostrarErroImportacaoPi({ erro: `Aliases inválidos: ${erro.message}` });
                 return;
             }
 
-            const linhas = txt.split('\n').filter(l => l.trim().length > 0);
-            const resStatus = document.getElementById('import-res-status');
-            
-            // Simulação e Parsing
-            resStatus.innerHTML = `<div class="p-3 bg-slate-800/80 rounded border border-slate-700 space-y-2">
-                <div class="text-emerald-400 font-bold flex items-center gap-2"><span>✅</span> ${linhas.length} Registros Processados com Sucesso</div>
-                <div class="text-slate-300 text-xs">Mapeamento de Tags executado. Executando consistência pelo Filtro EKF e balanço termodinâmico...</div>
-                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-700 text-[11px] font-mono">
-                    <div><b>Inovação NIS (χ²):</b> <span class="text-emerald-400">1.82 (Consistente)</span></div>
-                    <div><b>Folga Residual Est.:</b> <span class="text-blue-400">247.3 µm</span></div>
-                    <div><b>Fouling Est. Rf:</b> <span class="text-blue-400">0.00012 m²K/W</span></div>
-                    <div><b>Status Geral:</b> <span class="text-emerald-400">Operação Segura</span></div>
-                </div>
-            </div>`;
+            const botao = document.getElementById('btn-analisar-pi');
+            botao.disabled = true;
+            botao.textContent = 'Analisando dados locais...';
+            try {
+                const resposta = await fetch('/api/pi/importar/analisar', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        conteudo: txt,
+                        aliases,
+                        params_base: getParametros(),
+                        tolerancia_alinhamento_s: Number(document.getElementById('pi-tolerancia-alinhamento').value),
+                        sigma_m_dot: Number(document.getElementById('pi-sigma-m-dot').value),
+                        sigma_t_hp_k: Number(document.getElementById('pi-sigma-temperatura').value)
+                    })
+                });
+                const data = await resposta.json();
+                if (!resposta.ok) {
+                    mostrarErroImportacaoPi(data);
+                    return;
+                }
+                renderizarResultadoImportacaoPi(data);
+            } catch (erro) {
+                mostrarErroImportacaoPi({ erro: `Falha na análise local: ${erro.message}` });
+            } finally {
+                botao.disabled = false;
+                botao.innerHTML = '<span>🔍</span> Analisar dados locais';
+            }
         }
 
         async function carregarCatalogoCompletoTags() {

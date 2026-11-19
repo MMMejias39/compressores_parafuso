@@ -8,6 +8,7 @@
 
 use rand::prelude::*;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use crate::pi_telemetry;
 use crate::sistema::{self, Params, ResultadoSistema};
 
@@ -429,6 +430,13 @@ pub fn classificar_falha_detalhado(
         false,
         None,
     );
+    classificar_falha_snapshot(params_base, &snap_obs)
+}
+
+pub fn classificar_falha_snapshot(
+    params_base: &Params,
+    snap_obs: &HashMap<String, pi_telemetry::SnapshotTag>,
+) -> Vec<HipoteseDiagnostico> {
     let mut hipoteses: Vec<HipoteseDiagnostico> = catalogo_falhas()
         .iter()
         .map(|mec| {
@@ -445,7 +453,7 @@ pub fn classificar_falha_detalhado(
             let mut contribuicoes: Vec<ContribuicaoResiduo> = snap_obs
                 .values()
                 .filter_map(|obs| {
-                    snap_test.get(&obs.tag).map(|prev| {
+                    snap_test.values().find(|prev| prev.sufixo == obs.sufixo).map(|prev| {
                         let residuo = (obs.valor - prev.valor) / sigma_tag(&obs.sufixo);
                         ContribuicaoResiduo {
                             tag: obs.tag.clone(),
@@ -642,6 +650,30 @@ mod tests {
         assert_eq!(leve.severidade, 0.25);
         assert!(leve.kpi_falha > leve.kpi_base);
         assert!(leve.hipoteses.iter().any(|h| h.mecanismo_id == "filtro_admissao"));
+    }
+
+    #[test]
+    fn test_classificador_snapshot_externo_tem_paridade_com_observado() {
+        let base = Params::default();
+        let observado = Params {
+            folga_rel: 0.010,
+            ..base.clone()
+        };
+        let resultado = sistema::simular(&observado);
+        let snapshot = pi_telemetry::extrair_snapshot_pi(
+            &resultado,
+            &observado,
+            "CMP01",
+            false,
+            None,
+        );
+        let esperado = classificar_falha_detalhado(&base, &observado, &resultado);
+        let externo = classificar_falha_snapshot(&base, &snapshot);
+        assert_eq!(externo.len(), esperado.len());
+        for (a, b) in externo.iter().zip(esperado.iter()) {
+            assert_eq!(a.mecanismo_id, b.mecanismo_id);
+            assert!((a.custo_j - b.custo_j).abs() < 1e-12);
+        }
     }
 
     #[test]

@@ -14,6 +14,7 @@ pub enum QualidadeSinal {
     Good,
     Bad,
     Substituted,
+    Unknown,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -184,13 +185,13 @@ pub fn extrair_snapshot_pi(
     let exergia_dest = (res.potencias.w_total - res.potencias.w_isotermico).max(0.0) / 1000.0;
     let co2_rate = (res.potencias.w_total / 1000.0) * 0.45; // 0.45 kg/kWh
 
-    let p_suc_lp = if !res.nos.is_empty() { res.nos[0].p_bar } else { 1.013 };
-    let t_disc_lp = if res.nos.len() > 1 { res.nos[1].t_c } else { 120.0 };
+    let p_suc_lp = if !res.nos.is_empty() { res.nos[1].p_bar } else { 1.013 };
+    let t_disc_lp = if res.nos.len() > 2 { res.nos[2].t_c } else { 120.0 };
     let p_int = if res.nos.len() > 2 { res.nos[2].p_bar } else { 2.83 };
-    let p_disc_hp = if res.nos.len() > 3 { res.nos[3].p_bar } else { 8.0 };
+    let p_disc_hp = if res.nos.len() > 4 { res.nos[4].p_bar } else { 8.0 };
     let t_disc_hp = res.kpis.t_descarga_hp_c;
-    let t_ac_out = if res.nos.len() > 4 { res.nos[4].t_c } else { 28.0 };
-    let t_dp_out = if res.nos.len() > 5 { res.nos[5].pdp_c } else { -42.0 };
+    let t_ac_out = if res.nos.len() > 5 { res.nos[5].t_c } else { 28.0 };
+    let t_dp_out = if res.nos.len() > 6 { res.nos[6].pdp_c } else { -42.0 };
     let m_purge = res.potencias.m_dot_util * params.fator_purga;
 
     for tag_def in catalogo {
@@ -308,5 +309,18 @@ mod tests {
 
         let csv_str = exportar_csv(&snap).unwrap();
         assert!(csv_str.contains("CMP01:LP_TDISC"));
+    }
+
+    #[test]
+    fn test_snapshot_mapeia_os_nos_fisicos_corretos() {
+        let params = Params::default();
+        let res = crate::sistema::simular(&params);
+        let snap = extrair_snapshot_pi(&res, &params, "CMP01", false, None);
+        assert_eq!(snap["CMP01:LP_PSUC"].valor, res.nos[1].p_bar);
+        assert_eq!(snap["CMP01:LP_TDISC"].valor, res.nos[2].t_c);
+        assert_eq!(snap["CMP01:IC_PINT"].valor, res.nos[2].p_bar);
+        assert_eq!(snap["CMP01:HP_PDISC"].valor, res.nos[4].p_bar);
+        assert_eq!(snap["CMP01:AC_TAC_OUT"].valor, res.nos[5].t_c);
+        assert_eq!(snap["CMP01:PSA_TDP"].valor, res.nos[6].pdp_c);
     }
 }

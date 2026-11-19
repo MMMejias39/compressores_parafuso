@@ -34,7 +34,7 @@ implementações de referência que a acompanham:
    mais o Modo Treinamento ativado pela barra lateral.
 5. **O aplicativo Rust 2.0** (`compressor2/`): reimplementação de alta
    performance (workspace Cargo, `sim_core` + servidor Axum/Tokio com SPA),
-   criada em 27/08/2026. 88 testes unitários e de API, conformidade WCAG 2.1 AA
+   criada em 27/08/2026. 102 testes unitários e de API, conformidade WCAG 2.1 AA
    auditada.
 
 Objetivo declarado: menor consumo energético, menor CO2eq e manutenção preditiva
@@ -169,7 +169,7 @@ redação genérica, são convenção de organização de arquivo):
 
 ### App Rust (`compressor2/`)
 
-- `cargo test --workspace` (88 testes) e `cargo run --bin compressor2`
+- `cargo test --workspace` (102 testes) e `cargo run --bin compressor2`
   (servidor em `localhost:8080`).
 - Física espelhada do Python: `sistema.rs` e `sistema.py` devem concordar.
 
@@ -248,15 +248,16 @@ redação genérica, são convenção de organização de arquivo):
   VAE, PIML, MPC, PSO) mais três caminhos de identificação de $K$ (EKF
   aumentado, PIML inverso, Levenberg-Marquardt). Painel de Falhas cobre 10 dos
   59 mecanismos. `venv/` presente e operacional (110/110 verde em 02/11/2026).
-- **Rust 2.0**: 88 testes, 7 nós termodinâmicos, telemetria PI, supervisório de
+- **Rust 2.0**: 102 testes, 7 nós termodinâmicos, telemetria PI, supervisório de
   frota com composições salvas e filosofia “X de Y”, fluxo de projeto básico em
   seis fases, 14 compressores, 11 secadoras PSA/tambor/refrigeração e 7 filtros
   com fontes e manuais. Layout 2D/3D/DXF editável, PNG completo e paletas suaves
   persistentes. ASME VIII Div. 1.
-- Pendências do app: importador PI com indicadores fixos, VAE/PIML e EHI,
-  discriminação multicausal sem validação abrangente, configuração PSA limitada
-  e IC 95% de RUL ausente no gráfico. A entrega visual BKA-01 foi arquivada em
-  `CHANGELOG.md`; `Backlog_aplicativo.md` contém apenas trabalho aberto.
+- Pendências do app: VAE/PIML e EHI, discriminação multicausal sem validação
+  abrangente, configuração PSA limitada e IC 95% de RUL ausente no gráfico.
+  A importação offline BKA-02 usa CSV/JSON, aliases, unidades e observações
+  reais no EKF/diagnóstico; foi arquivada em `CHANGELOG.md` em 18/11/2026.
+  `Backlog_aplicativo.md` contém apenas trabalho aberto.
 
 ### Pendências abertas nos livros (verificadas em 13/09/2026, reconferidas em 27/09/2026)
 1. `dicas_ollama.md` itens 2, 3, 4, 5 e 7 — ver o próprio arquivo, que traz
@@ -298,5 +299,5 @@ Antes de declarar uma tarefa concluída:
 
 ---
 
-*Última atualização: 17/11/2026 — fluxo de backlogs, histórico e versionamento
-global sincronizado com os arquivos do repositório.*
+*Última atualização: 18/11/2026 — importação offline BKA-02 verificada e
+arquivada; estado do aplicativo Rust sincronizado com os 102 testes atuais.*
