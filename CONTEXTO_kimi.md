@@ -186,6 +186,20 @@ redação genérica, são convenção de organização de arquivo):
 - O addon processa uma conexão por vez: antes de exec longo, garanta que
   nenhum exec anterior está pendurado (skill, armadilha 4).
 
+### Renderização Blender de pacotes e acessórios
+
+- **Skill externa `capybala-bpy-skill`** (MIT, commit `adf8247`) instalada em
+  `.tools/skills/capybala-bpy-skill` e ligada em `.agents/skills/`; orienta
+  componentes, QA geométrico, materiais procedurais, exposição e revisão visual.
+- A cena `scripts/bl_compressor_estudio.py` é executada pelo MCP `blender-ahuja`
+  com `BLENDER_MCP_SAFE_MODE=1`. Ela modela o ZT 75 VSD no envelope catalogado,
+  vaso, torres PSA e filtros; `scripts/bl_exportar_compressor_glb.py` exporta a
+  mesma cena para inspeção interativa. Saídas em `figuras_blender/compressores/`.
+- Em Blender localizado, não procurar nós por nomes em inglês: limpar a árvore,
+  criar um Principled e uma saída ativa e consultar `node.type`. Validar
+  `obj.dimensions` antes de Cycles longo; `primitive_cube_add(size=1)` usa a
+  aresta total, logo `scale=dims`, não `dims/2`.
+
 ## 6. Estado atual (verificado em 13/09/2026, reverificado em 27/09/2026)
 
 ### Volume 0 — `Volume_0_Notacoes_e_Calculo.tex`
@@ -300,5 +314,5 @@ Antes de declarar uma tarefa concluída:
 
 ---
 
-*Última atualização: 19/11/2026 — ilustrações paramétricas BKA-03 verificadas
-e arquivadas; estado do aplicativo Rust sincronizado com os 102 testes atuais.*
+*Última atualização: 19/11/2026 — renders 3D reais BKA-04 verificados via
+Blender MCP; PNGs Full HD, `.blend` e GLB disponíveis em `figuras_blender/compressores/`.*

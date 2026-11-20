@@ -223,6 +223,13 @@ Em representação técnica:
 - Painéis, bases, venezianas e suportes genéricos podem melhorar a leitura sem inventar anatomia interna. A UI e o PNG devem declarar que são ilustrações paramétricas, não réplicas OEM nem posições documentadas de portas/bocais.
 - Inspecionar o arquivo exportado além da tela: textos do PNG devem usar a cor de texto do tema; um subtítulo legível no Canvas escuro pode desaparecer no tema claro.
 
+### Aprendizado medido — Blender/MCP em produção (19/11/2026)
+
+- Não procurar nós de material por nomes em inglês: uma instalação do Blender em português usa `BSDF - Pré-fundamentado` e `Saída de material`. Limpar a árvore, criar um único Principled e uma única saída ativa e consultar `node.type` evita o material branco padrão e duplicações.
+- `primitive_cube_add(size=S)` usa `S` como comprimento total da aresta. A dimensão final é `S × scale`, portanto `scale=dims/2` quando `size=1` produz metade do envelope. Antes de renderizações longas, medir `obj.dimensions`/bounding boxes via MCP e comparar com o envelope.
+- Renders Cycles longos podem deixar o MCP sem resposta; o processo pode continuar saudável e salvar a imagem depois. Verificar CPU, log e arquivos antes de reiniciar. Tratar `Error executing code: Communication error` no texto de retorno como falha mesmo quando `isError=false` no envelope MCP.
+- Uma prova distante não basta: a vista próxima deve confirmar montagem, textos, display, bevel, contatos e sobreposição de molduras antes da exportação final.
+
 ## 11. Verificação obrigatória antes de aceitar
 
 ### Conteúdo e engenharia

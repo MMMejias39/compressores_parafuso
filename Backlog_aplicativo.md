@@ -14,6 +14,7 @@ Nenhuma decisão registrada neste arquivo.
 
 ## Histórico
 
+- **BKA-04 — Renders 3D reais de compressores e acessórios via Blender MCP:** Capybala BPY Skill instalada; cena paramétrica, três PNGs Full HD, `.blend` e GLB verificados e apresentados no visualizador em 19/11/2026; migrado para `CHANGELOG.md`. Commit deste bloco: `feat: renderiza compressor e acessórios em Blender via MCP`.
 - **BKA-03 — Ilustrações paramétricas realistas dos equipamentos:** implementado e verificado em 19/11/2026, com os 14 modelos, rotações, câmera e PNG real; migrado para `CHANGELOG.md`. Commit deste bloco: `feat: melhora realismo dos equipamentos no layout 3D`.
 - **BKA-02 — Importação offline genérica e EKF com observações reais:** implementado e verificado em 18/11/2026, incluindo API real e navegador; migrado para `CHANGELOG.md`. Commit deste bloco: `feat: importa telemetria offline e calcula EKF com observações reais`.
 - **BKA-01 — Paletas de trabalho com contraste suavizado:** implementado em 15/11/2026 e migrado para `CHANGELOG.md` em 17/11/2026; commit `c3e2819`.

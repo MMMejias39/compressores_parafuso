@@ -28,6 +28,9 @@ CAD paramétrico de rotores de parafuso (`cad/pecas/`).
      (perfis de rotor, folgas, deflexão, normas) — julgar desenhos de rotores
    - `desenho-tecnico-mecanico` — engenharia e representação de figuras 2D/3D:
      vistas, cortes, cotas, hierarquia visual e validação no PDF
+   - `capybala-bpy-skill` — modelagem/renderização Blender com QA geométrico,
+     materiais procedurais, iluminação e revisão da imagem (fonte externa MIT,
+     `.tools/skills/capybala-bpy-skill`)
    - `developing-with-streamlit` — app Python Streamlit
 
 ## Regras permanentes

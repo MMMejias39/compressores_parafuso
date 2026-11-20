@@ -6,6 +6,15 @@ A versão global do repositório está em `VERSION` e segue SemVer (`vX.Y.Z`). D
 
 ## Não lançado
 
+### BKA-04 — Renders 3D reais de compressores e acessórios via Blender MCP
+
+- **Origem:** pedido explícito do autor por imagens 3D mais realistas e uso dos MCPs de geração/renderização.
+- **Skill instalada:** [Capybala BPY Skill](https://github.com/capybala18/capybala-bpy-skill), licença MIT, commit `adf8247`, em `.tools/skills/capybala-bpy-skill`, ligada em `.agents/skills/`.
+- **Entrega em 19/11/2026:** cena paramétrica executada pelo MCP `blender-ahuja`, com 181 objetos, 15 materiais, iluminação de estúdio e Cycles. Compressor ZT 75 VSD no envelope catalogado de 2,880 × 1,450 × 2,184 m, vaso vertical, duas torres PSA e dois filtros. Portas, dobradiças, parafusos, venezianas, ventiladores, controlador, bocais e manifolds são geometria, não uma imagem vetorial ou texto-para-imagem.
+- **Arquivos:** `figuras_blender/compressores/compressor_zt75_vsd.png`, `conjunto_compressor_acessorios.png` e `acessorios.png`, todos em 1920×1080 e 256 amostras; `compressor_estudio.blend` para edição e `compressor_estudio.glb` para inspeção interativa. Fontes reproduzíveis em `scripts/bl_compressor_estudio.py` e `scripts/bl_exportar_compressor_glb.py`.
+- **Verificação:** três PNGs inspecionados; envelope do compressor confirmado por asserções no Blender e por probe dimensional. Corrigidos shaders dependentes do idioma do Blender, escala das caixas, exposição, display e contexto de exportação GLB. O GLB foi exportado com 176 objetos e aberto no visualizador `cad-text-to-cad`.
+- **Commit:** este bloco, com a mensagem `feat: renderiza compressor e acessórios em Blender via MCP`.
+
 ### BKA-03 — Ilustrações paramétricas realistas dos equipamentos
 
 - **Origem:** pedido do autor e `Backlog_aplicativo.md`.

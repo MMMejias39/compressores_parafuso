@@ -147,5 +147,6 @@ Compressores/
 │   ├── MANUTENCAO.md              # Plano de manutenção e extensão
 │   └── compressor_sim/            # Módulos analíticos Python
 ├── figuras/                       # Diagramas e esquemáticos técnicos
+├── figuras_blender/compressores/  # PNGs Full HD, cena .blend e modelo .glb do pacote e acessórios
 └── scripts/                       # Scripts auxiliares e de geração gráfica
 ```
