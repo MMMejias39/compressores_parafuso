@@ -6,6 +6,24 @@ A versão global do repositório está em `VERSION` e segue SemVer (`vX.Y.Z`). D
 
 ## Não lançado
 
+### BKA-06 — Cena 3D realista da frota e catálogo internacional
+
+- **Origem:** o autor pediu a biblioteca no painel superior do aplicativo, integrada à configuração da frota, e ampliou o escopo para fabricantes chineses, europeus e de outros continentes.
+- **Catálogo em 21/11/2026:** 22 modelos de 12 fabricantes, com país de origem opcional no Rust/Python e fontes documentais por item. Além de Atlas Copco, Kaeser, Ingersoll Rand e Gardner Denver, entraram Denair e Kaishan (China), Hanbell (Taiwan), ELGi (Índia), Hitachi (Japão), CompAir (Reino Unido), Boge (Alemanha) e Schulz (Brasil).
+- **Biblioteca 3D:** 17 GLBs próprios em `figuras_blender/compressores/modelos/`: 12 referências de fabricante e cinco tipos de acessórios, gerados por `scripts/gerar_modelos_marcas.mjs` com Blender MCP, dimensões conferidas e fatores PBR explícitos. São ilustrações paramétricas ajustadas ao envelope selecionado, não réplicas OEM nem desenhos de montagem.
+- **Integração:** o painel 3D superior alterna **Esquemático/Realista**. `compressor2/assets/layout-realista.js` monta localmente a cena da composição atual, com compressores, posições, rotações, vasos, filtros e torres/pacotes de secagem; o download entrega o GLB combinado. O `model-viewer` e os ativos continuam locais.
+- **Correção do bloqueio:** a junção inicial criava vários buffers sem URI, embora o chunk BIN pertença somente ao buffer 0. O validador encontrou 4.294 intervalos/referências inválidos, origem do `RangeError: Invalid typed array length: 1200` e da tela branca. A montagem passou a usar um único buffer, offsets absolutos nos `bufferViews` e alinhamento de 4 bytes; falhas do visualizador agora produzem mensagem explícita.
+- **Verificação:** `scripts/validar_glb_realista.mjs` aprovou os 17 arquivos de origem e a cena combinada (1.485 nodes, 4.640 accessors, 31.166.028 bytes). No Chrome, `scripts/validar_layout_realista_chrome.mjs` abriu cada uma das 12 marcas e a frota com 12 compressores + 5 acessórios; validou câmera, edição de X/rotação, retorno ao esquemático e PSA/tambor/refrigeração, com zero exceções, erros de console ou HTTP 400+. Capturas individuais e da frota foram inspecionadas. **103 testes Rust e 125 Python aprovados**; `node --check` e `git diff --check` sem erros.
+- **Commit:** este bloco, com a mensagem `feat: integra frota internacional à visualização 3D realista`.
+
+### BKA-05 — Integração dos renders ao aplicativo, livro e treinamento
+
+- **Origem:** o autor apontou que os arquivos soltos não constituíam funcionalidade integrada e pediu uso também no livro e no treinamento.
+- **Aplicativo em 19/11/2026:** o servidor Rust passou a servir os PNGs, `.blend` e GLB em `/renders` e o componente `@google/model-viewer` 4.4.0 em `/vendor`. A área **Render 3D** do Layout exibe o GLB interativo, três renders Full HD e downloads, identificados como referência paramétrica, não como cena gerada da frota atual. O componente e sua licença Apache 2.0 estão incorporados localmente, sem CDN ou links temporários.
+- **Livro e treinamento:** a Figura 6.2 entrou no Capítulo 6 com o conjunto compressor/vaso/PSA/filtros e seus limites de representação. O módulo de fabricantes recebeu um slide de leitura visual, agora 94/113. `treinamento.md` registra a origem própria e os limites. A Edição Completa foi regenerada pelo script, nunca editada manualmente.
+- **Verificação:** **103 testes Rust aprovados**. No Chrome: GLB carregado com HTTP 200, três imagens abertas, rotação do modelo e downloads validados, zero exceções JavaScript. Todos os 14 materiais do GLB têm fatores PBR explícitos após correção no pipeline. Volume II compilado 3× com 227 páginas e 36 overfulls no baseline; Edição Completa com 346 páginas e 38; apresentação com 113 slides e zero overfull hbox/vbox após ajuste do cronograma. Figuras e páginas inspecionadas por `pdftoppm`.
+- **Commit:** este bloco, com a mensagem `feat: integra frota internacional à visualização 3D realista`.
+
 ### BKA-04 — Renders 3D reais de compressores e acessórios via Blender MCP
 
 - **Origem:** pedido explícito do autor por imagens 3D mais realistas e uso dos MCPs de geração/renderização.

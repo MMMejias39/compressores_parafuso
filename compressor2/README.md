@@ -56,7 +56,7 @@ compressor2/
 ```bash
 cargo test --workspace
 ```
-*Garante a aprovação dos 102 testes físicos, matemáticos, de API e de convergência dos algoritmos.*
+*Garante a aprovação dos 103 testes físicos, matemáticos, de API e de convergência dos algoritmos.*
 
 ### Execução do Servidor Web
 ```bash
@@ -146,6 +146,20 @@ opcional e rotação de máquinas em múltiplos de 90°. O botão de renderizaç
 gera um PNG de 2400×1600 com todo o modelo e as utilidades.
 Há temas claro, escuro, Areia e Grafite suavizados, persistidos no navegador; o modo
 automático escolhe as variantes suaves conforme a preferência do sistema.
+
+O painel superior do layout alterna **Esquemático/Realista**. O modo realista
+monta a cena da frota editável com os 17 GLBs locais de
+`figuras_blender/compressores/modelos/`: 12 referências de fabricante e cinco
+tipos de acessórios. Posições, rotações e tecnologia de secagem alimentam o GLB
+combinado, disponível para download. As referências são ajustadas ao envelope
+do modelo selecionado; não são réplicas OEM nem desenhos de montagem.
+
+A área também oferece três renders Full HD e os arquivos `.blend`/GLB de
+referência. O servidor entrega os artefatos em `/renders` e o componente local
+`@google/model-viewer` 4.4.0 em `/vendor`, sem depender de CDN para a cena 3D.
+A montagem usa um único buffer binário com offsets absolutos e alinhamento de
+4 bytes. `scripts/validar_glb_realista.mjs` valida as referências do GLB e
+`scripts/validar_layout_realista_chrome.mjs` exercita a cena real no Chrome.
 
 O DXF contém camadas para máquinas, vasos, secagem, filtragem, afastamentos, ar
 úmido, ar seco, alimentação/retorno de água, lubrificação e textos. As rotas ligam

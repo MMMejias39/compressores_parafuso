@@ -26,7 +26,7 @@ implementações de referência que a acompanham:
    Digital de Sistemas de Compressão Offshore*. Trata de compressores de
    parafuso rotativo isentos de óleo em plantas offshore e a metodologia de
    Gêmeo Digital (EKF, VAE, PIML, MPC, PSO, catálogo de 59 mecanismos de
-   falha). 226 páginas, 228 equações, 35 figuras.
+   falha). 227 páginas, 228 equações, 36 figuras.
 4. **O aplicativo Python** (`aplicativo/`): simulador web em Streamlit que
    implementa boa parte do Volume II. Cada equação do código cita a equação
    correspondente no livro. **5 abas** operacionais (Supervisório de Frota,
@@ -34,7 +34,7 @@ implementações de referência que a acompanham:
    mais o Modo Treinamento ativado pela barra lateral.
 5. **O aplicativo Rust 2.0** (`compressor2/`): reimplementação de alta
    performance (workspace Cargo, `sim_core` + servidor Axum/Tokio com SPA),
-   criada em 27/08/2026. 102 testes unitários e de API, conformidade WCAG 2.1 AA
+   criada em 27/08/2026. 103 testes unitários e de API, conformidade WCAG 2.1 AA
    auditada.
 
 Objetivo declarado: menor consumo energético, menor CO2eq e manutenção preditiva
@@ -153,10 +153,9 @@ redação genérica, são convenção de organização de arquivo):
   operacional (recriado em sessão posterior a 13/09/2026; verificado em
   02/11/2026, suíte 110/110 verde). Se um dia faltar, recriar com os dois
   primeiros comandos acima.
-- Testes: `venv/bin/pytest tests/` — 94 funções de teste, 110 casos executados
-  (77 em `test_simulador.py`, 9 em `test_pi_treinamento.py`, 8 em
-  `test_fadiga.py`; três parametrizadas: PDP, `n_vasos`, catálogo de 10
-  cenários de falha).
+- Testes: `venv/bin/pytest tests/` — **125 casos aprovados em 21/11/2026**.
+  O registro histórico de 94 funções/110 casos refere-se a 02/11/2026 e não
+  representa mais a suíte atual.
 - `torch` vem do índice padrão do PyPI (build com CUDA embutido);
   `compressor_sim/torch_device.py` decide GPU/CPU em tempo de execução.
 - Cada função do núcleo cita a equação do livro que implementa. Parâmetros
@@ -169,7 +168,7 @@ redação genérica, são convenção de organização de arquivo):
 
 ### App Rust (`compressor2/`)
 
-- `cargo test --workspace` (102 testes) e `cargo run --bin compressor2`
+- `cargo test --workspace` (103 testes) e `cargo run --bin compressor2`
   (servidor em `localhost:8080`).
 - Física espelhada do Python: `sistema.rs` e `sistema.py` devem concordar.
 
@@ -194,11 +193,21 @@ redação genérica, são convenção de organização de arquivo):
 - A cena `scripts/bl_compressor_estudio.py` é executada pelo MCP `blender-ahuja`
   com `BLENDER_MCP_SAFE_MODE=1`. Ela modela o ZT 75 VSD no envelope catalogado,
   vaso, torres PSA e filtros; `scripts/bl_exportar_compressor_glb.py` exporta a
-  mesma cena para inspeção interativa. Saídas em `figuras_blender/compressores/`.
+  mesma cena para inspeção interativa. `scripts/patch_glb_materials.mjs` grava
+  os fatores PBR exigidos pelo visualizador web. Saídas em `figuras_blender/compressores/`.
 - Em Blender localizado, não procurar nós por nomes em inglês: limpar a árvore,
   criar um Principled e uma saída ativa e consultar `node.type`. Validar
   `obj.dimensions` antes de Cycles longo; `primitive_cube_add(size=1)` usa a
   aresta total, logo `scale=dims`, não `dims/2`.
+- `scripts/gerar_modelos_marcas.mjs` gera os 17 GLBs da biblioteca internacional.
+  `compressor2/assets/layout-realista.js` combina a frota em **um único buffer**,
+  com offsets absolutos e alinhamento de 4 bytes; múltiplos buffers sem URI
+  deixam os equipamentos seguintes sem dados no `model-viewer`.
+- Antes de aceitar a cena, rodar da raiz `node scripts/validar_glb_realista.mjs`
+  e, com app na porta 8080 e Chrome CDP na 9224,
+  `node scripts/validar_layout_realista_chrome.mjs`. O segundo valida as 12
+  marcas, acessórios, câmera, edição e tecnologias de secagem, e salva capturas
+  temporárias em `compressor2/target/validacao-realista/`.
 
 ## 6. Estado atual (verificado em 13/09/2026, reverificado em 27/09/2026)
 
@@ -228,7 +237,7 @@ redação genérica, são convenção de organização de arquivo):
   quando forem a melhor da categoria.
 
 ### Volume II — `compressores.tex`
-- **226 páginas, 228 equações**, 35 figuras, 59 mecanismos de falha catalogados
+- **227 páginas, 228 equações**, 36 figuras, 59 mecanismos de falha catalogados
   (Tabela 28.2). 36 overfull hboxes, o maior com 2,01 pt — baseline
   documentado e cosmeticamente insignificante. *(Atualizado em 15/11/2026 após a
   Subseção 23.9. Reverificado 27/09/2026: o
@@ -244,7 +253,7 @@ redação genérica, são convenção de organização de arquivo):
 - Partes I (Caps. 2–18), II (19–27), III (28–29, metodologia + estudo de caso
   integrado) e IV (Cap. 30, trilha didática de anatomia, operação e diagnóstico,
   com plano de aula de 17 h de conteúdo + 2 h 50 min de pausas e apresentação
-  Beamer modular de 112 slides). Glossário de
+  Beamer modular de 113 slides). Glossário de
   Anglicismos ao fim, antes da bibliografia.
 - **Regras de redação (equação/figura/tabela/aspas/exercício)**: skill
   `redacao-tecnica` (`.agents/skills/redacao-tecnica/SKILL.md`), criada em
@@ -258,16 +267,17 @@ redação genérica, são convenção de organização de arquivo):
   status no próprio arquivo.
 
 ### Apps
-- **Python**: 5 abas, 94 funções de teste / 110 casos, Parte II completa (EKF,
+- **Python**: 5 abas, **125 casos de teste aprovados em 21/11/2026**, Parte II completa (EKF,
   VAE, PIML, MPC, PSO) mais três caminhos de identificação de $K$ (EKF
   aumentado, PIML inverso, Levenberg-Marquardt). Painel de Falhas cobre 10 dos
-  59 mecanismos. `venv/` presente e operacional (110/110 verde em 02/11/2026).
-- **Rust 2.0**: 102 testes, 7 nós termodinâmicos, telemetria PI, supervisório de
+  59 mecanismos. `venv/` presente e operacional.
+- **Rust 2.0**: 103 testes, 7 nós termodinâmicos, telemetria PI, supervisório de
   frota com composições salvas e filosofia “X de Y”, fluxo de projeto básico em
-  seis fases, 14 compressores, 11 secadoras PSA/tambor/refrigeração e 7 filtros
-  com fontes e manuais. Layout 2D/3D/DXF editável com ilustrações paramétricas
-  realistas dos pacotes e acessórios, PNG completo e paletas suaves persistentes.
-  ASME VIII Div. 1.
+  seis fases, **22 compressores de 12 fabricantes**, 11 secadoras PSA/tambor/refrigeração e 7 filtros
+  com fontes e manuais. Layout 2D/3D/DXF editável, PNG completo, paletas suaves
+  persistentes e painel superior **Esquemático/Realista** com 17 GLBs locais,
+  montados dinamicamente conforme frota, acessórios, posições e rotações.
+  As referências são paramétricas, não réplicas OEM. ASME VIII Div. 1.
 - Pendências do app: VAE/PIML e EHI, discriminação multicausal sem validação
   abrangente, configuração PSA limitada e IC 95% de RUL ausente no gráfico.
   A importação offline BKA-02 usa CSV/JSON, aliases, unidades e observações
@@ -278,11 +288,10 @@ redação genérica, são convenção de organização de arquivo):
 1. `dicas_ollama.md` itens 2, 3, 4, 5 e 7 — ver o próprio arquivo, que traz
    o estado conferido de cada um (item 8 já foi resolvido em 13/09/2026; item
    6 é só parcial, com uma nuance nova de 27/09 sobre o UKF).
-2. Cap. 6 do Vol. II segue sem nenhuma figura (única lacuna gráfica da Parte I).
-3. Volume I sem `\clearpage` — decisão do autor.
-4. Vol. II: validação do gêmeo contra dados reais ainda não tem seção própria.
+2. Volume I sem `\clearpage` — decisão do autor.
+3. Vol. II: validação do gêmeo contra dados reais ainda não tem seção própria.
    A hierarquia de fidelidade foi implementada na Subseção 23.9 em 15/11/2026.
-5. Redes Bayesianas (Cap. 25) continuam citadas só por nome, sem equação.
+4. Redes Bayesianas (Cap. 25) continuam citadas só por nome, sem equação.
 
 ## 7. O que fazer ao retomar
 
@@ -314,5 +323,6 @@ Antes de declarar uma tarefa concluída:
 
 ---
 
-*Última atualização: 19/11/2026 — renders 3D reais BKA-04 verificados via
-Blender MCP; PNGs Full HD, `.blend` e GLB disponíveis em `figuras_blender/compressores/`.*
+*Última atualização: 21/11/2026 — BKA-06 verificado: catálogo com 22 modelos de
+12 fabricantes, 17 GLBs locais, cena realista dinâmica no painel superior,
+103 testes Rust e 125 Python; commit deste bloco: `feat: integra frota internacional à visualização 3D realista`.*

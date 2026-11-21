@@ -16,7 +16,7 @@ use serde::Deserialize;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
-use tower_http::cors::{Any, CorsLayer};
+use tower_http::{cors::{Any, CorsLayer}, services::ServeDir};
 
 use sim_core::{
     avaliar_resposta, classificar_falha, classificar_falha_snapshot,
@@ -85,6 +85,8 @@ async fn main() {
         .route("/api/trilha/modulos/:id", get(trilha_modulo_handler))
         .route("/api/trilha/modulos/:id/avaliar", post(trilha_avaliar_handler))
         .route("/api/trilha/progresso", post(trilha_progresso_handler))
+        .nest_service("/renders", ServeDir::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../figuras_blender/compressores")))
+        .nest_service("/vendor", ServeDir::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets")))
         .layer(cors)
         .with_state(state);
 
@@ -792,6 +794,8 @@ mod tests {
             .route("/api/trilha/modulos/:id", get(trilha_modulo_handler))
             .route("/api/trilha/modulos/:id/avaliar", post(trilha_avaliar_handler))
             .route("/api/trilha/progresso", post(trilha_progresso_handler))
+            .nest_service("/renders", ServeDir::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../figuras_blender/compressores")))
+            .nest_service("/vendor", ServeDir::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets")))
             .with_state(state)
     }
 
@@ -807,6 +811,43 @@ mod tests {
             env!("CARGO_PKG_VERSION"),
             include_str!("../../../../VERSION").trim()
         );
+    }
+
+    #[tokio::test]
+    async fn test_artefatos_blender_sao_servidos_pelo_aplicativo() {
+        let server = TestServer::new(app()).unwrap();
+        for caminho in [
+            "/renders/compressor_zt75_vsd.png",
+            "/renders/conjunto_compressor_acessorios.png",
+            "/renders/acessorios.png",
+            "/renders/compressor_estudio.glb",
+            "/renders/compressor_estudio.blend",
+            "/vendor/model-viewer.min.js",
+            "/vendor/layout-realista.js",
+            "/renders/modelos/atlas.glb",
+            "/renders/modelos/kaeser.glb",
+            "/renders/modelos/ingersoll.glb",
+            "/renders/modelos/gardner.glb",
+            "/renders/modelos/vaso_pulmao.glb",
+            "/renders/modelos/torre_psa.glb",
+            "/renders/modelos/filtro.glb",
+            "/renders/modelos/secadora_refrigeracao.glb",
+            "/renders/modelos/secadora_tambor.glb",
+            "/renders/modelos/denair.glb",
+            "/renders/modelos/kaishan.glb",
+            "/renders/modelos/hanbell.glb",
+            "/renders/modelos/elgi.glb",
+            "/renders/modelos/hitachi.glb",
+            "/renders/modelos/compair.glb",
+            "/renders/modelos/boge.glb",
+            "/renders/modelos/schulz.glb",
+        ] {
+            let res = server.get(caminho).await;
+            res.assert_status_ok();
+            assert!(!res.as_bytes().is_empty(), "arquivo vazio: {caminho}");
+        }
+        let res = server.get("/renders/nao-existe.png").await;
+        res.assert_status_not_found();
     }
 
     #[tokio::test]
@@ -1054,6 +1095,8 @@ async fn index_handler() -> Html<&'static str> {
     <title>Gêmeo Digital & Treinamento PI — Compressor Offshore (Rust 2.0)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="module" src="/vendor/model-viewer.min.js"></script>
+    <script src="/vendor/layout-realista.js"></script>
     <style>
         :root {
             --bg-body: #0b1329;
@@ -1893,11 +1936,26 @@ async fn index_handler() -> Html<&'static str> {
                     <div id="layout-selecao" class="mt-3"></div>
                 </div>
                 <div class="card p-4">
-                    <div class="flex justify-between items-center mb-2">
-                        <h3 class="text-sm font-bold text-slate-200">Visualização 3D dos equipamentos</h3>
-                        <span class="text-[11px] text-slate-400">Arraste para girar · roda do mouse para zoom</span>
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-200">Visualização 3D dos equipamentos</h3>
+                            <span class="text-[11px] text-slate-400">Arraste para girar · roda do mouse para zoom</span>
+                        </div>
+                        <div class="flex gap-1 text-[11px]" role="group" aria-label="Modo de visualização 3D">
+                            <button id="btn-3d-esquematico" onclick="setModoVisualizacao3d('esquematico')" class="bg-cyan-700 text-white px-3 py-1.5 rounded">Esquemático</button>
+                            <button id="btn-3d-realista" onclick="setModoVisualizacao3d('realista')" class="bg-slate-700 text-white px-3 py-1.5 rounded">Realista</button>
+                        </div>
                     </div>
                     <canvas id="layout-3d" class="w-full h-[520px] bg-slate-950 border border-slate-700 rounded cursor-grab"></canvas>
+                    <model-viewer id="layout-modelo-realista" class="hidden" camera-controls shadow-intensity="1" alt="Cena 3D realista da frota e acessórios configurados" style="width:100%;height:520px;background-color:var(--canvas-bg);border-radius:0.5rem"></model-viewer>
+                    <div id="layout-realista-status" class="mt-2 text-[11px] text-slate-400" aria-live="polite">Modo esquemático: envelopes e rotas editáveis da composição atual.</div>
+                    <div id="layout-realista-controles" class="hidden mt-2 flex flex-wrap gap-2 text-[11px]">
+                        <a id="layout-download-glb" href="/renders/compressor_estudio.glb" download="layout_frota_realista.glb" class="bg-cyan-700 hover:bg-cyan-600 px-2.5 py-1.5 rounded font-bold text-white">Baixar GLB da cena</a>
+                        <a href="/renders/compressor_estudio.blend" download class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1.5 rounded font-bold text-white">Cena Blender de referência</a>
+                        <a href="/renders/conjunto_compressor_acessorios.png" target="_blank" rel="noopener" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1.5 rounded font-bold text-white">PNG do conjunto</a>
+                        <a href="/renders/compressor_zt75_vsd.png" target="_blank" rel="noopener" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1.5 rounded font-bold text-white">PNG do compressor</a>
+                        <a href="/renders/acessorios.png" target="_blank" rel="noopener" class="bg-slate-700 hover:bg-slate-600 px-2.5 py-1.5 rounded font-bold text-white">PNG dos acessórios</a>
+                    </div>
                 </div>
             </div>
             <div class="card p-3 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-slate-300">
@@ -3524,7 +3582,7 @@ async fn index_handler() -> Html<&'static str> {
             document.getElementById('catalogo-resultados').innerText = `${modelos.length} de ${catalogoModelosComerciais.length} modelos. Nm³/h é apenas a conversão aritmética de FAD ×60; confirmar a condição de referência na fonte.`;
             document.getElementById('catalogo-opcoes').innerHTML = modelos.map(modelo => `
                 <tr>
-                    <td class="p-2"><b>${modelo.fabricante}</b><br><span class="text-slate-400">${modelo.modelo}</span></td>
+                    <td class="p-2"><b>${modelo.fabricante}</b>${modelo.pais_origem ? `<span class="text-slate-500"> · ${modelo.pais_origem}</span>` : ''}<br><span class="text-slate-400">${modelo.modelo}</span></td>
                     <td>${modelo.fad_min_m3_min.toFixed(2)}–${modelo.fad_max_m3_min.toFixed(2)}</td>
                     <td>${(modelo.fad_max_m3_min * 60).toFixed(0)}</td>
                     <td>${modelo.pressao_min_bar.toFixed(1)}–${modelo.pressao_max_bar.toFixed(1)}</td>
@@ -4136,6 +4194,14 @@ async fn index_handler() -> Html<&'static str> {
             if (modelo.fabricante.includes('Atlas')) return '#38bdf8';
             if (modelo.fabricante.includes('Ingersoll')) return '#f59e0b';
             if (modelo.fabricante.includes('Gardner')) return '#34d399';
+            if (modelo.fabricante.includes('Denair')) return '#dc2626';
+            if (modelo.fabricante.includes('Kaishan')) return '#1d4ed8';
+            if (modelo.fabricante.includes('Hanbell')) return '#22c55e';
+            if (modelo.fabricante.includes('ELGi')) return '#f97316';
+            if (modelo.fabricante.includes('Hitachi')) return '#64748b';
+            if (modelo.fabricante.includes('CompAir')) return '#0ea5e9';
+            if (modelo.fabricante.includes('Boge')) return '#84cc16';
+            if (modelo.fabricante.includes('Schulz')) return '#eab308';
             return '#a78bfa';
         }
 
@@ -4269,6 +4335,7 @@ async fn index_handler() -> Html<&'static str> {
                 </tr>`;
             }).join('');
             atualizarPainelSelecaoLayout();
+            atualizarVisualizacaoRealista();
         }
 
         function atualizarDimensaoVaso(indice, campo, valor) {

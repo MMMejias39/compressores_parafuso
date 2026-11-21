@@ -229,6 +229,15 @@ Em representação técnica:
 - `primitive_cube_add(size=S)` usa `S` como comprimento total da aresta. A dimensão final é `S × scale`, portanto `scale=dims/2` quando `size=1` produz metade do envelope. Antes de renderizações longas, medir `obj.dimensions`/bounding boxes via MCP e comparar com o envelope.
 - Renders Cycles longos podem deixar o MCP sem resposta; o processo pode continuar saudável e salvar a imagem depois. Verificar CPU, log e arquivos antes de reiniciar. Tratar `Error executing code: Communication error` no texto de retorno como falha mesmo quando `isError=false` no envelope MCP.
 - Uma prova distante não basta: a vista próxima deve confirmar montagem, textos, display, bevel, contatos e sobreposição de molduras antes da exportação final.
+- Para GLB usado em visualizador web, conferir `pbrMetallicRoughness` e `baseColorFactor` no JSON, não apenas a imagem renderizada pelo Blender. Ruído procedural pode desaparecer na exportação; o pipeline deste projeto grava os fatores PBR com `scripts/patch_glb_materials.mjs` e preserva o `.blend` original para os renders.
+- Se o visualizador exigir contexto de janela e objeto ativo, usar `bpy.context.temp_override(window=..., active_object=...)` no MCP. Validar o arquivo interativo no Chrome, inclusive rotação e downloads, não só sua existência em disco.
+
+### Aprendizado medido — GLB dinâmico no app Rust (21/11/2026)
+
+- Ao combinar GLBs, não concatenar chunks BIN como buffers independentes sem URI: no GLB, esse chunk pertence somente ao buffer 0. Usar um único buffer, somar o deslocamento do segmento ao `byteOffset` de cada `bufferView` e preencher cada segmento até múltiplo de 4 bytes.
+- Verificar apenas o maior endpoint dos `bufferViews` não detecta accessors truncados. Conferir `componentType`, `type`, `count`, `byteOffset` e `byteStride` de cada accessor, além das referências de meshes, nodes, materiais, texturas e imagens. O validador reproduzível é `scripts/validar_glb_realista.mjs`.
+- A prova de aceite combina estrutura e aparência: abrir uma unidade de cada fabricante e a frota completa no Chrome, girar a câmera, editar posição/rotação, trocar a tecnologia de secagem e inspecionar capturas. `scripts/validar_layout_realista_chrome.mjs` automatiza esse percurso e coleta exceções, console e HTTP.
+- Uma referência 3D por fabricante, reescalada ao envelope de outro modelo, continua sendo ilustração paramétrica. Não apresentar decalque, cor ou realismo de render como geometria OEM verificada.
 
 ## 11. Verificação obrigatória antes de aceitar
 

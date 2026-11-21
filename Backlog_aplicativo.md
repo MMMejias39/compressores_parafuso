@@ -6,7 +6,7 @@ As entregas concluídas são transferidas para `CHANGELOG.md`, com ID, origem, v
 
 ## Itens ativos
 
-Nenhum item aberto registrado neste arquivo em 19/11/2026. Candidatos mencionados em contextos ou relatórios antigos só entram aqui depois de verificação direta, conforme a skill `gestao-backlog`.
+Nenhum item aberto registrado neste arquivo em 21/11/2026. Candidatos mencionados em contextos ou relatórios antigos só entram aqui depois de verificação direta, conforme a skill `gestao-backlog`.
 
 ## Decisões em aberto
 
@@ -14,6 +14,8 @@ Nenhuma decisão registrada neste arquivo.
 
 ## Histórico
 
+- **BKA-06 — Cena 3D realista da frota e catálogo internacional:** 22 modelos de 12 fabricantes, 17 GLBs locais, modo Realista ligado à frota editável e correção do buffer combinado; verificado em 21/11/2026 no Chrome com as 12 marcas, acessórios e tecnologias de secagem, 103 testes Rust e 125 Python; migrado para `CHANGELOG.md`. Commit deste bloco: `feat: integra frota internacional à visualização 3D realista`.
+- **BKA-05 — Integração dos renders ao aplicativo, livro e treinamento:** rotas `/renders` e `/vendor`, GLB interativo no app, três PNGs e downloads, figura 6.2 no Volume II e slide 94/113; verificado em 19/11/2026 com 103 testes Rust e documentos compilados; migrado para `CHANGELOG.md`. Commit deste bloco: `feat: integra frota internacional à visualização 3D realista`.
 - **BKA-04 — Renders 3D reais de compressores e acessórios via Blender MCP:** Capybala BPY Skill instalada; cena paramétrica, três PNGs Full HD, `.blend` e GLB verificados e apresentados no visualizador em 19/11/2026; migrado para `CHANGELOG.md`. Commit deste bloco: `feat: renderiza compressor e acessórios em Blender via MCP`.
 - **BKA-03 — Ilustrações paramétricas realistas dos equipamentos:** implementado e verificado em 19/11/2026, com os 14 modelos, rotações, câmera e PNG real; migrado para `CHANGELOG.md`. Commit deste bloco: `feat: melhora realismo dos equipamentos no layout 3D`.
 - **BKA-02 — Importação offline genérica e EKF com observações reais:** implementado e verificado em 18/11/2026, incluindo API real e navegador; migrado para `CHANGELOG.md`. Commit deste bloco: `feat: importa telemetria offline e calcula EKF com observações reais`.

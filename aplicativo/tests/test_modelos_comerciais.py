@@ -5,9 +5,9 @@ import pytest
 from compressor_sim import frota_supervisorio, modelos_comerciais as mc
 
 
-def test_catalogo_tem_fontes_e_quatro_modelos():
+def test_catalogo_tem_fontes_e_cobertura_internacional():
     catalogo = mc.carregar_catalogo()
-    assert len(catalogo) == 4
+    assert len(catalogo) == 22
     assert all(modelo.fonte_url.startswith("https://") for modelo in catalogo)
     assert all(modelo.fad_max_m3_min > 0 for modelo in catalogo)
 

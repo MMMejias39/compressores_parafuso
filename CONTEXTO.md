@@ -4906,3 +4906,12 @@ Os registros cronológicos anteriores deste arquivo não foram reescritos. `dica
 O autor escolheu versionamento semântico global `vX.Y.Z`. A linha de base é `2.0.0`, registrada em `VERSION`, sem inventar versões retroativas para commits antigos. Em cada marco, `VERSION`, changelog, manifestos/lockfile Cargo, API e tag devem ficar alinhados no mesmo commit. Commit e tag exigem autorização do autor na hora; push requer pedido explícito.
 
 **Verificação do bloco:** todos os IDs migrados foram localizados no changelog; as duas decisões permanecem abertas; `git diff --check` passou e `arquivos_apoio/` não foi alterado. A suíte Rust teve 88 testes aprovados. Nenhum `.tex` foi modificado, portanto não houve recompilação LaTeX neste bloco. O `cargo fmt --check` do workspace apresenta o baseline de formatação preexistente, que não foi reformatado por ser fora do escopo.
+
+
+## Figura 6.2 com render paramétrico e novo slide comercial (19/11/2026)
+
+A pedido do autor, a renderização Blender produzida pelo BKA-04 passou a ser usada também no livro e no treinamento. A Figura 6.2 entrou no Capítulo 6 com o compressor ZT 75 VSD no envelope documentado, vaso vertical, duas torres PSA e dois filtros. A prosa identifica carenagem e demais detalhes como ilustrativos, sem atribuir posições OEM de portas/bocais ou substituir o manual de instalação. O PDF da figura é `figuras/fig_6_2_pacote_zt75_acessorios.pdf`.
+
+O módulo `treinamento/slides/08_fabricantes.tex` recebeu um slide de leitura visual, agora na posição 94/113. `treinamento.md` registra a origem própria e os limites. No cronograma do terceiro encontro, a inspeção revelou colisão da tabela com o rodapé; `\arraystretch` foi ajustado até eliminar o overfull vertical.
+
+**Verificação editorial.** Volume II compilado 3×: 227 páginas, 36 overfulls no baseline, zero erros/referências indefinidas/labels duplicados. Edição Completa regenerada por `scripts/gerar_edicao_completa.py` e compilada 3×: 346 páginas, 38 overfulls no baseline. Apresentação compilada 3×: 113 slides, zero overfull hbox/vbox. A página da Figura 6.2 foi inspecionada no avulso e na edição combinada, e o novo slide e o cronograma foram inspecionados na apresentação. **Commit deste bloco: `feat: integra frota internacional à visualização 3D realista`.**

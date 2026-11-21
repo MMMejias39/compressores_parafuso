@@ -40,6 +40,9 @@ class ModeloComercial:
     ruido_db_a: float | None = None
     fonte_dimensoes_url: str | None = None
     fonte_dimensoes_descricao: str | None = None
+    manual_url: str | None = None
+    manual_descricao: str | None = None
+    pais_origem: str | None = None
 
     @property
     def rotulo(self) -> str:

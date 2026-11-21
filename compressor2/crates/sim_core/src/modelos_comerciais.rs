@@ -19,6 +19,8 @@ pub struct DimensoesEnvelope {
 pub struct ModeloComercial {
     pub id: String,
     pub fabricante: String,
+    #[serde(default)]
+    pub pais_origem: Option<String>,
     pub modelo: String,
     pub configuracao: String,
     pub refrigeracao: String,
@@ -1541,7 +1543,7 @@ mod tests {
     #[test]
     fn catalogo_cobre_pequenas_e_grandes_vazoes_com_fontes() {
         let catalogo = carregar_catalogo().unwrap();
-        assert_eq!(catalogo.len(), 14);
+        assert_eq!(catalogo.len(), 22);
         assert!(catalogo.iter().all(|modelo| modelo.fonte_url.starts_with("https://")));
         assert!(catalogo.iter().all(|modelo| modelo.manual_url.as_deref().is_some_and(|url| url.starts_with("https://"))));
         assert!(catalogo.iter().any(|modelo| modelo.fad_max_m3_min <= 0.25));
