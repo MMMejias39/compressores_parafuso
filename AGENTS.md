@@ -1,5 +1,8 @@
 # AGENTS.md — instruções para agentes de IA neste repositório
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 *(Qualquer agente — Kimi Code, Qwen Code, Codex, GLM, DeepSeek, Sabiá ou
 outro — começa por aqui. Documento em PT-BR, que é o idioma do projeto.)*
 
@@ -58,7 +61,9 @@ CAD paramétrico de rotores de parafuso (`cad/pecas/`).
   CONTEXTO_app.md, skills) — outras IAs continuam o trabalho a partir deles.
 - Livro: compilar `pdflatex` 3× e inspecionar visualmente (`pdftoppm`) o que
   mudou. App Python: `aplicativo/venv/bin/pytest tests/`. App Rust:
-  `cargo test --workspace`.
+  `cargo test --workspace`. Ao alterar a montagem realista de GLBs, rodar
+  `node scripts/validar_glb_realista.mjs` e o percurso Chrome documentado em
+  `CONTEXTO_kimi.md`; não validar somente a existência dos arquivos.
 - Nunca editar `Enciclopedia_Completa.tex` à mão (gerado); nunca reativar as
   funções `fig_rotores()`/`fig_psa()` de `scripts/gen_figuras.py`.
 - `arquivos_apoio/` não se toca sem pedido explícito do autor.

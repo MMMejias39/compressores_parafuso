@@ -1,5 +1,8 @@
 # Digital Twin Compressor 2.0 (Rust & Axum Web Stack)
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Implementação de alta performance e rigor normativo do **Gêmeo Digital de Compressores de Parafuso Duplo Oil-Free em Dois Estágios**.
 
 ---
@@ -113,12 +116,13 @@ A navegação superior organiza o trabalho em seis fases: requisitos e consumos,
 frota e filosofia, tratamento de ar, layout, controle e monitoramento. A mesma
 composição alimenta todas as fases e pode ser salva para edição posterior.
 
-Os catálogos versionados em `catalogo/` contêm 14 compressores de 0,24 a 50,70
-m³/min, 11 secadoras e 7 filtros. Cada compressor tem fonte dos dados, fonte das
-dimensões e link de manual/documentação; distribuidores são identificados como
-tais. A busca filtra por fabricante, pressão, qualidade e vazão unitária. A coluna
-em Nm³/h usa apenas a conversão FAD ×60 e lembra que as condições de referência
-precisam ser confirmadas na fonte.
+Os catálogos versionados em `catalogo/` contêm **22 compressores de 12
+fabricantes** da Ásia, Europa e Américas, com vazões de 0,24 a 50,70 m³/min,
+11 secadoras e 7 filtros. Cada compressor tem país de origem, fonte dos dados,
+fonte das dimensões e link de manual/documentação; distribuidores são
+identificados como tais. A busca filtra por fabricante, pressão, qualidade e
+vazão unitária. A coluna em Nm³/h usa apenas a conversão FAD ×60 e lembra que
+as condições de referência precisam ser confirmadas na fonte.
 
 Os requisitos incluem demanda e pico, pressão, qualidade, ponto de orvalho,
 perdas, margem e autonomia. A demanda de tratamento considera perdas e margem;

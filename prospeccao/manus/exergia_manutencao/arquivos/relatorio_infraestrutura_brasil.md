@@ -1,5 +1,8 @@
 # Relatório de Infraestrutura para Plataforma Industrial Open-Source no Brasil
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 **Autor:** Marcelo Moreira Mejias, líder da equipe de suporte técnico
 **Data:** 07 de julho de 2026
 

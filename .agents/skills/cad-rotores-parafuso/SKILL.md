@@ -5,6 +5,9 @@ description: Modelagem CAD paramétrica do par de rotores de compressor de paraf
 
 # CAD — par de rotores de compressor de parafuso
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Guia especialista para modelar o par de rotores (e peças mecânicas em geral)
 deste repositório. Os códigos versionados vivem em `cad/pecas/`; a ponte
 FreeCAD é `tools/freecad-mcp/` (registrada no `.mcp.json`). O histórico da

@@ -1,5 +1,8 @@
 # Backlog de melhorias — `Volume_0_Notacoes_e_Calculo.tex`
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Este arquivo contém somente melhorias pendentes ou em andamento no Volume 0. Todo item executável deve trazer evidência atual, ação, prioridade e verificação, conforme a skill `gestao-backlog`.
 
 ## Itens ativos

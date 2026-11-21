@@ -1,5 +1,8 @@
 # Resumo quantitativo do documento
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Foram identificados **27 capítulos**, totalizando **27,602 palavras no corpo principal**.
 
 | Cap. | Palavras | Subseções | Figuras | Tabelas | Equações | Citações | Frase média |

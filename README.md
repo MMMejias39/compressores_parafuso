@@ -1,5 +1,8 @@
 # Gêmeo Digital de Sistemas de Compressão Offshore (Digital Twin & Industrial AI)
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Este repositório reúne o ecossistema completo de engenharia, modelagem matemática, código-fonte e inteligência artificial industrial:
 
 1. **O livro — Volume 0** — *Notações e Cálculo Básico* (`Volume_0_Notacoes_e_Calculo.tex`/`.pdf`). Pré-requisito matemático da coleção: notação e linguagem simbólica, análise dimensional, funções, vetores, cálculo diferencial e integral, equações diferenciais e séries/aproximações.
@@ -19,7 +22,7 @@ Este repositório reúne o ecossistema completo de engenharia, modelagem matemá
 5. **Plano de Aula e Apresentação (`Plano_de_Aula_Compressores.tex`/`.pdf` e `apresentacao_treinamento_compressores.tex`/`.pdf`)**: Treinamento para operadores e técnicos de manutenção com 17h10 de conteúdo e 2h50 de pausas, em três encontros. Reúne todos os elementos do pacote, comparação de fabricantes, compatibilidade de modelos no mesmo header, filosofia de operação “X de Y”, secadoras e vasos comuns ou por trem, exemplos comerciais licenciados, práticas nos simuladores, dez questões com gabarito, avaliação, rubrica e ficha de diagnóstico. A apresentação Beamer tem 113 slides, separados em módulos sob `treinamento/slides/`, e compartilha agenda, pesos e gabarito com o plano por meio de `treinamento_comum.tex`. O roteiro, as pausas e os créditos estão em `treinamento.md`.
 6. **Aplicações de Simulação & Gêmeo Digital**:
    - **Versão Rust 2.0 (`compressor2/`)**: Implementação industrial de alta performance em Rust (Axum + Vanilla JS/Tailwind/Chart.js). Servidor assíncrono nativo, tempo de resposta sub-milissegundo, conformidade visual **WCAG 2.1 AA** (auditoria automatizada via Chrome Headless), arquitetura dinâmica de trens de compressores, catálogo com **22 modelos de 12 fabricantes** da Ásia, Europa e Américas, com validação de compatibilidade no header, editor visual de frotas com quantidades instalada/ativa e setpoint por modelo, filosofia “X de Y”, dimensionamento da demanda, secadoras e vasos comuns ou por trem, composições salvas e editáveis, layout 2D/3D com envelopes dimensionais e alternância **Esquemático/Realista**, cena GLB dinâmica da frota com 17 referências locais de equipamentos/acessórios, vasos posicionáveis, redes esquemáticas de água/ar e lubrificação local e exportação DXF para CAD, 7 nós termodinâmicos, 26+ tags industriais OSIsoft PI, arena de treinamento de operadores com parecer causal, trilha didática com cinco módulos e dez questões, e conformidade estrutural com **ASME VIII Div. 1**. As ilustrações 3D são paramétricas, não réplicas OEM.
-   - **Versão Python (`aplicativo/`)**: Simulador analítico e exploratório em Python 3.10+ com interface Streamlit, catálogo comercial e validação de frota mista no header, servindo de protótipo de pesquisa e validação física das equações.
+   - **Versão Python (`aplicativo/`)**: Simulador analítico e exploratório em Python 3.10+ com interface Streamlit, o mesmo catálogo de **22 modelos de 12 fabricantes**, validação de frota mista no header e **125 casos de teste**, servindo de protótipo de pesquisa e validação física das equações.
 
 **Versão e histórico.** A versão semântica global do repositório está em `VERSION`. O arquivo `CHANGELOG.md` reúne as correções e funcionalidades entregues, suas verificações e os commits de cada marco; os `Backlog_*.md` contêm apenas trabalho aberto. Os contextos cronológicos continuam em `CONTEXTO.md` e `CONTEXTO_app.md`.
 
@@ -94,7 +97,7 @@ cd aplicativo
 source venv/bin/activate  # ou venv\Scripts\activate no Windows
 pip install -r requirements.txt
 
-# Executar os testes
+# Executar a suíte de 125 casos de teste
 pytest tests/
 
 # Iniciar o Streamlit
@@ -106,7 +109,7 @@ Acesse no navegador: **[http://localhost:8501](http://localhost:8501)**
 
 ## 🎨 Acessibilidade e Auditoria Visual (WCAG 2.1 AA)
 
-A aplicação conta com alternância de temas (**☀️ Claro**, **🌙 Escuro** e **🖥️ Auto**) com regras semânticas de alto contraste ($CR \ge 7.0:1$), auditadas e aprovadas automaticamente via **Google Chrome Headless** em todas as telas e controles.
+A aplicação oferece **Claro**, **Escuro**, **Areia**, **Grafite** e **Auto**, com persistência da preferência e contraste compatível com WCAG 2.1 AA (mínimo de 4,5:1 para texto normal). As telas e controles são auditados no Google Chrome Headless; o modo Auto escolhe as variantes suavizadas conforme a preferência do sistema.
 
 ---
 
@@ -120,20 +123,22 @@ Compressores/
 ├── Backlog_*.md                   # Somente trabalho aberto e decisões pendentes
 ├── CONTEXTO.md                    # Fundamentação técnica e normas de engenharia (livro)
 ├── CONTEXTO_app.md                # Histórico cronológico de sessões de desenvolvimento (livro + interface)
+├── CONTEXTO_kimi.md               # Ponto de entrada, convenções e estado atual para agentes
 ├── Volume_0_Notacoes_e_Calculo.tex/.pdf  # Volume 0 — pré-requisitos matemáticos
 ├── Volume_I_Fundamentos.tex/.pdf  # Volume I — fundamentos teóricos
 ├── compressores.tex/.pdf          # Volume II — gêmeo digital (documento principal)
-├── Plano_de_Aula_Compressores.tex/.pdf # Treinamento de 12 h baseado no Cap. 30
-├── apresentacao_treinamento_compressores.tex/.pdf # Beamer modular, 90 slides e 12 pausas
+├── Plano_de_Aula_Compressores.tex/.pdf # Treinamento com 17h10 de conteúdo e 2h50 de pausas
+├── apresentacao_treinamento_compressores.tex/.pdf # Beamer modular, 113 slides e 17 pausas
 ├── treinamento_comum.tex           # Agenda, avaliação e gabarito compartilhados
 ├── treinamento.md                  # Roteiro, pausas e créditos das imagens comerciais
 ├── treinamento/slides/             # Fontes Beamer separadas por módulo
 ├── figuras/comerciais/             # Imagens reais com licença verificada
-├── catalogo/compressores_comerciais.json # Modelos, fontes e dados de compatibilidade
+├── catalogo/compressores_comerciais.json # 22 modelos/12 fabricantes, fontes e compatibilidade
 ├── prospeccao/manus/               # Materiais Manus centralizados e limite da coleta
 ├── compressor2/                   # Implementação em Rust 2.0
 │   ├── Cargo.toml                 # Workspace Cargo
 │   ├── README.md                  # Documentação detalhada da stack Rust
+│   ├── assets/                    # Model-viewer local e montagem dinâmica da frota GLB
 │   └── crates/
 │       ├── sim_core/              # Núcleo termodinâmico e algoritmos de IA em Rust
 │       │   └── src/               # nucleo, sistema, dinamica, frota, pi_telemetry, etc.
@@ -147,6 +152,6 @@ Compressores/
 │   ├── MANUTENCAO.md              # Plano de manutenção e extensão
 │   └── compressor_sim/            # Módulos analíticos Python
 ├── figuras/                       # Diagramas e esquemáticos técnicos
-├── figuras_blender/compressores/  # PNGs Full HD, cena .blend e modelo .glb do pacote e acessórios
+├── figuras_blender/compressores/  # PNGs Full HD, cenas .blend, GLB de referência e modelos/ da frota
 └── scripts/                       # Scripts auxiliares e de geração gráfica
 ```

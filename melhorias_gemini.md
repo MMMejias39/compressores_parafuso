@@ -1,5 +1,8 @@
 # Plano de Melhorias Técnicas e Próximos Passos — Gêmeo Digital de Sistemas de Compressão Offshore
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 > **STATUS: MAJORITARIAMENTE VENCIDO — verificado em 13/09/2026, reverificado em 26/09/2026.**
 >
 > Reverificação de 26/09/2026 (mesma sessão que corrigiu o bloqueio de

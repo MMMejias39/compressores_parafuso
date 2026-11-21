@@ -1,5 +1,8 @@
 # Backlog de ajustes — `compressores.tex`
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 **Origem:** avaliação de ausências de acessórios e equacionamento de compressores
 de ar industriais de alta potência (parafuso rotativo, oil-free, dois estágios,
 aplicação offshore), sessão Kimi de 02/08/2026.

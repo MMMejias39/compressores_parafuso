@@ -1,5 +1,8 @@
 # Documentação de Implementação — Simulador do Trem de Ar Comprimido
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Este documento descreve **como o simulador é construído** — arquitetura,
 decisões de projeto e o porquê delas. Para uma explicação função a função de
 cada arquivo, ver `GUIA_CODIGO.md`. Para como manter/estender o projeto, ver
@@ -75,6 +78,17 @@ do vaso/rede (`dinamica.py`, `mpc.py`) usa a capacidade **total da planta**
 (`m_dot_cap = nos[-1]["m_dot"] * n_compressores`), não a de uma unidade — do
 contrário, `n_compressores` não teria efeito nenhum sobre a autonomia
 simulada.
+
+### Seleção comercial e compatibilidade no header
+
+`modelos_comerciais.py` lê o mesmo `catalogo/compressores_comerciais.json` do
+app Rust. O catálogo atual reúne **22 modelos de 12 fabricantes**, com país de
+origem opcional, fontes técnicas, dimensões e manuais. O Supervisório permite
+selecionar unidades diferentes em paralelo, valida interseção de pressão,
+setpoint, demanda × FAD, qualidade do ar, controle comum e proteções individuais,
+e aplica identificação/capacidade às instâncias existentes. É uma triagem
+didática; a geometria específica de cada airend e os demais parâmetros não
+documentados continuam sendo os do modelo de referência.
 
 ## Arquitetura — visão geral
 

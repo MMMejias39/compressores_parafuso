@@ -1,5 +1,8 @@
 # Contexto do Projeto — Gêmeo Digital de Sistemas de Compressão Offshore
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Este arquivo existe para que uma nova sessão do Claude (ou qualquer outra IA) possa
 retomar o trabalho neste livro sem que o autor precise reexplicar tudo do zero.
 Leia este arquivo inteiro antes de propor qualquer alteração no documento.

@@ -1,5 +1,8 @@
 # O que é AGPL v3? Explicação Prática
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 ## Resumo Executivo
 
 **AGPL v3** (Affero General Public License versão 3) é uma licença de software livre que **força qualquer pessoa ou empresa que modifique seu código E o use como serviço online a publicar o código-fonte modificado**. É a proteção máxima contra apropriação comercial.

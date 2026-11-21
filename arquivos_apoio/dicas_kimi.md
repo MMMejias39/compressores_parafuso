@@ -1,5 +1,8 @@
 # Dicas de melhoria — `compressores.pdf`
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 > **STATUS: ENCERRADO — checklist inteiro implementado em 01/08/2026**
 > (commits `27997b6` e `3417919`), reverificado em 13/09/2026 contra o `.tex`
 > atual. Não há pendência aberta aqui.

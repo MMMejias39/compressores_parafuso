@@ -1,5 +1,8 @@
 # Par de rotores de parafuso — modelos paramétricos (CAD)
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Diretório do modelo CAD didático do par de rotores do elemento compressor
 (*airend*), gerado por engenharia de perfil conjugado e mantido para ajuste
 de taxas de compressão, derivações LP/HP e projetos futuros.

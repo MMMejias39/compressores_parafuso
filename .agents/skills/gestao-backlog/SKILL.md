@@ -5,6 +5,9 @@ description: Metodologia genérica para levantar, priorizar e fechar itens de ba
 
 # Gestão de backlog verificável
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Extraída da experiência de um projeto que já pagou caro por dois defeitos de
 processo recorrentes: **status congelado** (um relatório descreve bem o dia em
 que foi escrito e a linha "pendente" envelhece sem ninguém notar) e **achado

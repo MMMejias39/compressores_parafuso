@@ -1,5 +1,8 @@
 # Parecer Técnico-Editorial: Análise do Documento "Compressores"
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 > **STATUS das 5 recomendações prioritárias — verificado em 13/09/2026.**
 > Este parecer é de 26/07/2026, quando o documento tinha 105 páginas; hoje tem
 > **183**. Foi o relatório externo mais certeiro do projeto nos achados

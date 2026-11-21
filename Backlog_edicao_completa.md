@@ -1,5 +1,8 @@
 # Backlog — Edição Completa (`Enciclopedia_Completa.tex`)
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Este arquivo contém somente trabalho aberto na geração da Edição Completa. O arquivo `Enciclopedia_Completa.tex` é gerado e nunca deve ser editado manualmente.
 
 ## Itens ativos

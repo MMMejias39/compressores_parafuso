@@ -1,5 +1,8 @@
 # Achados iniciais da revisão do livro `compressores.pdf`
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 ## Metadados e escopo material
 
 O arquivo apresenta **105 páginas**, formato **A4**, autoria atribuída a **Marcelo Moreira Mejias**, composição em **LaTeX** e data de criação em **26/07/2026** (UTC no metadado do PDF).

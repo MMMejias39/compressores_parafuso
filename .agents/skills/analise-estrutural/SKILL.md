@@ -5,6 +5,9 @@ description: Análise estrutural de peças e componentes mecânicos deste reposi
 
 # Análise estrutural — peças mecânicas deste repositório
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Guia para responder "aguenta?", "flete quanto?", "dura quanto?" com evidência.
 Complementar à skill `mecanica-equipamentos-rotativos` (que traz os carregamentos
 e critérios específicos de máquinas rotativas) e à `cad-rotores-parafuso`

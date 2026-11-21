@@ -5,6 +5,9 @@ description: Checklist genérico de verificação antes de declarar pronta qualq
 
 # QA de compilação LaTeX com inspeção visual
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Checklist genérico para qualquer projeto LaTeX. A lição central: **o log de
 compilação limpo não garante que a página renderiza bem** — colisão de
 cabeçalho, figura com eixo cortado, tabela estourando a margem, texto

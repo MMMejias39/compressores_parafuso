@@ -1,5 +1,8 @@
 # Simulador de Sistema de Ar Comprimido — Compressor de Parafuso
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Aplicativo web (Streamlit) que simula o trem completo de ar comprimido offshore
 descrito no livro **"Gêmeo Digital de Sistemas de Compressão Offshore"**
 (`../compressores.tex`):
@@ -9,6 +12,11 @@ separador de condensado → secador PSA → vaso pulmão/rede.
 
 Todas as equações vêm do livro — o número de cada uma está citado no código
 (ex.: `# Eq. 5.5 — trabalho politrópico por estágio`).
+
+O supervisório também seleciona modelos do catálogo compartilhado com o app Rust:
+**22 compressores de 12 fabricantes**, com país de origem, fontes, dimensões e
+validação preliminar de compatibilidade no mesmo header. A seleção ajusta
+identificação, pressão e FAD; não infere a geometria específica dos airends.
 
 ## Instalação
 
@@ -63,6 +71,9 @@ Abre no navegador em <http://localhost:8501>.
 
 ## Testes
 
+A suíte atual contém **125 casos aprovados**, cobrindo física, algoritmos,
+telemetria, supervisão, fadiga e o catálogo comercial internacional.
+
 **Linux / macOS:**
 ```bash
 cd aplicativo
@@ -96,6 +107,7 @@ aplicativo/
 │   ├── pi_telemetry.py     # telemetria OSIsoft PI, 26+ tags industriais (Tabela 18.1)
 │   ├── treinamento_falhas.py # classificador m̂_falha (Eq. 29.2), arena de treinamento operacional
 │   ├── frota_supervisorio.py # supervisório de frota offshore (N_frota), HI composto e RUL bayesiano
+│   ├── modelos_comerciais.py # catálogo internacional e compatibilidade de frota mista no header
 │   ├── ekf.py              # Filtro de Kalman Estendido (+ estado aumentado, Cap. 28.1)
 │   ├── vae.py              # Autoencoder Variacional (detecção de anomalia)
 │   ├── piml.py             # Physics-Informed ML (+ problema inverso, Cap. 23.8)
@@ -106,7 +118,9 @@ aplicativo/
 │   └── cenarios_falha.py   # 10 cenários de falha isolada (Cap. 28.3)
 ├── tests/
 │   ├── test_simulador.py   # testes de sanidade da física e dos algoritmos de IA
-│   └── test_pi_treinamento.py # testes de telemetria PI, diagnóstico e supervisório
+│   ├── test_pi_treinamento.py # telemetria PI, diagnóstico e supervisório
+│   ├── test_fadiga.py      # fadiga, RUL e EHI
+│   └── test_modelos_comerciais.py # catálogo internacional e compatibilidade no header
 └── exemplos/
     └── instrumentacao_exemplo.csv # exemplo dos 9 pontos de medição da Tabela 18.1
 ```

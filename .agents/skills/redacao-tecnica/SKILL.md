@@ -5,6 +5,9 @@ description: Convenções obrigatórias de redação técnica desta coleção (V
 
 # Redação técnica — Enciclopédia de Máquinas Rotodinâmicas
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Estas são as regras permanentes do projeto para prosa e equacionamento nos
 volumes `.tex` (`Volume_0_Notacoes_e_Calculo.tex`, `Volume_I_Fundamentos.tex`,
 `compressores.tex`) e na Edição Completa gerada

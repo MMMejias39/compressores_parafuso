@@ -1,5 +1,8 @@
 # Dicas de melhoria — como gerar backlog (livro e programação)
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 **Objetivo:** especializar, para este repositório, a metodologia genérica de
 backlog — princípios gerais, template de item e anti-padrões viraram a skill
 `gestao-backlog` (`.agents/skills/gestao-backlog/SKILL.md`; carregue-a antes

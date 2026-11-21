@@ -5,6 +5,9 @@ description: Engenharia mecânica e desenho técnico para criar, auditar ou melh
 
 # Engenharia mecânica e desenho técnico
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Guia para produzir imagens **fisicamente corretas, tecnicamente inequívocas e
 legíveis no documento final**. Não é uma skill de embelezamento: um render
 atrativo com anatomia, montagem, fluxo ou proporção errados continua errado.

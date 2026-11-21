@@ -1,4 +1,7 @@
 # DICAS OLLAMA — Ambiente de IA local/cloud do projeto
+
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
 _Gerado em 12/09/2026. **Revisado em 12/09/2026 pelo Kimi K2.7 Code**,
 **reverificado em 13/09/2026**, **reverificado de novo em 26/09/2026** e
 **item 5 implementado em 27/09/2026** (cada item conferido por busca direta

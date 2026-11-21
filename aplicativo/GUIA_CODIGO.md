@@ -1,5 +1,8 @@
 # Guia do Código — Módulo por Módulo
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Explicação do que cada arquivo faz e como se encaixa no todo, na ordem em
 que um leitor novo deveria percorrê-los (dependências antes de quem depende
 delas). Para a arquitetura geral e as decisões de projeto, ver
@@ -305,6 +308,17 @@ Implementa a arquitetura de supervisão contínua da frota offshore descrita na 
 - `projetar_rul_probabilistico(historico_folga)`: calcula a Vida Útil Remanescente com intervalo de confiança de 95% via regressão estocástica (Eq. 19.10 / Eq. 29.1).
 - `executar_ciclo_supervisorio_frota(...)`: executa o laço de varredura $t_k$, audita a consistência estatística do EKF via $NIS \sim \chi^2_7$ (Eq. 21.7) e ordena as máquinas por urgência de intervenção (*Alarme ativo primeiro, depois menor HI*).
 
+## `compressor_sim/modelos_comerciais.py` — Catálogo e frota mista
+
+Carrega o catálogo JSON compartilhado com o app Rust em objetos
+`ModeloComercial`. O catálogo atual contém **22 modelos de 12 fabricantes**;
+`pais_origem` é opcional para preservar registros antigos. `modelos_por_ids()`
+rejeita IDs desconhecidos, `validar_header()` verifica pressão, setpoint,
+demanda, qualidade, controle e proteções, e `configurar_frota_comercial()`
+aplica nome, FAD, pressão nominal e ID do modelo às instâncias de frota.
+A compatibilidade é preliminar e didática; nenhuma geometria de airend é
+inferida da marca ou da aparência do equipamento.
+
 ## `app.py` — interface Streamlit
 
 Ponto de entrada do simulador web. A navegação principal tem **5 abas** — o Modo
@@ -317,12 +331,11 @@ por uma aba própria:
 4. **🛠️ Sistema & Dinâmica**: três sub-abas — **📈 Dinâmica Temporal** (transiente de rede, VSD vs Carga/Alívio), **🌀 Secagem PSA** (rodízio de torres, Gantt das fases, curvas de $q_d/q_{eq}$, temperatura e PDP de saída) e **📂 Conector PI System** (3 sub-abas: gerador/exportador, importador de telemetria e catálogo de tags).
 5. **⚙️ Configurações & Física**: geometria do equipamento, materiais do dessecante e hiperparâmetros de IA.
 
-## `tests/test_simulador.py` e `tests/test_pi_treinamento.py`
+## `tests/` — verificação automatizada
 
-Suíte completa com **110 casos de teste** (94 funções de teste — 77 em
-`test_simulador.py`, 9 em `test_pi_treinamento.py`, 8 em `test_fadiga.py`;
-três delas parametrizadas — PDP, `n_vasos` e o catálogo de 10 cenários de
-falha) cobrindo a física, a termodinâmica, todos os algoritmos de IA da
-Parte II, a fadiga/RUL por Miner + EHI, a geração de tags PI, o classificador
-multi-mecanismo, a arena de treinamento e a supervisão de frota. Rodar com
-`pytest tests/`.
+Suíte atual com **125 casos de teste aprovados**, distribuídos em
+`test_simulador.py`, `test_pi_treinamento.py`, `test_fadiga.py` e
+`test_modelos_comerciais.py`. Cobre física, termodinâmica, algoritmos de IA,
+fadiga/RUL, tags PI, classificador, arena, supervisão de frota e o catálogo
+internacional de 22 modelos, incluindo compatibilidade e rejeição de seleções
+inadequadas no header. Rodar com `venv/bin/pytest tests/ -q`.

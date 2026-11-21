@@ -1,5 +1,8 @@
 # freecad-mcp
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 MCP server para FreeCAD / FreeCAD Mechanical, espelhando a arquitetura do
 blender-mcp: um addon Python roda **dentro** do FreeCAD (socket
 127.0.0.1:9877/9878) e o `server.py` (MCP stdio) traduz chamadas de

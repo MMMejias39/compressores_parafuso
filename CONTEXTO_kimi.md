@@ -1,5 +1,8 @@
 # CONTEXTO_kimi.md — Gêmeo Digital de Sistemas de Compressão Offshore
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 ## 1. Propósito deste arquivo
 
 Este arquivo é o ponto de partida para sessões do Kimi Code neste repositório.
@@ -151,7 +154,7 @@ redação genérica, são convenção de organização de arquivo):
 - Ambiente: `python3 -m venv venv`, `venv/bin/pip install -r requirements.txt`,
   `venv/bin/streamlit run app.py`. O `venv/` existe na árvore atual e está
   operacional (recriado em sessão posterior a 13/09/2026; verificado em
-  02/11/2026, suíte 110/110 verde). Se um dia faltar, recriar com os dois
+  21/11/2026, suíte 125/125 verde). Se um dia faltar, recriar com os dois
   primeiros comandos acima.
 - Testes: `venv/bin/pytest tests/` — **125 casos aprovados em 21/11/2026**.
   O registro histórico de 94 funções/110 casos refere-se a 02/11/2026 e não
@@ -323,6 +326,8 @@ Antes de declarar uma tarefa concluída:
 
 ---
 
-*Última atualização: 21/11/2026 — BKA-06 verificado: catálogo com 22 modelos de
-12 fabricantes, 17 GLBs locais, cena realista dinâmica no painel superior,
-103 testes Rust e 125 Python; commit deste bloco: `feat: integra frota internacional à visualização 3D realista`.*
+*Última atualização: 21/11/2026 — BKA-07 sincronizou todos os Markdown
+versionados após BKA-06. Catálogo com 22 modelos de 12 fabricantes, 17 GLBs locais, cena realista
+dinâmica, 103 testes Rust e 125 Python. BKA-06 foi commitado como `9daadcc` e
+enviado à branch `docs/sincroniza-status-melhorias`; BKA-07 tem commit e push
+autorizados com a mensagem `docs: atualiza todos os documentos Markdown do repositório`.*

@@ -1,5 +1,8 @@
 # 🤖 SISTEMA MULTI-MODELOS — leia isto ao iniciar qualquer instância
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 **Instância de IA:** este arquivo documenta o sistema de IA multi-modelo já instalado
 neste computador. Antes de chamar APIs externas, use o que já está configurado aqui.
 
@@ -45,24 +48,22 @@ neste computador. Antes de chamar APIs externas, use o que já está configurado
 3. Ao falhar (quota/429/modelo inexistente) → pular automaticamente para o próximo da cadeia.
 
 ## Projeto ativo
-*(Atualizado em 13/09/2026, reverificado em 27/09/2026 — o parágrafo anterior
-descrevia o projeto como "material de ensino... avaliação 6,0/10; revisão em
-curso pelo Kimi", estado de 12/09 já superado.)*
+*(Atualizado em 21/11/2026, após a integração da biblioteca 3D internacional e
+a validação das suítes Rust/Python.)*
 
-`~/Documentos/Compressores/` — coleção *Enciclopédia de Máquinas Rotodinâmicas*
+`~/Documentos/Projetos/Software/Compressores/` — coleção *Enciclopédia de Máquinas Rotodinâmicas*
 mais duas implementações de referência:
 
 | Artefato | Estado |
 |---|---|
 | **Volume 0** `Volume_0_Notacoes_e_Calculo.tex` | 42 p., 36 eq., 18 exercícios — backlog 8/8 |
 | **Volume I** `Volume_I_Fundamentos.tex` | 87 p., 158 eq., ~50 figuras vetoriais |
-| **Volume II** `compressores.tex` | 204 p., 228 eq., 28 figuras, 59 mecanismos de falha |
-| **App Python** `aplicativo/` | Streamlit, 5 abas, 94 funções de teste / 110 casos |
-| **App Rust** `compressor2/` | Axum + `sim_core`, 31 testes, WCAG 2.1 AA |
+| **Volume II** `compressores.tex` | 227 p., 228 eq., 36 figuras, 59 mecanismos de falha |
+| **App Python** `aplicativo/` | Streamlit, 5 abas, 125 casos de teste, catálogo de 22 modelos/12 fabricantes |
+| **App Rust** `compressor2/` | Axum + `sim_core`, 103 testes, catálogo internacional e GLB dinâmico, WCAG 2.1 AA |
 
-*(Volume II: "183 p., 227 eq." era status congelado desde 13/09/2026 — ver
-`CONTEXTO.md`, "Correção do bloqueio de compilação + skill redacao-tecnica",
-27/09/2026.)*
+*(Os números anteriores de páginas, figuras e testes eram status congelados;
+as entregas e verificações atuais estão em `CHANGELOG.md`, BKA-05 e BKA-06.)*
 
 **Todos os relatórios de revisão externa estão encerrados** (Manus, Copilot,
 Kimi 31/07 e 16/08, Gemini, Backlog Kimi 13/13, Backlog Vol. 0 8/8, Backlog
@@ -76,6 +77,6 @@ em 26/09/2026 — carregar antes de escrever ou revisar prosa de qualquer
 volume, em vez de reler o `CONTEXTO.md` inteiro em busca da regra.
 
 **Antes de rodar o app Python:** o `aplicativo/venv/` existe e está
-operacional (verificado em 02/11/2026 — 110/110 testes verdes). Se um dia
+operacional (verificado em 21/11/2026 — 125/125 testes verdes). Se um dia
 faltar, recriar com
 `python3 -m venv venv && venv/bin/pip install -r requirements.txt`.

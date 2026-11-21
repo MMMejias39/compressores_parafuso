@@ -1,5 +1,8 @@
 # Contexto do Aplicativo — `aplicativo/`
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Este arquivo documenta o simulador Streamlit em `aplicativo/`, separado do
 `CONTEXTO.md` principal (que trata do livro `compressores.tex`) a pedido do
 autor. Leia este arquivo antes de mexer em qualquer coisa dentro de
@@ -2256,4 +2259,14 @@ O painel superior recebeu **Esquemático/Realista**. `compressor2/assets/layout-
 
 A primeira montagem ficou branca no Chrome com `RangeError: Invalid typed array length: 1200`. O defeito não estava nos GLBs individuais: o empacotador concatenava os bytes, mas mantinha buffers numerados sem URI, embora o chunk BIN de um GLB represente apenas o buffer 0. O novo `scripts/validar_glb_realista.mjs` confirmou os 17 arquivos de origem e encontrou **4.294 referências/intervalos inválidos** na combinação. A correção usa um único buffer, offsets absolutos em todos os `bufferViews` e alinhamento de 4 bytes. O painel também passou a relatar erros assíncronos de formato/WebGL em vez de permanecer carregando.
 
-**Verificação.** O validador aprovou a cena com 1.485 nodes, 4.640 accessors e 31.166.028 bytes. `scripts/validar_layout_realista_chrome.mjs`, via Chrome DevTools Protocol, abriu individualmente as 12 marcas e a frota com 12 compressores + 5 acessórios; exerceu rotação da câmera, edição de X e rotação de 90°, retorno ao esquemático e as tecnologias PSA/tambor/refrigeração. Não houve exceções, erros de console nem respostas HTTP 400+. As capturas do compressor e da frota foram inspecionadas. `cargo test --workspace`: **103 testes aprovados**; `aplicativo/venv/bin/pytest aplicativo/tests/ -q`: **125 aprovados**; `node --check`, validação GLB e `git diff --check` sem erros. BKA-06 foi arquivado em `CHANGELOG.md`; **commit deste bloco: `feat: integra frota internacional à visualização 3D realista`**. O aplicativo permanece disponível em `http://localhost:8080`.
+**Verificação.** O validador aprovou a cena com 1.485 nodes, 4.640 accessors e 31.166.028 bytes. `scripts/validar_layout_realista_chrome.mjs`, via Chrome DevTools Protocol, abriu individualmente as 12 marcas e a frota com 12 compressores + 5 acessórios; exerceu rotação da câmera, edição de X e rotação de 90°, retorno ao esquemático e as tecnologias PSA/tambor/refrigeração. Não houve exceções, erros de console nem respostas HTTP 400+. As capturas do compressor e da frota foram inspecionadas. `cargo test --workspace`: **103 testes aprovados**; `aplicativo/venv/bin/pytest aplicativo/tests/ -q`: **125 aprovados**; `node --check`, validação GLB e `git diff --check` sem erros. BKA-06 foi arquivado em `CHANGELOG.md`; **commit `9daadcc` (`feat: integra frota internacional à visualização 3D realista`), enviado à branch `docs/sincroniza-status-melhorias`**. O servidor de validação foi encerrado ao sair da sessão; para reabrir, usar `cd compressor2 && cargo run --bin compressor2`.
+
+
+
+## Sincronização de todos os documentos Markdown (21/11/2026)
+
+Após o commit e push de BKA-06, o autor pediu e reiterou a atualização de todos os `.md`. Foram auditados os 49 arquivos versionados. Os documentos ativos receberam o catálogo de 22 modelos/12 fabricantes, os 17 GLBs, a alternância Esquemático/Realista, os validadores, as 103 verificações Rust e os 125 testes Python. Também foram corrigidos a estrutura do repositório, os cinco modos de tema, a documentação do módulo `modelos_comerciais.py`, os arquivos de teste e os números do treinamento. Todos os 48 documentos Markdown textuais, incluindo skills, relatórios, `arquivos_apoio/` e `prospeccao/`, receberam uma nota de revisão datada apontando para o estado atual; o conteúdo histórico foi preservado.
+
+`arquivos_apoio/referências extras para as fórmulas.md` não é texto Markdown, mas um OpenDocument binário com assinatura `PK`, fato já registrado na versão `(convertido).md`. O binário foi preservado sem acréscimo de texto; a versão convertida recebeu a nota. Nenhum código, catálogo JSON ou arquivo LaTeX mudou neste bloco. BKA-07 foi registrado no `CHANGELOG.md`; commit deste bloco: `docs: atualiza todos os documentos Markdown do repositório`, com push autorizado pelo autor.
+
+**Verificação.** A cobertura foi conferida programaticamente: 48/48 arquivos Markdown textuais contêm a nota e há uma única exceção binária entre os 49 caminhos versionados. As varreduras nos documentos ativos não encontraram mais os números congelados procurados, salvo uma nota histórica explicitamente identificada no `CONTEXTO_kimi.md`. `git diff --check` não apontou erros. Por ser uma revisão exclusivamente documental, não houve recompilação nem nova execução das suítes.

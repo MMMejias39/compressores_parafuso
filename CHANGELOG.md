@@ -1,10 +1,21 @@
 # Histórico de versões e correções
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Este arquivo registra o que foi entregue, a verificação correspondente e o commit de cada bloco. Os backlogs contêm apenas trabalho aberto; `CONTEXTO.md` e `CONTEXTO_app.md` preservam o histórico cronológico detalhado.
 
 A versão global do repositório está em `VERSION` e segue SemVer (`vX.Y.Z`). Durante o desenvolvimento, as entregas entram em **Não lançado**. No fechamento de um marco verificado, versão, changelog, manifestos Cargo e tag são alinhados no mesmo commit, mediante autorização do autor.
 
 ## Não lançado
+
+### BKA-07 — Sincronização de todos os documentos Markdown
+
+- **Origem:** pedido explícito e reiterado do autor para atualizar todos os `.md` após a entrega e o push da biblioteca 3D internacional.
+- **Entrega em 21/11/2026:** auditoria dos 49 arquivos `.md` versionados. Os documentos ativos receberam o estado atual de 22 modelos/12 fabricantes, 17 GLBs, 103 testes Rust e 125 Python, além das orientações de validação e do fluxo realista da frota. Todos os 48 documentos Markdown textuais receberam uma nota de revisão datada apontando para `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md`.
+- **Limites da revisão:** o conteúdo histórico e as decisões anteriores foram preservados. `arquivos_apoio/referências extras para as fórmulas.md` é um OpenDocument binário, como já registrado na versão `(convertido).md`; não recebeu texto para evitar corrupção. A versão convertida foi atualizada. Nenhum código, dado ou documento LaTeX foi alterado.
+- **Verificação:** cobertura de 48/48 arquivos Markdown textuais com a nota, uma exceção binária confirmada pela assinatura `PK`, varredura de números congelados nos documentos ativos e `git diff --check`; sem testes adicionais por se tratar exclusivamente de documentação.
+- **Commit:** este bloco, com a mensagem `docs: atualiza todos os documentos Markdown do repositório`; push autorizado junto ao bloco.
 
 ### BKA-06 — Cena 3D realista da frota e catálogo internacional
 
@@ -14,7 +25,7 @@ A versão global do repositório está em `VERSION` e segue SemVer (`vX.Y.Z`). D
 - **Integração:** o painel 3D superior alterna **Esquemático/Realista**. `compressor2/assets/layout-realista.js` monta localmente a cena da composição atual, com compressores, posições, rotações, vasos, filtros e torres/pacotes de secagem; o download entrega o GLB combinado. O `model-viewer` e os ativos continuam locais.
 - **Correção do bloqueio:** a junção inicial criava vários buffers sem URI, embora o chunk BIN pertença somente ao buffer 0. O validador encontrou 4.294 intervalos/referências inválidos, origem do `RangeError: Invalid typed array length: 1200` e da tela branca. A montagem passou a usar um único buffer, offsets absolutos nos `bufferViews` e alinhamento de 4 bytes; falhas do visualizador agora produzem mensagem explícita.
 - **Verificação:** `scripts/validar_glb_realista.mjs` aprovou os 17 arquivos de origem e a cena combinada (1.485 nodes, 4.640 accessors, 31.166.028 bytes). No Chrome, `scripts/validar_layout_realista_chrome.mjs` abriu cada uma das 12 marcas e a frota com 12 compressores + 5 acessórios; validou câmera, edição de X/rotação, retorno ao esquemático e PSA/tambor/refrigeração, com zero exceções, erros de console ou HTTP 400+. Capturas individuais e da frota foram inspecionadas. **103 testes Rust e 125 Python aprovados**; `node --check` e `git diff --check` sem erros.
-- **Commit:** este bloco, com a mensagem `feat: integra frota internacional à visualização 3D realista`.
+- **Commit:** `9daadcc` (`feat: integra frota internacional à visualização 3D realista`).
 
 ### BKA-05 — Integração dos renders ao aplicativo, livro e treinamento
 
@@ -22,7 +33,7 @@ A versão global do repositório está em `VERSION` e segue SemVer (`vX.Y.Z`). D
 - **Aplicativo em 19/11/2026:** o servidor Rust passou a servir os PNGs, `.blend` e GLB em `/renders` e o componente `@google/model-viewer` 4.4.0 em `/vendor`. A área **Render 3D** do Layout exibe o GLB interativo, três renders Full HD e downloads, identificados como referência paramétrica, não como cena gerada da frota atual. O componente e sua licença Apache 2.0 estão incorporados localmente, sem CDN ou links temporários.
 - **Livro e treinamento:** a Figura 6.2 entrou no Capítulo 6 com o conjunto compressor/vaso/PSA/filtros e seus limites de representação. O módulo de fabricantes recebeu um slide de leitura visual, agora 94/113. `treinamento.md` registra a origem própria e os limites. A Edição Completa foi regenerada pelo script, nunca editada manualmente.
 - **Verificação:** **103 testes Rust aprovados**. No Chrome: GLB carregado com HTTP 200, três imagens abertas, rotação do modelo e downloads validados, zero exceções JavaScript. Todos os 14 materiais do GLB têm fatores PBR explícitos após correção no pipeline. Volume II compilado 3× com 227 páginas e 36 overfulls no baseline; Edição Completa com 346 páginas e 38; apresentação com 113 slides e zero overfull hbox/vbox após ajuste do cronograma. Figuras e páginas inspecionadas por `pdftoppm`.
-- **Commit:** este bloco, com a mensagem `feat: integra frota internacional à visualização 3D realista`.
+- **Commit:** `9daadcc` (`feat: integra frota internacional à visualização 3D realista`).
 
 ### BKA-04 — Renders 3D reais de compressores e acessórios via Blender MCP
 

@@ -1,5 +1,8 @@
 # Referências extras para as fórmulas
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 > Convertido em 08/09/2026 a partir de `referências extras para as fórmulas.md`,
 > que na verdade é um arquivo OpenDocument Text (.odt) com extensão `.md`
 > (não era legível como Markdown — ver `dicas_COPILOT.md`, item E). O arquivo

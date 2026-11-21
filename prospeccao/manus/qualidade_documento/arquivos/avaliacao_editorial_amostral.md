@@ -1,5 +1,8 @@
 # Avaliação editorial e didática por amostragem
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 ## Classificação recomendada da obra
 
 A obra deve ser posicionada como **guia técnico avançado de engenharia aplicada**, com características de **monografia profissional**, **manual de arquitetura de Gêmeo Digital industrial** e **material de capacitação técnica autodirigida**. Ela **não se enquadra em desenvolvimento pessoal** no sentido editorial usual. A contribuição está no **desenvolvimento profissional** de engenheiros e especialistas em máquinas, energia, confiabilidade, automação e ciência de dados industrial.

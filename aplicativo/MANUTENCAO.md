@@ -1,5 +1,8 @@
 # Plano de Manutenção
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Como manter, estender e verificar este simulador com segurança. Para
 arquitetura/decisões, ver `IMPLEMENTACAO.md`; para o que cada arquivo faz,
 ver `GUIA_CODIGO.md`.
@@ -202,6 +205,10 @@ mesma disciplina que já orientou todo o app até aqui.
 
 ## Onde não mexer sem necessidade
 
+- `modelos_comerciais.py` e `catalogo/compressores_comerciais.json`: o catálogo
+  é compartilhado com o Rust. Ao mudar o schema, atualizar dataclass, structs
+  Serde, interface e testes dos dois aplicativos; `pais_origem` deve continuar
+  opcional para compatibilidade. Não deduzir geometria OEM a partir da seleção.
 - `constantes.py`: nunca duplicar um valor que já existe noutro nome —
   procure antes de adicionar.
 - Convenção `m_dot` vs. `m_dot_seco` (ver `IMPLEMENTACAO.md`): não

@@ -4,6 +4,9 @@
 
 # Relatório de Diagramação — `compressores.pdf`
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 **Documento analisado:** `compressores.pdf` (87 páginas, A4, gerado a partir de `compressores.tex`)
 **Método:** compilação limpa conferida (`compressores.log` sem overfull/underfull box, sem referências
 indefinidas), inspeção do preâmbulo/fonte LaTeX e renderização de todas as 87 páginas em imagem

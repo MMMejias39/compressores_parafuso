@@ -1,5 +1,8 @@
 # Prospecção Manus — compressores de parafuso
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Esta pasta centraliza os materiais obtidos nas tarefas do Manus relacionadas ao livro, à manutenção e à análise exergética. Os originais anteriormente preservados em `arquivos_apoio/` não foram alterados.
 
 ## Coleta concluída em 15/11/2026

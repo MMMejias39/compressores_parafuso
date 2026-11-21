@@ -1,5 +1,8 @@
 # Alternativas Independentes de Jurisdição Americana para Software Livre
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 **Documento preparado para:** Marcelo Moreira Mejias, líder de suporte técnico
 **Data:** 07 de julho de 2026
 **Objetivo:** Apresentar alternativas de licenças, plataformas e modelos de governança que não dependem da jurisdição americana (especialmente da FSF/GNU)

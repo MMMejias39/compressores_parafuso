@@ -5,6 +5,9 @@ description: Como tratar achados de um revisor externo (outra IA, outra pessoa, 
 
 # Calibração de revisor externo
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Um revisor externo (outro modelo de IA, outra pessoa, uma ferramenta
 automática) é um **ponto de partida**, nunca um **escopo fechado**. A
 diferença entre os dois é uma verificação na fonte primária antes de agir.

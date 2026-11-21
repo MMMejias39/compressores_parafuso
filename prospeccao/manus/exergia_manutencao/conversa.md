@@ -1,5 +1,8 @@
 # Como criar módulos de avaliação de exergia e manutenção?
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 - Fonte: https://manus.im/app/fi3pOqQTLNe13XunTqywxF
 - Identificador da tarefa: `fi3pOqQTLNe13XunTqywxF`
 - Extração: 15/11/2026, pela sessão autenticada do Chrome via Chrome DevTools Protocol.

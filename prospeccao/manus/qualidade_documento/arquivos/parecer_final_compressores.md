@@ -1,5 +1,8 @@
 # Parecer Técnico-Editorial: Análise do Documento "Compressores"
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 ## 1. Introdução
 
 Este parecer técnico-editorial foi elaborado a partir da análise do documento "compressores.pdf", com foco na qualidade editorial e didática, no posicionamento da obra no contexto brasileiro, e na verificação da veracidade e pertinência das referências técnicas mais críticas, com sugestões de alocação por capítulo. A revisão foi realizada com um escopo mínimo, conforme solicitado, priorizando uma amostragem representativa e a verificação das fontes mais relevantes.

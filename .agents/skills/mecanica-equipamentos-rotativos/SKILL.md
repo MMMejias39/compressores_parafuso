@@ -5,6 +5,9 @@ description: Mecânica de máquinas rotativas, com foco no compressor de parafus
 
 # Mecânica de equipamentos rotativos
 
+> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+
 Guia especialista de máquinas rotativas deste repositório — em particular o
 trem de parafuso duplo oil-free do Volume II. Complementar à skill
 `cad-rotores-parafuso` (como GERAR a geometria) e `analise-estrutural`
