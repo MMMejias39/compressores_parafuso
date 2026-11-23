@@ -37,7 +37,8 @@ implementações de referência que a acompanham:
    mais o Modo Treinamento ativado pela barra lateral.
 5. **O aplicativo Rust 2.0** (`compressor2/`): reimplementação de alta
    performance (workspace Cargo, `sim_core` + servidor Axum/Tokio com SPA),
-   criada em 27/08/2026. 103 testes unitários e de API, conformidade WCAG 2.1 AA
+   criada em 27/08/2026. 114 testes unitários e de API (com a cascata de exergia
+   das Eqs. 17.7–17.10 e paridade bit a bit com o Python, 22/11/2026), conformidade WCAG 2.1 AA
    auditada.
 
 Objetivo declarado: menor consumo energético, menor CO2eq e manutenção preditiva
@@ -156,7 +157,8 @@ redação genérica, são convenção de organização de arquivo):
   operacional (recriado em sessão posterior a 13/09/2026; verificado em
   21/11/2026, suíte 125/125 verde). Se um dia faltar, recriar com os dois
   primeiros comandos acima.
-- Testes: `venv/bin/pytest tests/` — **125 casos aprovados em 21/11/2026**.
+- Testes: `venv/bin/pytest tests/` — **130 casos aprovados em 22/11/2026**
+  (125 anteriores + 5 da cascata de exergia).
   O registro histórico de 94 funções/110 casos refere-se a 02/11/2026 e não
   representa mais a suíte atual.
 - `torch` vem do índice padrão do PyPI (build com CUDA embutido);
@@ -171,7 +173,7 @@ redação genérica, são convenção de organização de arquivo):
 
 ### App Rust (`compressor2/`)
 
-- `cargo test --workspace` (103 testes) e `cargo run --bin compressor2`
+- `cargo test --workspace` (114 testes) e `cargo run --bin compressor2`
   (servidor em `localhost:8080`).
 - Física espelhada do Python: `sistema.rs` e `sistema.py` devem concordar.
 
@@ -270,11 +272,14 @@ redação genérica, são convenção de organização de arquivo):
   status no próprio arquivo.
 
 ### Apps
-- **Python**: 5 abas, **125 casos de teste aprovados em 21/11/2026**, Parte II completa (EKF,
+- **Python**: 5 abas, **130 casos de teste aprovados em 22/11/2026** (com a
+  cascata de exergia no Dashboard), Parte II completa (EKF,
   VAE, PIML, MPC, PSO) mais três caminhos de identificação de $K$ (EKF
   aumentado, PIML inverso, Levenberg-Marquardt). Painel de Falhas cobre 10 dos
   59 mecanismos. `venv/` presente e operacional.
-- **Rust 2.0**: 103 testes, 7 nós termodinâmicos, telemetria PI, supervisório de
+- **Rust 2.0**: 114 testes, 7 nós termodinâmicos, cascata de exergia com
+  Grassmann no Dashboard (η_ex = 0,6788 no cenário de referência, paridade
+  bit a bit com o Python), telemetria PI, supervisório de
   frota com composições salvas e filosofia “X de Y”, fluxo de projeto básico em
   seis fases, **22 compressores de 12 fabricantes**, 11 secadoras PSA/tambor/refrigeração e 7 filtros
   com fontes e manuais. Layout 2D/3D/DXF editável, PNG completo, paletas suaves
@@ -328,6 +333,7 @@ Antes de declarar uma tarefa concluída:
 
 *Última atualização: 21/11/2026 — BKA-07 sincronizou todos os Markdown
 versionados após BKA-06. Catálogo com 22 modelos de 12 fabricantes, 17 GLBs locais, cena realista
-dinâmica, 103 testes Rust e 125 Python. BKA-06 foi commitado como `9daadcc` e
+dinâmica, 114 testes Rust e 130 Python (com a cascata de exergia das Eqs.
+17.7–17.10 no livro e nos dois aplicativos, 22/11/2026). BKA-06 foi commitado como `9daadcc` e
 enviado à branch `docs/sincroniza-status-melhorias`; BKA-07 tem commit e push
 autorizados com a mensagem `docs: atualiza todos os documentos Markdown do repositório`.*

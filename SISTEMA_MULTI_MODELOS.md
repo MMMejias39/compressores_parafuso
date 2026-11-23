@@ -59,8 +59,8 @@ mais duas implementações de referência:
 | **Volume 0** `Volume_0_Notacoes_e_Calculo.tex` | 42 p., 36 eq., 18 exercícios — backlog 8/8 |
 | **Volume I** `Volume_I_Fundamentos.tex` | 87 p., 158 eq., ~50 figuras vetoriais |
 | **Volume II** `compressores.tex` | 227 p., 228 eq., 36 figuras, 59 mecanismos de falha |
-| **App Python** `aplicativo/` | Streamlit, 5 abas, 125 casos de teste, catálogo de 22 modelos/12 fabricantes |
-| **App Rust** `compressor2/` | Axum + `sim_core`, 103 testes, catálogo internacional e GLB dinâmico, WCAG 2.1 AA |
+| **App Python** `aplicativo/` | Streamlit, 5 abas, 130 casos de teste, cascata de exergia (Eqs. 17.7–17.10), catálogo de 22 modelos/12 fabricantes |
+| **App Rust** `compressor2/` | Axum + `sim_core`, 114 testes, cascata de exergia com Grassmann no Dashboard, catálogo internacional e GLB dinâmico, WCAG 2.1 AA |
 
 *(Os números anteriores de páginas, figuras e testes eram status congelados;
 as entregas e verificações atuais estão em `CHANGELOG.md`, BKA-05 e BKA-06.)*
@@ -77,6 +77,6 @@ em 26/09/2026 — carregar antes de escrever ou revisar prosa de qualquer
 volume, em vez de reler o `CONTEXTO.md` inteiro em busca da regra.
 
 **Antes de rodar o app Python:** o `aplicativo/venv/` existe e está
-operacional (verificado em 21/11/2026 — 125/125 testes verdes). Se um dia
+operacional (verificado em 22/11/2026 — 130/130 testes verdes). Se um dia
 faltar, recriar com
 `python3 -m venv venv && venv/bin/pip install -r requirements.txt`.

@@ -22,7 +22,7 @@ Este repositório reúne o ecossistema completo de engenharia, modelagem matemá
 5. **Plano de Aula e Apresentação (`Plano_de_Aula_Compressores.tex`/`.pdf` e `apresentacao_treinamento_compressores.tex`/`.pdf`)**: Treinamento para operadores e técnicos de manutenção com 17h10 de conteúdo e 2h50 de pausas, em três encontros. Reúne todos os elementos do pacote, comparação de fabricantes, compatibilidade de modelos no mesmo header, filosofia de operação “X de Y”, secadoras e vasos comuns ou por trem, exemplos comerciais licenciados, práticas nos simuladores, dez questões com gabarito, avaliação, rubrica e ficha de diagnóstico. A apresentação Beamer tem 113 slides, separados em módulos sob `treinamento/slides/`, e compartilha agenda, pesos e gabarito com o plano por meio de `treinamento_comum.tex`. O roteiro, as pausas e os créditos estão em `treinamento.md`.
 6. **Aplicações de Simulação & Gêmeo Digital**:
    - **Versão Rust 2.0 (`compressor2/`)**: Implementação industrial de alta performance em Rust (Axum + Vanilla JS/Tailwind/Chart.js). Servidor assíncrono nativo, tempo de resposta sub-milissegundo, conformidade visual **WCAG 2.1 AA** (auditoria automatizada via Chrome Headless), arquitetura dinâmica de trens de compressores, catálogo com **22 modelos de 12 fabricantes** da Ásia, Europa e Américas, com validação de compatibilidade no header, editor visual de frotas com quantidades instalada/ativa e setpoint por modelo, filosofia “X de Y”, dimensionamento da demanda, secadoras e vasos comuns ou por trem, composições salvas e editáveis, layout 2D/3D com envelopes dimensionais e alternância **Esquemático/Realista**, cena GLB dinâmica da frota com 17 referências locais de equipamentos/acessórios, vasos posicionáveis, redes esquemáticas de água/ar e lubrificação local e exportação DXF para CAD, 7 nós termodinâmicos, 26+ tags industriais OSIsoft PI, arena de treinamento de operadores com parecer causal, trilha didática com cinco módulos e dez questões, e conformidade estrutural com **ASME VIII Div. 1**. As ilustrações 3D são paramétricas, não réplicas OEM.
-   - **Versão Python (`aplicativo/`)**: Simulador analítico e exploratório em Python 3.10+ com interface Streamlit, o mesmo catálogo de **22 modelos de 12 fabricantes**, validação de frota mista no header e **125 casos de teste**, servindo de protótipo de pesquisa e validação física das equações.
+   - **Versão Python (`aplicativo/`)**: Simulador analítico e exploratório em Python 3.10+ com interface Streamlit, o mesmo catálogo de **22 modelos de 12 fabricantes**, validação de frota mista no header, **cascata de exergia por componente** (Eqs. 17.7–17.10) e **130 casos de teste**, servindo de protótipo de pesquisa e validação física das equações.
 
 **Versão e histórico.** A versão semântica global do repositório está em `VERSION`. O arquivo `CHANGELOG.md` reúne as correções e funcionalidades entregues, suas verificações e os commits de cada marco; os `Backlog_*.md` contêm apenas trabalho aberto. Os contextos cronológicos continuam em `CONTEXTO.md` e `CONTEXTO_app.md`.
 
@@ -80,7 +80,7 @@ O simulador modela o trem contínuo de ar comprimido para instalações offshore
 # Navegar até o diretório do projeto Rust
 cd compressor2
 
-# Executar a suíte de 103 testes unitários e de API
+# Executar a suíte de 114 testes unitários e de API
 cargo test --workspace
 
 # Iniciar o servidor web
@@ -97,7 +97,7 @@ cd aplicativo
 source venv/bin/activate  # ou venv\Scripts\activate no Windows
 pip install -r requirements.txt
 
-# Executar a suíte de 125 casos de teste
+# Executar a suíte de 130 casos de teste
 pytest tests/
 
 # Iniciar o Streamlit

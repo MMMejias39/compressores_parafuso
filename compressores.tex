@@ -2810,13 +2810,62 @@ A Tabela~\ref{tab:17-1} conecta cada variável crítica de automação ao indica
 \label{tab:17-1}
 \end{table}
 
+\subsection{Cascata de Exergia por Componente e Eficiência Exergética}
+
+A Equação~\eqref{eq:s17-3} quantifica a exergia destruída do trem como um único escalar, útil como KPI agregado, mas silenciosa sobre \emph{onde} a irreversibilidade acontece — e é exatamente essa localização que orienta o projeto: reduzir a destruição no intercooler exige ação distinta da exigida pela folga dos rotores ou pelo rendimento do motor. Esta subseção resolve o balanço exergético componente a componente ao longo dos nós A--G, produzindo o diagrama de Grassmann do Gêmeo Digital. Três simplificações são declaradas desde o início: a componente química da umidade é negligenciada (a razão de umidade entra apenas nas propriedades da mistura); a exergia do calor rejeitado aos circuitos de água é contada como destruída (a água opera próxima de $T_0$); e a exergia do ar de purga e do condensado é contada como perda do componente que a rejeita.
+
+A exergia específica de fluxo $\psi$ da Equação~\eqref{eq:s17-3}, avaliada para o ar úmido como gás ideal a partir da razão de umidade $w$ — por quilograma de ar seco, base em que a Tabela~\ref{tab:18-1} reporta as vazões — é fornecida pela Equação~\eqref{eq:s17-7}:
+
+\begin{equation}\label{eq:s17-7}
+\psi = \bar{c}_{p}\,(T - T_0) - T_0\,\bar{c}_{p}\,\ln\frac{T}{T_0} + T_0\,R_{ar}\Bigl(1 + \frac{w}{0{,}622}\Bigr)\ln\frac{p}{p_0}
+\end{equation}
+
+Onde $\bar{c}_{p} = c_{p,ar} + w \cdotp 1860$ é o calor específico do ar úmido da Equação~\eqref{eq:s10-8} e o termo $R_{ar}\,(1 + w/0{,}622)$ é o constante gasoso da mistura por quilograma de ar seco, com a razão de umidade $w$ da Equação~\eqref{eq:s10-6} e $R_{ar}$ do ar seco. Multiplicada pela vazão seca, a base por quilograma de ar seco é equivalente à base por quilograma de mistura da Equação~\eqref{eq:s17-3} ($\dot{m}_{seco}\,\psi_{seco} = \dot{m}_{total}\,\psi_{mistura}$); a exergia de fluxo disponível em cada nó do trem segue da Equação~\eqref{eq:s17-8}:
+
+\begin{equation}\label{eq:s17-8}
+\dot{E}_{m,k} = \dot{m}_{seco,k}\; \psi(T_k,\, p_k,\, w_k)
+\end{equation}
+
+Com as exergias de fluxo dos nós de entrada e saída de cada componente, a destruição de exergia $\dot{I}_{k}$ é o balanço da Equação~\eqref{eq:s17-9}, na qual o trabalho entra como insumo do compressor e sai como produto do motor:
+
+\begin{equation}\label{eq:s17-9}
+\dot{I}_{k} = \Bigl(\sum \dot{E}_{m}\Bigr)_{in} - \Bigl(\sum \dot{E}_{m}\Bigr)_{out} + \dot{W}_{in,k} - \dot{W}_{out,k}
+\end{equation}
+
+A soma telescopada sobre todos os componentes cancela as exergias internas dos nós e fecha na identidade da Equação~\eqref{eq:s17-10}, que torna computável a eficiência exergética global $\eta_{ex}$ da Equação~\eqref{eq:s17-4} — os agrupamentos $\dot{I}_{comp}$, $\dot{I}_{cool}$ e $\dot{I}_{dry}$ dali passam a ser as destruições efetivamente calculadas de cada componente — e fornece a verificação de consistência numérica da implementação:
+
+\begin{equation}\label{eq:s17-10}
+\sum_{k} \dot{I}_{k} = \dot{W}_{el} - \dot{E}_{m,G} \qquad \text{de modo que} \qquad \eta_{ex} = \frac{\dot{E}_{m,G}}{\dot{W}_{el}}
+\end{equation}
+
+A Tabela~\ref{tab:17-2} fixa o balanço de cada componente da cascata e a fonte física dominante da sua destruição — é este mapa que o Gêmeo Digital renderiza como diagrama de Grassmann e que a otimização de custo da Equação~\eqref{eq:s17-6} pondera por meio do termo $\dot{I}$.
+
+\begin{table}[h!tbp]
+\centering
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{4.2cm}}
+	\toprule
+	\textbf{Componente} & \textbf{Balanço (Eqs.~\eqref{eq:s17-9} e \eqref{eq:s17-10})} & \textbf{Fonte dominante de $\dot{I}$} \\ \midrule
+	Filtro de admissão (A$\to$B) & $\dot{I} = \dot{E}_{A} - \dot{E}_{B}$ & perda de carga de admissão (Eq.~\eqref{eq:s5-4}) \\
+	Compressor LP (B$\to$C) & $\dot{I} = \dot{E}_{B} + \dot{W}_{LP} - \dot{E}_{C}$ & irreversibilidade da compressão; folgas (Eq.~\eqref{eq:s9-3}) \\
+	Intercooler (C$\to$D) & $\dot{I} = \dot{E}_{C} - \dot{E}_{D}$ & calor rejeitado; fouling (Eq.~\eqref{eq:s10-5}) \\
+	Compressor HP (D$\to$E) & $\dot{I} = \dot{E}_{D} + \dot{W}_{HP} - \dot{E}_{E}$ & irreversibilidade da compressão \\
+	Aftercooler (E$\to$F) & $\dot{I} = \dot{E}_{E} - \dot{E}_{F}$ & calor rejeitado; fouling \\
+	Separador (F$\to$F$'$) & $\dot{I} = \dot{E}_{F} - \dot{E}_{F'}$ & queda de pressão; arraste (Eq.~\eqref{eq:s14-4}) \\
+	Secador PSA (F$'\to$G) & $\dot{I} = \dot{E}_{F'} - \dot{E}_{G}$ & purga e regeneração (Eqs.~\eqref{eq:s15-2}, \eqref{eq:s15-6}) \\
+	Motor e transmissão & $\dot{I} = \dot{W}_{el} - \dot{W}_{LP} - \dot{W}_{HP}$ & rendimentos elétrico e mecânico; hood (Eqs.~\eqref{eq:s4-10}--\eqref{eq:s4-12}) \\
+	\bottomrule
+\end{tabular}
+\caption[Cascata de exergia por componente do trem de compressão]{Cascata de exergia do trem de compressão: balanço de cada componente segundo as Equações \eqref{eq:s17-9} e \eqref{eq:s17-10}, com a fonte física dominante de destruição. O nó F$'$ (pós-separador) compartilha $T$ e $P$ de F, com a razão de umidade reduzida pelo condensado.}
+\label{tab:17-2}
+\end{table}
+
 \vspace{1em}
 \hrule
 \vspace{1em}
 
-\textbf{Diretriz Técnica Final:} A integração do ponto de orvalho como variável crítica garante a proteção dos equipamentos clientes e o atendimento às normas internacionais. O Gêmeo Digital opera no Ponto de Máxima Sustentabilidade, onde a redução de emissões é alcançada pela minimização da geração de entropia, condição formalizada na Equação~\eqref{eq:s17-7}:
+\textbf{Diretriz Técnica Final:} A integração do ponto de orvalho como variável crítica garante a proteção dos equipamentos clientes e o atendimento às normas internacionais. O Gêmeo Digital opera no Ponto de Máxima Sustentabilidade, onde a redução de emissões é alcançada pela minimização da geração de entropia, condição formalizada na Equação~\eqref{eq:s17-11}:
 
-\begin{equation}\label{eq:s17-7}
+\begin{equation}\label{eq:s17-11}
 \boxed{\text{Min } \dot{S}_{gen} \implies \text{Min } \dot{m}_{CO_2} \quad \text{com } T_{dp} < T_{dp,limit}}
 \end{equation}
 
