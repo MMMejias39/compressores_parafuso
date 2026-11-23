@@ -71,8 +71,9 @@ Abre no navegador em <http://localhost:8501>.
 
 ## Testes
 
-A suíte atual contém **125 casos aprovados**, cobrindo física, algoritmos,
-telemetria, supervisão, fadiga e o catálogo comercial internacional.
+A suíte atual contém **130 casos aprovados**, cobrindo física, algoritmos,
+telemetria, supervisão, fadiga, a cascata de exergia (Eqs. 17.7–17.10) e o
+catálogo comercial internacional.
 
 **Linux / macOS:**
 ```bash
@@ -104,6 +105,7 @@ aplicativo/
 │   ├── sistema.py          # cascata completa: simular(params) -> resultados
 │   ├── dinamica.py         # simulação transiente do vaso/rede (VSD ou carga/alívio)
 │   ├── psa_ciclo.py        # rodízio de N torres do secador PSA
+│   ├── exergia.py          # cascata de exergia por componente (Eqs. 17.7–17.10), η_ex e İ
 │   ├── pi_telemetry.py     # telemetria OSIsoft PI, 26+ tags industriais (Tabela 18.1)
 │   ├── treinamento_falhas.py # classificador m̂_falha (Eq. 29.2), arena de treinamento operacional
 │   ├── frota_supervisorio.py # supervisório de frota offshore (N_frota), HI composto e RUL bayesiano

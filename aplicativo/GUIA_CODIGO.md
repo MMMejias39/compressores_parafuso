@@ -161,6 +161,34 @@ pelo autor; os outros dois materiais reaproveitam por analogia, sem fonte
 própria) — preenchem o default dos sliders correspondentes em `app.py`
 quando o material é trocado, do mesmo jeito que `k_ads_ref` já fazia.
 
+## `compressor_sim/exergia.py` — Cascata de Exergia por Componente
+
+Implementa a Subseção 17.6 do livro com três funções puras: `exergia_especifica`
+(Eq. 17.7 — avaliação da exergia específica de fluxo ψ, já definida na Eq. 17.3,
+para o ar úmido como gás ideal, por kg de ar seco, reusando `nucleo.cp_umido`),
+`exergia_fluxo` (Eq. 17.8 — Ė = ṁ_seco·ψ) e `cascata_exergia(res, params)`
+(Eq. 17.9 — balanço de cada componente, e Eq. 17.10 — identidade que torna
+computável a η_ex da Eq. 17.4: η_ex = Ė_G/Ẇ_el).
+
+Oito componentes na direção do fluxo A→G: filtro de admissão, compressor LP,
+intercooler, compressor HP, aftercooler, separador, secador PSA e motor/transmissão.
+As três simplificações declaradas no livro valem aqui: exergia química da umidade
+negligenciada; calor rejeitado à água contado como destruído (água ≈ T0); exergia
+de purga e condensado contada como perda do componente que a rejeita.
+
+Convenções do módulo:
+- `t0`/`p0` são kwargs opcionais (defaults de `constantes.py`) para permitir o
+  ambiente ajustável pelo usuário na sidebar.
+- Mapeamento do separador: o "F" do balanço é a saída do aftercooler com toda a
+  água (w do nó E) e o "F′" é o nó F de `res["nos"]` (já pós-separador) — com esse
+  par, İ_sep ≥ 0 por construção; usar o w saturado pré-separador produzia um
+  artefato numérico negativo da ordem de watts.
+- İ_motor_transmissao = Ẇ_el − Ẇ_LP − Ẇ_HP agrupa, por construção de `w_total`,
+  as perdas V_i e do aquecedor de regeneração (agregação ASSUMIDO, documentada);
+  as perdas elétricas internas do motor (Eq. 4.11) não entram em `w_total` —
+  mesma convenção do SPC (Eq. 11.11).
+- Consumido pela seção "⚡ Cascata de Exergia" do Dashboard do Ativo (`app.py`).
+
 ## `compressor_sim/calib_lm.py` — Calibração em Lote via Levenberg-Marquardt
 
 Terceiro caminho de identificação de K (Eq. 9.3), ao lado do EKF com
@@ -333,9 +361,11 @@ por uma aba própria:
 
 ## `tests/` — verificação automatizada
 
-Suíte atual com **125 casos de teste aprovados**, distribuídos em
+Suíte atual com **130 casos de teste aprovados**, distribuídos em
 `test_simulador.py`, `test_pi_treinamento.py`, `test_fadiga.py` e
 `test_modelos_comerciais.py`. Cobre física, termodinâmica, algoritmos de IA,
-fadiga/RUL, tags PI, classificador, arena, supervisão de frota e o catálogo
-internacional de 22 modelos, incluindo compatibilidade e rejeição de seleções
-inadequadas no header. Rodar com `venv/bin/pytest tests/ -q`.
+fadiga/RUL, tags PI, classificador, arena, supervisão de frota, a cascata de
+exergia (Eqs. 17.7–17.10: ψ ≈ 0 no ambiente, consistência Σİ = Ẇ_el − Ė_G,
+η_ex em (0,1), destruições não negativas e monotonicidade sistêmica com fouling)
+e o catálogo internacional de 22 modelos, incluindo compatibilidade e rejeição
+de seleções inadequadas no header. Rodar com `venv/bin/pytest tests/ -q`.

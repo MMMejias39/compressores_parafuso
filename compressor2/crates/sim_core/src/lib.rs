@@ -5,6 +5,7 @@
 //! - [`nucleo`] — termodinâmica dos estágios e psicrometria
 //! - [`subsistemas`] — intercooler, separador, PSA, vaso
 //! - [`sistema`] — cascata completa (`simular`)
+//! - [`exergia`] — cascata de exergia por componente (Grassmann, Eqs. 17.7–17.10)
 //! - [`psa_ciclo`] — ciclagem das torres do secador PSA
 //! - [`dinamica`] — dinâmica temporal e modos de controle
 //! - [`mpc`] — controle preditivo baseado em modelo
@@ -19,6 +20,7 @@ pub mod constantes;
 pub mod nucleo;
 pub mod subsistemas;
 pub mod sistema;
+pub mod exergia;
 pub mod psa_ciclo;
 pub mod dinamica;
 pub mod mpc;
@@ -36,6 +38,7 @@ pub mod calib_lm;
 
 // Re-exportações de conveniência
 pub use sistema::{simular, Params, ResultadoSistema};
+pub use exergia::{cascata_exergia, exergia_especifica, exergia_fluxo, CascataExergia};
 pub use pso::otimizar as pso_otimizar;
 pub use psa_ciclo::simular_ciclo_psa;
 pub use dinamica::simular_transiente;

@@ -105,9 +105,19 @@ async fn health_handler() -> Json<serde_json::Value> {
     }))
 }
 
-async fn simular_handler(Json(params): Json<Params>) -> Json<ResultadoSistema> {
+async fn simular_handler(Json(params): Json<Params>) -> Json<serde_json::Value> {
     let res = simular(&params);
-    Json(res)
+    // Campo aditivo "exergia" (cascata de Grassmann, Eqs. 17.7-17.10) sem
+    // quebrar consumidores existentes da resposta.
+    let mut valor = serde_json::to_value(&res).unwrap_or(serde_json::Value::Null);
+    if let serde_json::Value::Object(ref mut mapa) = valor {
+        let cascata = sim_core::cascata_exergia(&res, &params);
+        mapa.insert(
+            "exergia".to_string(),
+            serde_json::to_value(&cascata).unwrap_or(serde_json::Value::Null),
+        );
+    }
+    Json(valor)
 }
 
 #[derive(Deserialize)]
@@ -2092,6 +2102,26 @@ async fn index_handler() -> Html<&'static str> {
                 </div>
             </div>
 
+            <!-- Grassmann — exergia por componente (Eqs. 17.7-17.10) -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <div class="card p-5 md:col-span-7">
+                    <h3 class="font-bold text-sm text-slate-200 mb-3">⚡ Grassmann — exergia por componente (Eq. 17.9)</h3>
+                    <canvas id="chart-exergia" height="220"></canvas>
+                </div>
+                <div class="md:col-span-5 grid grid-cols-1 gap-4">
+                    <div class="card p-3.5">
+                        <div class="text-[11px] text-slate-400 uppercase font-semibold">🎯 η_ex (Eq. 17.4)</div>
+                        <div class="text-lg font-bold text-white mt-0.5" id="kpi-eta-ex">-- %</div>
+                        <div class="text-[10px] text-slate-400">Ė_G / Ẇ_el — Eq. 17.10</div>
+                    </div>
+                    <div class="card p-3.5">
+                        <div class="text-[11px] text-slate-400 uppercase font-semibold">⚡ İ_total (Eq. 17.10)</div>
+                        <div class="text-lg font-bold text-white mt-0.5" id="kpi-i-total">-- kW</div>
+                        <div class="text-[10px] text-slate-400">Ẇ_el − Ė_G — Subseção 17.6</div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Tags PI Agrupadas por Expanders -->
             <div class="space-y-3">
                 <h3 class="font-bold text-sm text-slate-200">🏷️ Telemetria Industrial — Tags PI por Subsistema (OSIsoft PI System)</h3>
@@ -2841,6 +2871,7 @@ async fn index_handler() -> Html<&'static str> {
     <script>
         let casoAtual = null;
         let chartNos = null, chartResiduo = null, chartEkf = null, chartPso = null;
+        let chartExergia = null;
         let chartDin = null, chartPsaGantt = null, chartPsaCap = null, chartPsaPdp = null, chartMpc = null;
         let chartFrotaHi = null, chartFrotaRul = null;
         let catalogoModelosComerciais = [];
@@ -3381,6 +3412,42 @@ async fn index_handler() -> Html<&'static str> {
                 tr.innerHTML = `<td class="py-1 text-slate-300 font-semibold">${n.nome}</td><td class="text-blue-400 font-bold font-mono">${n.p_bar.toFixed(3)}</td><td class="text-amber-400 font-bold font-mono">${n.t_c.toFixed(1)}</td><td class="text-purple-400 font-mono">${n.pdp_c.toFixed(1)}</td>`;
                 tbody.appendChild(tr);
             });
+
+            // Grassmann — exergia por componente (Eqs. 17.7-17.10)
+            const ex = data.exergia;
+            if (ex) {
+                document.getElementById('kpi-eta-ex').innerText = (ex.eta_ex * 100).toFixed(1) + ' %';
+                document.getElementById('kpi-i-total').innerText = ex.i_total_kw.toFixed(2) + ' kW';
+
+                const comp = [
+                    ['Filtro admissão', ex.destruicao.filtro_admissao],
+                    ['Compressor LP', ex.destruicao.compressor_lp],
+                    ['Intercooler', ex.destruicao.intercooler],
+                    ['Compressor HP', ex.destruicao.compressor_hp],
+                    ['Aftercooler', ex.destruicao.aftercooler],
+                    ['Separador', ex.destruicao.separador],
+                    ['Secador PSA', ex.destruicao.secador_psa],
+                    ['Motor/transmissão', ex.destruicao.motor_transmissao]
+                ];
+                comp.sort((a, b) => b[1] - a[1]);
+                const ctxEx = document.getElementById('chart-exergia').getContext('2d');
+                if (chartExergia) chartExergia.destroy();
+                chartExergia = new Chart(ctxEx, {
+                    type: 'bar',
+                    data: {
+                        labels: comp.map(c => c[0]),
+                        datasets: [{ label: 'İ_k [kW]', data: comp.map(c => c[1]), backgroundColor: '#f59e0b' }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        scales: {
+                            x: { grid: { color: '#334155' }, title: { display: true, text: 'İ_k [kW]' } },
+                            y: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
 
             // Tags PI e Expanders
             const rPi = await fetch('/api/pi/snapshot');

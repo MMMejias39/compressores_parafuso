@@ -25,6 +25,7 @@ compressor2/
     │       ├── sistema.rs     # Cascata completa dos 7 nós (Pontos A a G)
     │       ├── dinamica.rs    # Balanço diferencial contínuo dP/dt e limites ASME VIII
     │       ├── psa_ciclo.rs   # Adsorção por modulação de pressão (PSA)
+│       ├── exergia.rs     # Cascata de exergia por componente (Eqs. 17.7–17.10) e η_ex
     │       ├── mpc.rs         # Controle Preditivo Baseado em Modelo
     │       ├── pso.rs         # Otimização por Enxame de Partículas (π*)
     │       ├── calib_lm.rs    # Calibração em lote via Levenberg-Marquardt
@@ -59,7 +60,7 @@ compressor2/
 ```bash
 cargo test --workspace
 ```
-*Garante a aprovação dos 103 testes físicos, matemáticos, de API e de convergência dos algoritmos.*
+*Garante a aprovação dos 114 testes físicos, matemáticos, de API, de convergência dos algoritmos e da cascata de exergia (com paridade bit a bit contra o Python no cenário de referência).*
 
 ### Execução do Servidor Web
 ```bash
@@ -75,7 +76,7 @@ Acesse: **`http://localhost:8080`**
 | :--- | :---: | :--- |
 | `/` | `GET` | SPA Web Industrial completa (HTML5 / Tailwind / Chart.js) |
 | `/api/health` | `GET` | Health check da aplicação e versão |
-| `/api/simular` | `POST` | Executa o balanço estático dos 7 nós termodinâmicos |
+| `/api/simular` | `POST` | Executa o balanço estático dos 7 nós termodinâmicos e a cascata de exergia por componente (campo `exergia`: nós A–G, 8 destruições İ, η_ex e İ_total) |
 | `/api/frota` | `GET` | Retorna o painel da frota de compressores (`?n_compressores=N&fad_unitario=X`) |
 | `/api/modelos-comerciais` | `GET` | Retorna compressores, secadoras, filtros e equipamentos padrão do editor |
 | `/api/frota/composicao` | `POST` | Valida requisitos, quantidades, setpoints, secagem, filtragem e vasos e aplica a filosofia “X de Y” à simulação |

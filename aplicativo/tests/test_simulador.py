@@ -19,6 +19,7 @@ from compressor_sim import (
     cenarios_falha,
     dinamica,
     ekf,
+    exergia,
     mpc,
     nucleo,
     parametros_default,
@@ -1016,3 +1017,52 @@ def test_dataset_multi_mecanismo_omite_mecanismos_sem_modelo():
     ids = {linha["mecanismo_id"] for linha in dataset}
     assert {"folga_lp", "fouling_intercooler"}.issubset(ids)
     assert "desbalanco_fases" not in ids
+
+
+# --- Exergia (Eqs. 17.7–17.10, Cap. 17) ---------------------------------------
+
+class TestExergia:
+    """Cascata de exergia do trem de ar comprimido (exergia.py).
+
+    Tolerâncias calibradas por execução real (MANUTENCAO.md): sem
+    aleatoriedade envolvida, cada cenário foi rodado via python -c antes de
+    fixar o assert.
+    """
+
+    def test_psi_nula_na_referencia_ambiente(self):
+        # Eq. 17.7 no estado morto (T0, p0, w_amb): os três termos se anulam
+        # por construção — execução real dá exatamente 0.0.
+        p = parametros_default()
+        w_amb = nucleo.razao_umidade(p["t_amb"], p["p_amb"], p["ur_amb"])
+        assert exergia.exergia_especifica(
+            p["t_amb"], p["p_amb"], w_amb) == pytest.approx(0.0, abs=1e-6)
+
+    def test_consistencia_eq_17_10(self):
+        # Eq. 17.10: Σ İ_k = Ẇ_el − Ė_G (soma telescópica — execução real
+        # com defaults deu resíduo ~5e-15 kW, precisão de máquina).
+        casc = exergia.cascata_exergia(simular(), parametros_default())
+        soma = sum(casc["destruicao"].values())
+        residuo = abs(soma - (casc["w_eletrico_kw"] - casc["eg_kw"]))
+        assert residuo <= 0.02 * max(casc["w_eletrico_kw"], 1e-9)
+
+    def test_eta_ex_em_zero_um(self):
+        # Eq. 17.4 — execução real com defaults deu η_ex ≈ 0.679
+        casc = exergia.cascata_exergia(simular(), parametros_default())
+        assert 0.0 < casc["eta_ex"] < 1.0
+
+    def test_destruicao_nao_negativa(self):
+        # Execução real com defaults: mínimo observado ≈ 0.11 kW (filtro) —
+        # folga grande contra o piso de -1e-6 kW.
+        casc = exergia.cascata_exergia(simular(), parametros_default())
+        for nome, i_k in casc["destruicao"].items():
+            assert i_k >= -1e-6, f"İ negativa em {nome}: {i_k}"
+
+    def test_fouling_severo_nao_diminui_i_total(self):
+        # Monotonicidade sistêmica: R_f = 0.001 m²K/W (fouling severo, dentro
+        # da faixa do slider da sidebar) eleva Ẇ_HP mais do que qualquer
+        # ganho de Ė_G — execução real: 13.65 → 13.78 kW.
+        p = parametros_default()
+        base = exergia.cascata_exergia(simular(p), p)
+        p_fouling = {**p, "r_f_equiv": 0.001}
+        severo = exergia.cascata_exergia(simular(p_fouling), p_fouling)
+        assert severo["i_total_kw"] >= base["i_total_kw"]

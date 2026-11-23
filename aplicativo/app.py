@@ -28,6 +28,7 @@ from compressor_sim import (
     constantes,
     dinamica,
     ekf,
+    exergia,
     frota_supervisorio,
     modelos_comerciais,
     mpc,
@@ -458,6 +459,28 @@ with tab_dashboard:
         <span class='mono'>T_carcaça:</span> <b>{res_sim['kpis']['t_carcaca_c']:.1f} °C</b><br>
         <span class='mono'>HI Dessecante:</span> <b>{res_sim['kpis']['hi_des']:.3f}</b>
         </div>""", unsafe_allow_html=True)
+
+    st.divider()
+
+    # ── Cascata de Exergia (Eqs. 17.7–17.10) ─────────────────────────────────
+    st.markdown("### ⚡ Cascata de Exergia (Eqs. 17.7–17.10)")
+    _casc = exergia.cascata_exergia(res_sim, params)
+    _dest_ord = dict(sorted(_casc["destruicao"].items(),
+                            key=lambda kv: kv[1], reverse=True))
+    cx_graf, cx_eta, cx_itot = st.columns([2.2, 1.0, 1.0])
+    with cx_graf:
+        st.bar_chart(pd.DataFrame({"İ [kW]": _dest_ord}),
+                     width="stretch", height=280)
+    with cx_eta:
+        st.metric("η_ex (Eq. 17.4)", f"{_casc['eta_ex']:.4f}",
+                  help="η_ex = Ė_G / Ẇ_el ≡ 1 − İ_total/Ẇ_el")
+    with cx_itot:
+        st.metric("İ_total (Eq. 17.10)", f"{_casc['i_total_kw']:.1f} kW",
+                  help="Σ İ_k = Ẇ_el − Ė_G")
+    st.caption(
+        "Simplificações (Cap. 17): exergia química da umidade negligenciada · "
+        "exergia do calor rejeitado à água contada como destruída · "
+        "exergia de purga/condensado contada como perda do componente que rejeita.")
 
     st.divider()
 
