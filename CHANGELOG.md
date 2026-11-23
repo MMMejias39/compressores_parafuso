@@ -14,21 +14,21 @@ A versão global do repositório está em `VERSION` e segue SemVer (`vX.Y.Z`). D
 - **Origem:** proposta de melhorias para o objetivo de ensino (sessão de 22/11/2026); itens 2 e 4 pendentes de `dicas_ollama.md` e lacuna de notação registrada nos contextos.
 - **Entrega em 22/11/2026:** nova Subseção 1.4 "Pré-Requisitos e Mapa de Leitura" com a Tabela 1.1 (pré-requisitos de leitura por parte nos Volumes 0 e I) e nota explícita declarando a lacuna de fundamentos probabilísticos com remissão a `\cite{simon}`; parágrafo "Leitura prévia" nos Caps. 19–24, posicionado após os Símbolos do capítulo e antes dos Objetivos de Aprendizagem; nova seção "Glossário de Notação" após o Glossário de Anglicismos, com longtable de 13 colisões reais de símbolo entre domínios (α, β, δ, ε, θ, μ, ρ, σ, τ, φ, k, f e a família λ/Λ/ℓ) e a resolução adotada em cada caso, com `\section*` + `\phantomsection` + `\addcontentsline` + `\markboth` no padrão do Índice de Símbolos.
 - **Verificação:** Volume II compilado 3× — 230 páginas, 0 erros, 0 referências indefinidas, 0 labels duplicados, baseline de 36 overfulls preservado (máx. 2,01 pt); varreduras de aspas retas (24/24) e hardcode de equação (18/18) sem regressão contra o snapshot; Tabela 1.1, Leitura prévia dos Caps. 19/21 e as duas páginas do glossário inspecionadas com `pdftoppm`; Edição Completa regenerada por `scripts/gerar_edicao_completa.py` e compilada 3× — 350 páginas, baseline de 38 overfulls preservado, "Glossário de Notação" presente no outline conferido com `mutool`.
-- **Commit:** proposto nesta sessão, aguardando aprovação do autor na hora.
+- **Commit:** `10104e2` (`docs: reforça didática do Volume II e da apresentação de treinamento`).
 
 ### BKA-09 — Módulo de fabricantes declarado no deck mestre da apresentação
 
 - **Origem:** proposta de melhorias (sessão de 22/11/2026); fragilidade estrutural verificada: `08_fabricantes.tex` era incluído por `\input` aninhado dentro de `07_consolidacao.tex`, invisível ao mestre.
 - **Entrega em 22/11/2026:** módulo 07 dividido em `07a_consolidacao.tex` (revisão, oficina comercial, clínica preditiva) e `07b_consolidacao.tex` (prática avançada, avaliação, gabaritos e encerramento); deck mestre passa a declarar os 12 módulos na ordem da agenda (`07a` → `08_fabricantes` → `07b`); tabela de módulos de `treinamento.md` atualizada.
 - **Verificação:** apresentação compilada 3× — 113 páginas, 0 erros, 0 overfull, ordem de seções do `.toc` idêntica à anterior com "Comparação de fabricantes" na p. 91; páginas 1 e 91 inspecionadas com `pdftoppm`.
-- **Commit:** proposto nesta sessão, aguardando aprovação do autor na hora.
+- **Commit:** `10104e2` (`docs: reforça didática do Volume II e da apresentação de treinamento`).
 
 ### BKA-08 — Currículo T1/T2/T3 e Modo Aula no aplicativo Rust
 
 - **Origem:** proposta de melhorias para o objetivo de aprendizagem (sessão de 22/11/2026).
 - **Entrega em 22/11/2026:** catálogo compartilhado `catalogo/curriculo.json` com três trilhas — T1 Operação & Manutenção (ativa, 6 módulos amarrados ao curso real e à trilha didática), T2 Engenharia de Sistemas de Ar Comprimido (9 módulos, livro+aplicativo) e T3 Gêmeo Digital & ML Aplicado (9 módulos, pré-requisito T2) — cada módulo com referências exatas de capítulo, aba/fase/rotas do aplicativo, material do curso e critério de conclusão; módulo `sim_core::curriculo` com structs tipadas, catálogo embutido por `include_str!` e validações (contagens 6/9/9, pré-requisitos e abas/fases em conjuntos válidos); rota `GET /api/curriculo`; painel "Modo Aula" na interface com seletor de trilhas, cartões por módulo com chip de estado, barra de progresso, checkbox "Concluído" e navegação "Abrir no app" (`setTab` + `irParaFase`), com persistência em `localStorage` (`aula_concluidas`, `aula_trilha`).
 - **Verificação:** `cargo test --workspace` com **109 testes aprovados** (85 `sim_core`, 18 app, 6 `rotor_design`), incluindo 5 validações do catálogo e o teste da rota; JS novo sem backticks e sem a sequência `"#`, sintaxe conferida com `node --check` no bloco extraído; no Chrome, `/api/curriculo` respondeu `200` com as três trilhas, o painel abriu com T1 ativa e T2/T3 planejadas, a troca para T3 mostrou 9 checkboxes e progresso 0/9 → 1/9 após marcar um módulo, a recarga da página preservou trilha ativa e módulo concluído via `localStorage`, o botão "Abrir no app" destacou a fase 6 do projeto básico, e o coletor de exceções instalado na página não registrou nenhum erro; captura do painel inspecionada.
-- **Commit:** proposto nesta sessão, aguardando aprovação do autor na hora.
+- **Commit:** `dcd25fb` (`feat: adiciona currículo de trilhas e modo aula ao aplicativo`).
 
 ### BKA-07 — Sincronização de todos os documentos Markdown
 
