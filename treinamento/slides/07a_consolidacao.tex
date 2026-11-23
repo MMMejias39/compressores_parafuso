@@ -1,0 +1,68 @@
+\section{Consolidação, monitoramento preditivo e avaliação}
+
+\begin{frame}{Terceiro encontro --- 350 min de conteúdo + 60 min de pausas}
+  \scriptsize
+  \renewcommand{\arraystretch}{0.70}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{2.8cm}>{\centering\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{2.6cm}}
+    \toprule
+    \textbf{Etapa} & \textbf{Tempo} & \textbf{Atividade principal} & \textbf{Evidência} \\
+    \midrule
+    \CronogramaDiaTres
+    \midrule
+    \textbf{Total} & \textbf{410 min} & \textbf{5h50 de conteúdo + seis pausas.} \\
+    \bottomrule
+  \end{tabular}
+  \note{Explicar que o terceiro encontro consolida a aprendizagem por recuperação, aplicação e avaliação, sem acrescentar um novo modelo físico.}
+\end{frame}
+
+\begin{frame}{Revisão espaçada: reconstruir sem consultar \tempo{30 minutos}}
+  \begin{enumerate}
+    \item Desenhar individualmente o caminho do ar e o trem de potência.
+    \item Acrescentar óleo, refrigeração, vedação e instrumentação.
+    \item Comparar com o mapa do livro e corrigir com outra cor.
+    \item Compartilhar uma dúvida e formular uma pergunta de diagnóstico.
+  \end{enumerate}
+  \vfill
+  \begin{block}{Objetivo da atividade}
+    Recuperar da memória antes de consultar; o erro identificado orienta a revisão.
+  \end{block}
+  \note{Não apresentar inicialmente o mapa pronto. Usar os desenhos para escolher os pontos que precisam de retomada.}
+\end{frame}
+
+\slidepausa{oficina de reconhecimento de equipamentos comerciais.}
+
+\begin{frame}{Oficina comercial: reconhecer antes de diagnosticar \tempo{45 minutos}}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figuras/comerciais/central_ar_comprimido.jpg}
+    \credito{Foto: Didier Homna, \href{https://commons.wikimedia.org/wiki/File:Centrale_air_comprim\%C3\%A9_7_bars_1200m3h.jpg}{Wikimedia Commons}, CC BY-SA 4.0; sem alterações.}
+    \column{0.52\textwidth}
+    \begin{enumerate}
+      \item Identificar componentes e acessórios nas fotos do livro.
+      \item Registrar função, conexão e ponto de inspeção.
+      \item Distinguir oil-free, lubrificado, PSA, frigorífico, móvel e estacionário.
+      \item Selecionar variáveis que possam ser monitoradas na instalação observada.
+    \end{enumerate}
+  \end{columns}
+  \note{Usar as sete figuras comerciais do Volume II. Cada equipe justifica suas escolhas sem inventar modelo ou parâmetro ausente na fonte.}
+\end{frame}
+
+\slidepausa{clínica de monitoramento preditivo.}
+
+\begin{frame}{Clínica de monitoramento preditivo \tempo{75 minutos}}
+  \textbf{Quatro estações de 15 minutos + 15 minutos de discussão:}
+  \begin{enumerate}
+    \item \textbf{Tendência e referência:} separar degradação de mudança de ponto de operação.
+    \item \textbf{Mecânica:} relacionar vibração, temperatura, óleo e frequências características.
+    \item \textbf{Processo:} cruzar pressão, temperatura, PDP, vazão e perda de carga.
+    \item \textbf{Modelo híbrido:} interpretar EKF, VAE e PIML como evidências complementares.
+  \end{enumerate}
+  \vfill
+  \begin{alertblock}{Decisão}
+    Nenhum alarme isolado autoriza intervenção: confirmar instrumento, condição de operação e hipótese alternativa.
+  \end{alertblock}
+  \note{Usar casos sintéticos ou históricos autorizados. Exigir registro da qualidade e da origem de cada dado.}
+\end{frame}
+
+\slidepausa{integração entre componente, sensor e decisão.}

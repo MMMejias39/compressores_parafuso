@@ -29,7 +29,8 @@ As pausas de 10 minutos equivalem, em média, a 10 minutos por hora de conteúdo
 | `treinamento/slides/04c_tratamento.tex` | Bloco 4C: admissão, válvulas, aftercooler, separador, drenos, filtros, PSA, vaso e instrumentação |
 | `treinamento/slides/05_diagnostico.tex` | Módulo 5: diagnóstico causal por componente |
 | `treinamento/slides/06_pratica.tex` | Prática integradora, ficha, rubrica e orientação de revisão |
-| `treinamento/slides/07_consolidacao.tex` | Terceiro encontro: revisão, oficina comercial, clínica preditiva, prática avançada, avaliação e encerramento |
+| `treinamento/slides/07a_consolidacao.tex` | Terceiro encontro (parte 1): revisão, oficina comercial e clínica preditiva |
+| `treinamento/slides/07b_consolidacao.tex` | Terceiro encontro (parte 2): prática avançada, avaliação, gabaritos e encerramento — compilado após `08_fabricantes.tex`, na ordem da agenda |
 | `treinamento/slides/08_fabricantes.tex` | Projeto, operação, manutenção e compatibilidade de modelos comerciais no mesmo header |
 
 ## Primeiro encontro — 360 min de conteúdo + 60 min de pausas

@@ -178,6 +178,27 @@ Este é, portanto, um livro para ser lido de duas formas. Como referência técn
 
 	A justificativa para essa ordem é direta: um modelo de inteligência artificial treinado sobre um sistema cuja física não foi antes explicitada é, na melhor das hipóteses, um interpolador estatístico sem garantia de comportamento fora da faixa de dados vista em treinamento — e, na pior das hipóteses, uma caixa-preta que pode recomendar uma ação que viola a integridade estrutural ou a segurança do equipamento sem que ninguém perceba o porquê. O PIML, apresentado na Parte II, só consegue penalizar uma predição por violar a conservação de massa ou a Segunda Lei da Termodinâmica porque essas leis já foram equacionadas, componente a componente, na Parte I. A física não é um complemento decorativo ao modelo de IA deste documento — é a restrição que o torna confiável o suficiente para operar em uma plataforma offshore.
 
+	\subsection{\textbf{Pré-Requisitos e Mapa de Leitura}}
+	A ordem deliberada — física e falhas primeiro, inteligência artificial depois — pressupõe bases distribuídas entre os volumes de fundação da coleção. A Tabela~\ref{tab:1-1} indica, para cada parte deste volume, a leitura prévia mínima nos Volumes~0 e~I, de modo que o leitor possa planejar o percurso completo ou retomar um tópico específico sem percorrer a coleção inteira.
+
+	\begin{table}[h!tbp]
+		\centering
+		\caption[Pré-requisitos de leitura por parte do Volume II]{Pré-requisitos de leitura mínima por parte do Volume II, com os capítulos de fundação nos Volumes 0 e I}
+		\label{tab:1-1}
+		\begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{4.2cm}}
+			\toprule
+			\textbf{Parte deste volume} & \textbf{Volume 0 — Notações e Cálculo} & \textbf{Volume I — Fundamentos} & \textbf{Observação} \\
+			\midrule
+			Parte I — O Compressor e Seus Elementos (Caps.~2--18) & Caps.~3 (unidades), 6--8 (cálculo e EDOs) & Caps.~2--9, conforme o componente tratado & cada capítulo parte do elemento de máquina para o equacionamento \\
+			Parte II — Metodologia do Gêmeo Digital (Caps.~19--27) & Caps.~5 (vetores e autovalores), 8 (EDOs), 9 (séries e aproximações) & Caps.~3 (termodinâmica), 5 (transferência de calor), 9 (metrologia e incerteza) & pressupõe também a matriz unificada do Capítulo~18 \\
+			Parte III — Calibração e Estudo de Caso (Caps.~28--29) & --- & --- & integra as Partes~I e~II; nenhuma base além delas \\
+			Parte IV — Formação de Operadores (Cap.~30) & --- & --- & leitura independente, voltada a instrutores \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+
+	Uma lacuna de fundação é declarada explicitamente. Os fundamentos probabilísticos empregados pela Parte~II — variável aleatória, distribuição gaussiana multivariada e inferência de estados a partir de medições ruidosas — não compõem os volumes de fundação da coleção. O Capítulo~21 apresenta o filtro de Kalman Estendido em forma operacional, com o suporte formal remetido à literatura especializada \cite{simon}; o leitor sem essa base deve complementá-la por fonte própria antes dos Capítulos~21 a~24, e a nota vale igualmente para o Processo Gaussiano do prognóstico (Capítulo~19) e para a divergência KL do VAE (Capítulo~22).
+
 	\subsection{\textbf{Desafios do Ambiente Offshore}}
 	A implementação de um DT em ambiente marinho exige que o modelo considere variáveis críticas que não ocorrem em instalações terrestres, impactando diretamente o equacionamento termodinâmico:
 	
@@ -3059,6 +3080,8 @@ A inflação de $\mathcal{R}$ da Equação~\eqref{eq:s18-6} completa essa unific
 }
 % <<< NOMENCLATURA-CAP 19
 
+\textbf{Leitura prévia.} O capítulo assume vetores, autovalores e aproximações por séries (Volume~0, Caps.~5, 6 e 9) e a matriz unificada de variáveis do Capítulo~18.
+
 \textbf{Objetivos de Aprendizagem.} Ao final deste capítulo, o leitor deve ser
 capaz de:
 \begin{itemize}
@@ -3255,6 +3278,8 @@ calculados num intervalo de confiança.
 \end{longtable}
 }
 % <<< NOMENCLATURA-CAP 20
+
+	\textbf{Leitura prévia.} Antes deste capítulo, percorrer a matriz unificada (Capítulo~18) e a redução de dimensionalidade do Capítulo~19. O tratamento de incerteza de medição do Volume~I (Cap.~9) é o pano de fundo estatístico mínimo; noções de probabilidade e de distribuição gaussiana são pressupostas (ver a nota de fundação no Capítulo~1).
 
 	\textbf{Objetivos de Aprendizagem.} Ao final deste capítulo, o leitor
 	deve ser capaz de:
@@ -3459,6 +3484,8 @@ calculados num intervalo de confiança.
 }
 % <<< NOMENCLATURA-CAP 21
 
+	\textbf{Leitura prévia.} Vetores, matrizes, derivadas e expansão de Taylor (Volume~0, Caps.~5, 6 e 9); incerteza de medição (Volume~I, Cap.~9); a arquitetura de estimação e detecção do Capítulo~20.
+
 	\textbf{Objetivos de Aprendizagem.} Ao final deste capítulo, o leitor
 	deve ser capaz de:
 	\begin{itemize}
@@ -3649,6 +3676,8 @@ calculados num intervalo de confiança.
 }
 % <<< NOMENCLATURA-CAP 22
 
+	\textbf{Leitura prévia.} Aproximações e séries (Volume~0, Cap.~9); a arquitetura de estimação do Capítulo~20. Redes neurais artificiais e inferência probabilística variacional são pressupostas (ver a nota de fundação no Capítulo~1).
+
 	\textbf{Objetivos de Aprendizagem.} Ao final deste capítulo, o leitor
 	deve ser capaz de:
 	\begin{itemize}
@@ -3823,6 +3852,8 @@ calculados num intervalo de confiança.
 \end{longtable}
 }
 % <<< NOMENCLATURA-CAP 23
+
+	\textbf{Leitura prévia.} O balanço de energia do intercooler (Capítulo~10) é o resíduo físico do método; transferência de calor no Volume~I (Cap.~5); a formulação híbrida física--dados do Capítulo~20.
 
 	\textbf{Objetivos de Aprendizagem.} Ao final deste capítulo, o leitor
 	deve ser capaz de:
@@ -4005,6 +4036,8 @@ calculados num intervalo de confiança.
 \end{longtable}
 }
 % <<< NOMENCLATURA-CAP 24
+
+	\textbf{Leitura prévia.} Controle e modulação (Capítulo~13), dinâmica do vaso (Capítulo~16) e os métodos de otimização e controle do Capítulo~20.
 
 	\textbf{Objetivos de Aprendizagem.} Ao final deste capítulo, o leitor
 	deve ser capaz de:
@@ -5646,6 +5679,34 @@ Os termos abaixo são empregados no texto no original inglês por serem de uso c
 \textit{timing gears} & Engrenagens de sincronismo que mantêm a relação de fase entre os rotores. \\
 \textit{trip} & Disparo de proteção; desligamento automático comandado por relé ou lógica de segurança. \\
 \bottomrule
+\end{longtable}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Glossário de Notação}
+\markboth{Glossário de Notação}{}
+\section*{Glossário de Notação}
+O Volume~II percorre domínios cujas notações tradicionais entram em conflito: termodinâmica e psicrometria, elétrica e acionamento, mecânica dos sólidos e vibromecânica e, na Parte~II, estimação de estados e aprendizado de máquina. A regra da coleção é uma só: símbolo reaproveitado com significado distinto coexiste por subscrito ou notação funcional e nunca na mesma equação. Este glossário registra os reaproveitamentos reais e a convenção que resolve cada colisão; a definição completa de cada símbolo, com unidade e capítulos de uso, permanece no Índice de Símbolos, e a marcação \dag{} na nomenclatura por capítulo sinaliza renomeação feita para desambiguação.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{8.6cm} >{\raggedright\arraybackslash}p{3.6cm}}
+	\toprule
+	\textbf{Símbolo} & \textbf{Significados coexistentes} & \textbf{Resolução adotada} \\ \midrule
+	\endhead
+	$\alpha$ & taxa de falsos alarmes do VAE (Cap.~22); direção de atuação do relé, $\alpha_{\text{relé}}$ (Cap.~4); direção angular do perfil de rotor (Apêndice~A) & subscrito no relé; nota de desambiguação no Apêndice~A \\
+	$\beta$ & peso da divergência KL no ELBO (Cap.~22); peso das emissões de $\text{CO}_2$ no custo do MPC, $\beta_{\text{mpc}}$ (Caps.~19, 20 e 24); ângulo do relé (Cap.~4) & subscritos por domínio \\
+	$\delta$ & folga radial ou de flanco entre rotores (Caps.~9 e 11; Apêndice~A; m e $\mu$m); estado binário da válvula de admissão (Cap.~13); status do ramal, $\delta_i$ (Tabela 18.1) & colisão reconhecida com nota explícita no Cap.~13 \\
+	$\varepsilon$ & efetividade de trocador de calor (Caps.~7, 10, 12 e 14); resíduo do modelo físico--IA (Cap.~20) & subscrito distingue o uso em aprendizado de máquina \\
+	$\theta$ & parâmetros treináveis da rede (Cap.~23); ângulos mecânicos: $\theta_{\text{macho}}$ e $\theta_{\text{fêmea}}$ (Cap.~8; Apêndice~A) e $\Delta\theta_{\text{sync}}$ (Caps.~6, 18 e 19) & marcação \dag{} no Cap.~23; subscritos nos ângulos \\
+	$\mu$ & viscosidade dinâmica de óleo e ar (Caps.~5--8, 12 e 14; Pa\,$\cdot$\,s); média do encoder do VAE (Cap.~22) & domínios que nunca coexistem em equação; colisão registrada neste glossário \\
+	$\rho$ & massa específica do fluido (Parte~I; kg/m$^3$); peso do esforço de controle no MPC (Cap.~24) & marcação \dag{} no Cap.~24 \\
+	$\sigma$ & tensão de flexão, $\sigma_b$ (modelo de Lewis; Caps.~8, 19 e 20; MPa); amplitude de tensão de Miner, $\sigma_i$ (Cap.~19); desvio padrão ou ruído: encoder do VAE (Cap.~22), normalização de resíduos e kernel GP (Cap.~20), canais de medição (Cap.~29) & o subscrito $b$ e a unidade MPa reservam o símbolo à tensão; o desvio padrão aparece sem subscrito de tensão e sempre na unidade da grandeza associada \\
+	$\tau$ & torque (Caps.~4, 6 e 8; N\,$\cdot$\,m); constantes de tempo $\tau_c$, $\tau_{th}$, $\tau_{bd}$ e $\tau_{\text{limiar}}$ (Caps.~9, 12, 13, 18 e 22; s) & renomeação com \dag{} desde o Cap.~9: constante de tempo sempre com subscrito \\
+	$\phi$ & umidade relativa (Cap.~10); ângulo do fator de potência, $\cos\phi$ (Caps.~4, 18 e 19); erro de fase de engrenamento, $\Delta\phi$ (Cap.~6) & subscritos e a forma $\cos\phi$ \\
+	$k$ & índice de tempo discreto do EKF, MPC e PSO (Partes~II e III); rigidez de mancal, $k_b$ (Cap.~8); coeficientes físicos $k_{ads}$ (Cap.~15) e $k_{ar}$ (Cap.~14); kernel do Processo Gaussiano (Cap.~20); fatores de Lewis $K_v$, $K_o$ e $K_s$ (Cap.~8) & subscrito obrigatório em todo uso que não seja índice \\
+	$f$ & frequência elétrica e de VSD (Cap.~4; Hz); frequência de ciclo PSA (Cap.~13); função do modelo físico, $f_{\text{física}}(x,\theta)$ (Cap.~20) & notação funcional com argumentos no uso em aprendizado de máquina \\
+	$\lambda$, $\Lambda$, $\ell$ & pesos da consistência física $\lambda$, $\lambda_1$ e $\lambda_2$ (Caps.~19, 20 e 23); vetor de parâmetros $\Lambda$ (Cap.~28); comprimento de escala do kernel GP, $\ell$ (Cap.~20) & distinção por caixa ($\lambda$ $\times$ $\Lambda$) e por subscrito; ver as convenções de desambiguação do Índice de Símbolos \\
+	\bottomrule
 \end{longtable}
 
 \newpage

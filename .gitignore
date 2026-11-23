@@ -64,3 +64,6 @@ cad/pecas/*.FCStd
 cad/pecas/*.FCBak
 cad/pecas/*.blend1
 cad/pecas/*.blend
+
+# Cópias de versão locais (snapshot de trabalho, não conteúdo versionado)
+ver.*/
