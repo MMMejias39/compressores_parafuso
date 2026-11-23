@@ -1,0 +1,329 @@
+{
+  "versao": "1.0.0",
+  "atualizado": "2026-11-22",
+  "idioma": "pt-BR",
+  "nota": "Currículo de aprendizagem compartilhado pelos aplicativos Rust e Python. Cada módulo referencia capítulos/equações do Volume II (compressores.tex), a aba/fase correspondente dos aplicativos e, quando existe, o módulo de slides do treinamento. As trilhas T2 e T3 já têm material de livro e aplicativo; módulos de curso dedicados e alguns entregáveis estão marcados como em planejamento, sem fingir cobertura.",
+  "trilhas": [
+    {
+      "id": "T1",
+      "nome": "Operação & Manutenção de Compressores Oil-Free",
+      "publico": "Operadores, técnicos de manutenção e profissionais em formação",
+      "carga_horas": 20,
+      "estado": "ativa",
+      "pre_requisitos": [],
+      "descricao": "Trilha do Capítulo 30 e do plano de aula: anatomia, caminho do ar, elementos de máquina, tratamento e diagnóstico causal por componente, com práticas guiadas nos simuladores e avaliação individual.",
+      "modulos": [
+        {
+          "id": "t1-m1",
+          "titulo": "Anatomia dos rotores: forma e função",
+          "resumo": "Par macho-fêmea, envelope conjugado, folgas projetadas e o efeito da folga relativa na eficiência volumétrica.",
+          "livro": "Vol. II caps. 2–3; Eq. 9.3",
+          "app_rust_aba": "trilha",
+          "app_rust_fase": null,
+          "app_rust_rotas": ["/api/trilha/modulos"],
+          "app_python": "Modo Treinamento — Biblioteca Técnica de Mecanismos",
+          "curso": "slides/01_rotores.tex",
+          "criterio": "Quiz do módulo 'anatomia_rotores' e questões 1–2 do curso corretas."
+        },
+        {
+          "id": "t1-m2",
+          "titulo": "Sincronismo e transmissão",
+          "resumo": "Engrenagens de sincronismo, perdas mecânicas agregadas e sinais de desgaste de mancais/engrenagens.",
+          "livro": "Vol. II caps. 6, 8",
+          "app_rust_aba": "trilha",
+          "app_rust_fase": null,
+          "app_rust_rotas": ["/api/trilha/modulos"],
+          "app_python": "Modo Treinamento",
+          "curso": "slides/02_sincronismo.tex",
+          "criterio": "Quiz do módulo 'sincronismo_engrenagens' e questões 3–4 corretas."
+        },
+        {
+          "id": "t1-m3",
+          "titulo": "Estágios LP, HP e intercooler",
+          "resumo": "Caminho do ar (nós A–G), por que resfriar entre estágios e como separar falha interna de distúrbio externo.",
+          "livro": "Vol. II caps. 9–11; Vol. I caps. 3–5",
+          "app_rust_aba": "dashboard",
+          "app_rust_fase": null,
+          "app_rust_rotas": ["/api/simular"],
+          "app_python": "Dashboard do Ativo",
+          "curso": "slides/03_estagios.tex",
+          "criterio": "Questões 5–6 corretas e prática comparativa de duas hipóteses defendida."
+        },
+        {
+          "id": "t1-m4",
+          "titulo": "Elementos de máquina: estrutura, acionamento e tratamento",
+          "resumo": "Carcaça, mancais, vedação, motor/VSD, circuito de óleo, admissão, válvulas, aftercooler, separador, secador PSA, vaso e instrumentação.",
+          "livro": "Vol. II caps. 2–4, 7, 12–16",
+          "app_rust_aba": "dashboard",
+          "app_rust_fase": "tratamento",
+          "app_rust_rotas": ["/api/simular"],
+          "app_python": "Dashboard do Ativo; Sistema & Dinâmica (Secagem PSA)",
+          "curso": "slides/04a_estrutura.tex + 04b_acionamento.tex + 04c_tratamento.tex",
+          "criterio": "Práticas 4A/4B/4C registradas nas fichas e questões 7–8 corretas."
+        },
+        {
+          "id": "t1-m5",
+          "titulo": "Diagnóstico causal e prática integradora",
+          "resumo": "Da evidência ao mecanismo: casos cegos, cadeia de evidências, ficha de diagnóstico e rubrica.",
+          "livro": "Vol. II caps. 6 (resíduos de potência), 28–29 (catálogo e estudo de caso), 30",
+          "app_rust_aba": "treinamento",
+          "app_rust_fase": null,
+          "app_rust_rotas": ["/api/treinamento/caso", "/api/treinamento/avaliar"],
+          "app_python": "Arena de Treinamento (desafio cego)",
+          "curso": "slides/05_diagnostico.tex + 06_pratica.tex + 07a/07b_consolidacao.tex",
+          "criterio": "Avaliação individual com parecer aprovado na rubrica (≥ 70%)."
+        },
+        {
+          "id": "t1-m6",
+          "titulo": "Comparação de fabricantes e compatibilidade no header",
+          "resumo": "Arquiteturas documentadas de 12 fabricantes, filosofia 'X de Y', secadoras e vasos comuns ou por trem.",
+          "livro": "Catálogo catalogo/compressores_comerciais.json (fonte + data de consulta por item)",
+          "app_rust_aba": "frota",
+          "app_rust_fase": "frota",
+          "app_rust_rotas": ["/api/modelos-comerciais", "/api/frota/composicao"],
+          "app_python": "Supervisório de Frota (seleção no header)",
+          "curso": "slides/08_fabricantes.tex",
+          "criterio": "Prática de frota '2 de 3' aceita, '1 de 3' rejeitada e composição salva/recarregada."
+        }
+      ]
+    },
+    {
+      "id": "T2",
+      "nome": "Engenharia de Sistemas de Ar Comprimido",
+      "publico": "Projetistas e engenheiros de utilidades",
+      "carga_horas": 12,
+      "estado": "planejada",
+      "pre_requisitos": [],
+      "descricao": "Projeto guiado de um sistema completo com as seis fases do aplicativo: requisitos, frota, tratamento, layout, controle e exergia. Material de livro e aplicativo já disponível; módulos de curso dedicados em planejamento.",
+      "modulos": [
+        {
+          "id": "t2-m1",
+          "titulo": "Requisitos, demandas e normas",
+          "resumo": "Demanda e pico, pressão, qualidade (ISO 8573-1), PDP, perdas, margem e autonomia; o que cada norma rege.",
+          "livro": "Vol. II cap. 1; Vol. I cap. 9",
+          "app_rust_aba": "dashboard",
+          "app_rust_fase": "requisitos",
+          "app_rust_rotas": [],
+          "app_python": "Configurações & Física",
+          "curso": null,
+          "criterio": "Requisitos do caso proposto definidos e justificados no formulário da fase 1."
+        },
+        {
+          "id": "t2-m2",
+          "titulo": "Seleção comercial e compatibilidade",
+          "resumo": "Catálogo internacional, validação de interseção de pressão/setpoint, demanda × FAD, controle e proteções.",
+          "livro": "Vol. II caps. 2–3; catálogo compartilhado",
+          "app_rust_aba": "frota",
+          "app_rust_fase": "frota",
+          "app_rust_rotas": ["/api/modelos-comerciais", "/api/frota/composicao"],
+          "app_python": "Supervisório de Frota",
+          "curso": null,
+          "criterio": "Uma combinação compatível aceita e uma rejeitada, com justificativa das regras de validação."
+        },
+        {
+          "id": "t2-m3",
+          "titulo": "Termodinâmica dos dois estágios",
+          "resumo": "Potência politrópica, perda Vi, temperaturas de descarga, pressão intermediária e KPIs ISO 1217.",
+          "livro": "Vol. II caps. 5, 9, 11; Vol. I caps. 3–4",
+          "app_rust_aba": "dashboard",
+          "app_rust_fase": null,
+          "app_rust_rotas": ["/api/simular"],
+          "app_python": "Dashboard do Ativo",
+          "curso": null,
+          "criterio": "Previsão manual da tendência de SPC e T descarga ao variar setpoint, conferida no simulador."
+        },
+        {
+          "id": "t2-m4",
+          "titulo": "Tratamento de ar: intercooler, aftercooler, PSA, filtros e vasos",
+          "resumo": "ε-NTU e fouling, purga PSA, PDP, colmatagem, correção de capacidade por pressão e volume de reserva.",
+          "livro": "Vol. II caps. 10, 14–16",
+          "app_rust_aba": "sistema",
+          "app_rust_fase": "tratamento",
+          "app_rust_rotas": ["/api/psa/simular"],
+          "app_python": "Sistema & Dinâmica (Secagem PSA)",
+          "curso": null,
+          "criterio": "Secagem dimensionada para a FAD ativa com PDP alvo e aviso de cobertura entendido."
+        },
+        {
+          "id": "t2-m5",
+          "titulo": "Filosofia 'X de Y' e utilidades comuns ou por trem",
+          "resumo": "Instalada × ativa, reserva sem acumular horas, secadoras e vasos compartilhados ou dedicados por trem.",
+          "livro": "Vol. II caps. 15–16; Seção 26.6 (frota)",
+          "app_rust_aba": "frota",
+          "app_rust_fase": "frota",
+          "app_rust_rotas": ["/api/frota", "/api/frotas-salvas"],
+          "app_python": "Supervisório de Frota",
+          "curso": null,
+          "criterio": "Duas composições salvas com filosofias distintas e leitura correta de FAD instalada/ativa."
+        },
+        {
+          "id": "t2-m6",
+          "titulo": "Layout, utilidades e exportação",
+          "resumo": "Envelopes, posições, colisões, redes de água/ar/lubrificação e planta DXF; limites da representação.",
+          "livro": "Vol. II cap. 16; renders paramétricos (não réplicas OEM)",
+          "app_rust_aba": "layout",
+          "app_rust_fase": "layout",
+          "app_rust_rotas": ["/api/layout/dxf"],
+          "app_python": "—",
+          "curso": null,
+          "criterio": "Planta exportada em DXF com camadas de processo e utilidades conferidas."
+        },
+        {
+          "id": "t2-m7",
+          "titulo": "Controle, dinâmica do vaso e modulação",
+          "resumo": "VSD vs carga/alívio, dP/dt, limites ASME VIII, MPC e setpoint ótimo por PSO.",
+          "livro": "Vol. II caps. 13, 16, 24",
+          "app_rust_aba": "sistema",
+          "app_rust_fase": "controle",
+          "app_rust_rotas": ["/api/dinamica/simular", "/api/mpc/simular", "/api/pso/otimizar"],
+          "app_python": "Sistema & Dinâmica (Dinâmica Temporal); Diagnóstico & IA (MPC/PSO)",
+          "curso": null,
+          "criterio": "Transiente de pico de demanda simulado nos dois modos com leitura correta de PMTA e autonomia."
+        },
+        {
+          "id": "t2-m8",
+          "titulo": "Exergia, SPC e sustentabilidade",
+          "resumo": "Balanço exergético, exergia destruída, CO2 e consumo específico como critério de projeto.",
+          "livro": "Vol. II cap. 17 (Eqs. 17.3, 17.5)",
+          "app_rust_aba": "dashboard",
+          "app_rust_fase": null,
+          "app_rust_rotas": ["/api/simular"],
+          "app_python": "Dashboard do Ativo (balanço exergético)",
+          "curso": null,
+          "criterio": "Componentes de maior perda identificados no caso do aluno (otimização exergética: em planejamento)."
+        },
+        {
+          "id": "t2-m9",
+          "titulo": "Projeto guiado final",
+          "resumo": "Do requisito ao layout: composição validada, tratamento dimensionado, planta exportada e limites declarados.",
+          "livro": "Integração dos caps. 1–18",
+          "app_rust_aba": "layout",
+          "app_rust_fase": "layout",
+          "app_rust_rotas": ["/api/frota/composicao", "/api/layout/dxf"],
+          "app_python": "—",
+          "curso": null,
+          "criterio": "Entrega completa nas seis fases com premissas e limites declarados (relatório de projeto: em planejamento)."
+        }
+      ]
+    },
+    {
+      "id": "T3",
+      "nome": "Gêmeo Digital & Aprendizado de Máquina Aplicado",
+      "publico": "Engenheiros e estudantes de pós-graduação",
+      "carga_horas": 16,
+      "estado": "planejada",
+      "pre_requisitos": ["T2"],
+      "descricao": "Pipeline completo do Volume II: telemetria, EKF, VAE, PIML, MPC/PSO, detecção por resíduo mínimo e prognóstico de frota. Fundamentos estocásticos (probabilidade, gaussiana multivariada, estimação) estão em planejamento na coleção e são pré-requisitos formais desta trilha.",
+      "modulos": [
+        {
+          "id": "t3-m1",
+          "titulo": "Arquitetura do gêmeo digital e hierarquia de fidelidade",
+          "resumo": "Modelo físico reduzido, substituto PIML e alta fidelidade: quando usar cada nível (Subs. 23.9).",
+          "livro": "Vol. II caps. 17, 19–20, 23.9",
+          "app_rust_aba": "dashboard",
+          "app_rust_fase": "monitoramento",
+          "app_rust_rotas": [],
+          "app_python": "Diagnóstico & IA — Motores de IA",
+          "curso": null,
+          "criterio": "Escolha justificada de nível de fidelidade para três perguntas de engenharia distintas."
+        },
+        {
+          "id": "t3-m2",
+          "titulo": "Telemetria industrial e dados reais",
+          "resumo": "26+ tags ISA 18.2, importação offline CSV/JSON com aliases/unidades e alinhamento temporal.",
+          "livro": "Vol. II cap. 18 (Tabela 18.1)",
+          "app_rust_aba": "pi",
+          "app_rust_fase": null,
+          "app_rust_rotas": ["/api/pi/snapshot", "/api/pi/importar/analisar"],
+          "app_python": "Sistema & Dinâmica — Conector PI System",
+          "curso": null,
+          "criterio": "CSV de telemetria importado com EKF executado sobre observações reais e 422 entendido para canal ausente."
+        },
+        {
+          "id": "t3-m3",
+          "titulo": "EKF: estimação de estado e de parâmetro",
+          "resumo": "Ciclo predição-correção, Jacobianos numéricos, forma de Joseph, teste NIS χ² e estado aumentado para K.",
+          "livro": "Vol. II caps. 20–21, 28 (Eqs. 21.2–21.8, 28.1–28.2)",
+          "app_rust_aba": "diagnostico",
+          "app_rust_fase": null,
+          "app_rust_rotas": ["/api/ekf/simular"],
+          "app_python": "Diagnóstico & IA — EKF & EKF Aumentado",
+          "curso": null,
+          "criterio": "NIS interpretado como auditoria do filtro em dois cenários com ruídos distintos."
+        },
+        {
+          "id": "t3-m4",
+          "titulo": "VAE: detecção de anomalia",
+          "resumo": "Gargalo probabilístico, ELBO, erro de reconstrução como sensor virtual e limiar média + 3σ.",
+          "livro": "Vol. II cap. 22",
+          "app_rust_aba": "diagnostico",
+          "app_rust_fase": null,
+          "app_rust_rotas": [],
+          "app_python": "Diagnóstico & IA — VAE (EHI: só Python)",
+          "curso": null,
+          "criterio": "Limiar calibrado em dados saudáveis e gatilho disparado em cenário de falha."
+        },
+        {
+          "id": "t3-m5",
+          "titulo": "PIML e problema inverso",
+          "resumo": "Perda física + dados com λ balanceado, identificação de K e normalização de resíduo.",
+          "livro": "Vol. II cap. 23 (Eqs. 23.1–23.5)",
+          "app_rust_aba": "diagnostico",
+          "app_rust_fase": null,
+          "app_rust_rotas": [],
+          "app_python": "Diagnóstico & IA — PIML",
+          "curso": null,
+          "criterio": "K identificado em δ/L observável e não identificado em δ/L de comissionamento, com explicação."
+        },
+        {
+          "id": "t3-m6",
+          "titulo": "MPC e PSO",
+          "resumo": "Horizonte deslizante com restrições e otimização estocástica de setpoint com penalidade de autonomia.",
+          "livro": "Vol. II cap. 24 (Eqs. 24.1–24.4)",
+          "app_rust_aba": "sistema",
+          "app_rust_fase": "controle",
+          "app_rust_rotas": ["/api/mpc/simular", "/api/pso/otimizar"],
+          "app_python": "Diagnóstico & IA — MPC/PSO",
+          "curso": null,
+          "criterio": "Comparação MPC vs VSD simples em evento de pico documentada."
+        },
+        {
+          "id": "t3-m7",
+          "titulo": "Catálogo de falhas, classificador e laboratório",
+          "resumo": "Resíduo mínimo ponderado (Eq. 29.2), contribuições por tag, injeção real de mecanismos e limites de discriminação.",
+          "livro": "Vol. II caps. 28–29 (Tabela 28.2)",
+          "app_rust_aba": "treinamento",
+          "app_rust_fase": null,
+          "app_rust_rotas": ["/api/diagnostico/classificar", "/api/diagnostico/laboratorio", "/api/treinamento/catalogo"],
+          "app_python": "Diagnóstico & IA — Laboratório de Falhas",
+          "curso": null,
+          "criterio": "Laboratório com injeção, ranking e divergência classificador×injeção interpretada como auditoria."
+        },
+        {
+          "id": "t3-m8",
+          "titulo": "Fadiga, RUL e supervisão de frota",
+          "resumo": "Palmgren-Miner, Basquin, RUL com IC 95%, HI composto e priorização por urgência.",
+          "livro": "Vol. II caps. 19, 26 (Eqs. 19.6–19.10, 26.4)",
+          "app_rust_aba": "frota",
+          "app_rust_fase": null,
+          "app_rust_rotas": ["/api/frota"],
+          "app_python": "Supervisório de Frota",
+          "curso": null,
+          "criterio": "RUL projetado a partir de histórico com IC 95% e priorização explicada."
+        },
+        {
+          "id": "t3-m9",
+          "titulo": "Projeto final: dataset e validação do classificador",
+          "resumo": "Dataset multi-mecanismo com filtro de observabilidade, treino/validação e relatório de detecção honesto.",
+          "livro": "Vol. II cap. 29 (Eq. 29.2)",
+          "app_rust_aba": "diagnostico",
+          "app_rust_fase": null,
+          "app_rust_rotas": [],
+          "app_python": "treinamento_falhas.gerar_dataset_multi_mecanismo() (fluxo de UI: em planejamento)",
+          "curso": null,
+          "criterio": "Relatório final com rótulo, hipóteses discrimináveis pelas tags e limites declarados."
+        }
+      ]
+    }
+  ]
+}

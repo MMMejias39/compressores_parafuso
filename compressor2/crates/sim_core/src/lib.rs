@@ -13,6 +13,7 @@
 //! - [`pi_telemetry`] — telemetria PI System e tags industriais
 //! - [`frota`] — supervisório de frota offshore e RUL
 //! - [`treinamento`] — diagnóstico e arena de treinamento de falhas
+//! - [`curriculo`] — currículo de aprendizagem compartilhado (trilhas T1/T2/T3)
 
 pub mod constantes;
 pub mod nucleo;
@@ -30,6 +31,7 @@ pub mod frota;
 pub mod modelos_comerciais;
 pub mod treinamento;
 pub mod trilha_didatica;
+pub mod curriculo;
 pub mod calib_lm;
 
 // Re-exportações de conveniência
@@ -59,4 +61,5 @@ pub use treinamento::{
     classificar_falha_snapshot, gerar_caso_cego, simular_laboratorio, CasoCego, ContribuicaoResiduo,
     HipoteseDiagnostico, MecanismoFalha, ResultadoLaboratorio,
 };
+pub use curriculo::{obter_curriculo, Curriculo, ModuloCurriculo, Trilha};
 

@@ -85,6 +85,7 @@ async fn main() {
         .route("/api/trilha/modulos/:id", get(trilha_modulo_handler))
         .route("/api/trilha/modulos/:id/avaliar", post(trilha_avaliar_handler))
         .route("/api/trilha/progresso", post(trilha_progresso_handler))
+        .route("/api/curriculo", get(curriculo_handler))
         .nest_service("/renders", ServeDir::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../figuras_blender/compressores")))
         .nest_service("/vendor", ServeDir::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets")))
         .layer(cors)
@@ -771,6 +772,10 @@ async fn trilha_progresso_handler(Json(req): Json<TrilhaProgressoReq>) -> Json<t
     Json(trilha_didatica::progresso_geral(&req.respostas_por_modulo))
 }
 
+async fn curriculo_handler() -> Json<sim_core::curriculo::Curriculo> {
+    Json(sim_core::curriculo::obter_curriculo().clone())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -794,6 +799,7 @@ mod tests {
             .route("/api/trilha/modulos/:id", get(trilha_modulo_handler))
             .route("/api/trilha/modulos/:id/avaliar", post(trilha_avaliar_handler))
             .route("/api/trilha/progresso", post(trilha_progresso_handler))
+            .route("/api/curriculo", get(curriculo_handler))
             .nest_service("/renders", ServeDir::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../figuras_blender/compressores")))
             .nest_service("/vendor", ServeDir::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets")))
             .with_state(state)
@@ -1083,6 +1089,17 @@ mod tests {
         let prog = res.json::<trilha_didatica::ProgressoTrilha>();
         assert_eq!(prog.total_modulos, 5);
         assert_eq!(prog.concluidos, 0);
+    }
+
+    #[tokio::test]
+    async fn test_curriculo_retorna_tres_trilhas() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server.get("/api/curriculo").await;
+        res.assert_status_ok();
+        let json = res.json::<serde_json::Value>();
+        assert_eq!(json["trilhas"].as_array().unwrap().len(), 3);
+        assert_eq!(json["trilhas"][0]["id"], "T1");
+        assert_eq!(json["trilhas"][2]["modulos"].as_array().unwrap().len(), 9);
     }
 }
 
@@ -1580,6 +1597,8 @@ async fn index_handler() -> Html<&'static str> {
                 <p class="text-xs text-slate-400 mt-1">Simulação Física Gray-Box · Telemetria OSIsoft PI · Diagnóstico Preditivo · <b>API 619 · ISO 1217 · ISO 8573-1 · ASME VIII</b></p>
             </div>
             <div class="flex flex-col items-end gap-2 text-xs font-mono">
+                <!-- Modo Aula -->
+                <button onclick="alternarPainelAula()" id="btn-aula" class="bg-slate-800/90 rounded-lg px-2.5 py-1 border border-slate-700 text-slate-200 hover:text-white hover:border-slate-500 transition font-bold">🎓 Modo Aula</button>
                 <!-- Seletor de Tema -->
                 <div class="flex items-center bg-slate-800/90 rounded-lg p-1 border border-slate-700 text-xs">
                     <button onclick="setTheme('light')" id="btn-theme-light" class="theme-btn px-2.5 py-1 rounded font-medium text-slate-400 hover:text-white transition flex items-center gap-1">
@@ -2803,6 +2822,20 @@ async fn index_handler() -> Html<&'static str> {
         </section>
 
     </main>
+
+    <!-- PAINEL MODO AULA -->
+    <aside id="painel-aula" class="hidden fixed top-0 right-0 h-full overflow-y-auto bg-slate-900/95 border-l border-slate-700 shadow-2xl p-4 space-y-4" style="width:340px;max-width:90vw;z-index:60;">
+        <div class="flex justify-between items-center">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2"><span>🎓</span> Modo Aula — Trilhas</h3>
+            <button onclick="alternarPainelAula()" class="text-slate-400 hover:text-white text-lg leading-none px-1" title="Fechar painel">✕</button>
+        </div>
+        <div id="aula-trilhas-botoes" class="space-y-2 text-xs"></div>
+        <div class="text-xs">
+            <div id="aula-progresso-texto" class="text-slate-400 mb-1">—</div>
+            <div class="progress-bar-outer"><div id="aula-progresso-barra" class="progress-bar-inner bg-emerald-500" style="width:0%;"></div></div>
+        </div>
+        <div id="aula-modulos-lista" class="space-y-3 text-xs pb-8"></div>
+    </aside>
 
     <!-- SCRIPTS CLIENT-SIDE -->
     <script>
@@ -5866,6 +5899,138 @@ async fn index_handler() -> Html<&'static str> {
                     </div>
                 `;
             }).join('');
+        }
+
+        // ── MODO AULA (Currículo) ───────────────────────────────────────────
+        let curriculoCache = null;
+        let aulaTrilhaAtual = localStorage.getItem('aula_trilha') || '';
+        let aulaConcluidas = {};
+        try {
+            const salvas = JSON.parse(localStorage.getItem('aula_concluidas') || '{}');
+            aulaConcluidas = (salvas && typeof salvas === 'object') ? salvas : {};
+        } catch (erro) {
+            aulaConcluidas = {};
+        }
+
+        async function carregarCurriculo() {
+            if (curriculoCache) return curriculoCache;
+            const r = await fetch('/api/curriculo');
+            curriculoCache = await r.json();
+            const ids = curriculoCache.trilhas.map(t => t.id);
+            if (ids.indexOf(aulaTrilhaAtual) === -1) {
+                aulaTrilhaAtual = ids.length ? ids[0] : '';
+                localStorage.setItem('aula_trilha', aulaTrilhaAtual);
+            }
+            return curriculoCache;
+        }
+
+        async function alternarPainelAula() {
+            const painel = document.getElementById('painel-aula');
+            painel.classList.toggle('hidden');
+            if (!painel.classList.contains('hidden')) {
+                await carregarCurriculo();
+                renderizarPainelAula();
+            }
+        }
+
+        function selecionarTrilhaAula(id) {
+            aulaTrilhaAtual = id;
+            localStorage.setItem('aula_trilha', id);
+            renderizarPainelAula();
+        }
+
+        function atualizarProgressoAula() {
+            if (!curriculoCache) return;
+            const trilha = curriculoCache.trilhas.find(t => t.id === aulaTrilhaAtual);
+            if (!trilha) return;
+            const total = trilha.modulos.length;
+            const concluidos = trilha.modulos.filter(m => aulaConcluidas[m.id]).length;
+            document.getElementById('aula-progresso-texto').innerText = concluidos + '/' + total + ' módulos concluídos — ' + trilha.nome;
+            document.getElementById('aula-progresso-barra').style.width = (total ? Math.round(100 * concluidos / total) : 0) + '%';
+        }
+
+        function renderizarPainelAula() {
+            if (!curriculoCache) return;
+            const contTrilhas = document.getElementById('aula-trilhas-botoes');
+            contTrilhas.innerHTML = '';
+            curriculoCache.trilhas.forEach(t => {
+                const ativa = t.id === aulaTrilhaAtual;
+                const corChip = t.estado === 'ativa' ? 'bg-emerald-800 text-emerald-100' : 'bg-amber-800 text-amber-100';
+                const btn = document.createElement('button');
+                btn.className = 'block w-full text-left p-2.5 rounded-lg border ' + (ativa ? 'border-emerald-500 bg-slate-800/90' : 'border-slate-700 bg-slate-800/60') + ' hover:border-slate-500 transition';
+                btn.onclick = function() { selecionarTrilhaAula(t.id); };
+                btn.innerHTML = '<div class="flex justify-between items-center gap-2">'
+                    + '<span class="font-bold text-slate-200">' + t.id + ' · ' + t.nome + '</span>'
+                    + '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ' + corChip + '">' + t.estado + '</span>'
+                    + '</div>'
+                    + '<div class="text-[11px] text-slate-400 mt-1">' + t.publico + ' · ' + t.carga_horas + 'h · ' + t.modulos.length + ' módulos</div>';
+                contTrilhas.appendChild(btn);
+            });
+
+            const trilha = curriculoCache.trilhas.find(t => t.id === aulaTrilhaAtual);
+            const cont = document.getElementById('aula-modulos-lista');
+            cont.innerHTML = '';
+            if (!trilha) return;
+            trilha.modulos.forEach(m => {
+                const concluido = !!aulaConcluidas[m.id];
+                const planejado = !m.curso;
+                const corChip = planejado ? 'bg-amber-800 text-amber-100' : 'bg-emerald-800 text-emerald-100';
+                const chipEstado = planejado ? 'planejada' : 'ativa';
+
+                let refs = '<div class="text-[11px] text-slate-400 mt-1">Livro: ' + m.livro + '</div>';
+                refs += '<div class="text-[11px] text-slate-400">App Python: ' + m.app_python + '</div>';
+                if (m.curso) refs += '<div class="text-[11px] text-slate-400">Curso: ' + m.curso + '</div>';
+                if (m.app_rust_rotas && m.app_rust_rotas.length) {
+                    refs += '<div class="text-[11px] text-slate-500 mt-1">Rotas: ' + m.app_rust_rotas.join(', ') + '</div>';
+                }
+
+                const btnAbrir = m.app_rust_aba
+                    ? '<button onclick="abrirModuloNoApp(\'' + m.id + '\')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2 py-1 rounded font-bold text-[11px] shadow">Abrir no app</button>'
+                    : '';
+
+                const card = document.createElement('div');
+                card.id = 'aula-card-' + m.id;
+                card.className = 'p-3 rounded-lg border border-slate-700 bg-slate-800/60' + (concluido ? ' opacity-60' : '');
+                card.innerHTML = '<div class="flex justify-between items-start gap-2">'
+                    + '<h4 class="text-sm font-bold text-slate-200">' + m.titulo + '</h4>'
+                    + '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ' + corChip + '">' + chipEstado + '</span>'
+                    + '</div>'
+                    + '<p class="text-slate-300 mt-1">' + m.resumo + '</p>'
+                    + refs
+                    + '<div class="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-700">'
+                    + '<label class="flex items-center gap-1.5 text-slate-300 cursor-pointer hover:text-white">'
+                    + '<input type="checkbox" ' + (concluido ? 'checked ' : '') + 'onchange="alternarModuloConcluido(\'' + m.id + '\', this)" class="accent-emerald-500"> Concluído'
+                    + '</label>'
+                    + btnAbrir
+                    + '</div>'
+                    + '<div class="text-[11px] text-slate-500 mt-1.5">Critério: ' + m.criterio + '</div>';
+                cont.appendChild(card);
+            });
+            atualizarProgressoAula();
+        }
+
+        function alternarModuloConcluido(id, checkbox) {
+            if (checkbox.checked) {
+                aulaConcluidas[id] = true;
+            } else {
+                delete aulaConcluidas[id];
+            }
+            localStorage.setItem('aula_concluidas', JSON.stringify(aulaConcluidas));
+            const cartao = document.getElementById('aula-card-' + id);
+            if (cartao) cartao.classList.toggle('opacity-60', checkbox.checked);
+            atualizarProgressoAula();
+        }
+
+        function abrirModuloNoApp(id) {
+            if (!curriculoCache) return;
+            let modulo = null;
+            curriculoCache.trilhas.forEach(t => {
+                const achado = t.modulos.find(m => m.id === id);
+                if (achado) modulo = achado;
+            });
+            if (!modulo) return;
+            if (modulo.app_rust_aba) setTab(modulo.app_rust_aba);
+            if (modulo.app_rust_fase) irParaFase(modulo.app_rust_fase);
         }
 
         // Relógio e Inicialização
