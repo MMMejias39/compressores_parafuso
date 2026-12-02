@@ -1,7 +1,7 @@
 # AGENTS.md — instruções para agentes de IA neste repositório
 
-> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
-> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+> **Revisão documental (02/12/2026):** documento sincronizado com BKA-12; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-12).
 
 *(Qualquer agente — Kimi Code, Qwen Code, Codex, GLM, DeepSeek, Sabiá ou
 outro — começa por aqui. Documento em PT-BR, que é o idioma do projeto.)*

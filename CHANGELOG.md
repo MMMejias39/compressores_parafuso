@@ -1,13 +1,22 @@
 # Histórico de versões e correções
 
-> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
-> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+> **Revisão documental (02/12/2026):** documento sincronizado com BKA-12; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-12).
 
 Este arquivo registra o que foi entregue, a verificação correspondente e o commit de cada bloco. Os backlogs contêm apenas trabalho aberto; `CONTEXTO.md` e `CONTEXTO_app.md` preservam o histórico cronológico detalhado.
 
 A versão global do repositório está em `VERSION` e segue SemVer (`vX.Y.Z`). Durante o desenvolvimento, as entregas entram em **Não lançado**. No fechamento de um marco verificado, versão, changelog, manifestos Cargo e tag são alinhados no mesmo commit, mediante autorização do autor.
 
 ## Não lançado
+
+### BKA-12 — Sincronização de estado e documentação do aplicativo
+
+- **Origem:** retomada de 02/12/2026, após o BKA-11, a pedido do autor: fechar as divergências documentais e, em seguida, atualizar a documentação do aplicativo.
+- **Divergências fechadas:** (i) os blocos BKA-08 a BKA-11 não constavam em `CONTEXTO.md`/`CONTEXTO_app.md`, que terminavam em 21/11; (ii) contagens congeladas — Volume 0 de 36 para **37 equações**; Volume I de 87 para **94 páginas**; Volume II de 227 para **232 páginas**, de 228 para **236 equações** (233 no corpo + 3 no apêndice) e de 36 para **37 figuras**; (iii) o `dicas_ollama.md` ainda dava os itens 2 e 4 como pendentes, embora o BKA-10 os tivesse entregado em 22/11; (iv) o `melhorias_gemini.md` dizia que o UKF "não é mencionado", contradizendo o próprio cabeçalho; (v) a documentação do app não citava `fadiga.py` nem `trilha_didatica.py` e descrevia o Modo Treinamento com 2 sub-abas, quando ele tem 3; (vi) o docstring de `cenarios_falha.py` dizia 56 mecanismos, mas a Tabela 28.2 tem 59 (49 restantes, não 46).
+- **Contextos:** `CONTEXTO.md` recebeu a entrada de BKA-09/BKA-10/BKA-11 no livro e no treinamento (22/11/2026); `CONTEXTO_app.md` recebeu BKA-08 (Modo Aula) e BKA-11 (exergia nos dois apps), além desta sessão. Nenhuma entrada histórica foi reescrita.
+- **Documentação do aplicativo:** `aplicativo/README.md` ganhou `fadiga.py` e `trilha_didatica.py` na estrutura e a descrição das 3 sub-abas do Modo Treinamento; `GUIA_CODIGO.md` ganhou as seções de `fadiga.py` (Miner/Basquin + GP, Eqs. 19.6–19.10), `trilha_didatica.py` (módulos, quizzes e progresso) e `cenarios_falha.py`, e a seção de frota passou a citar o RUL por fadiga; `IMPLEMENTACAO.md` e `MANUTENCAO.md` foram sincronizados. O docstring de `cenarios_falha.py` foi corrigido de 56 para **59 mecanismos** (49 restantes), alinhado à Tabela 28.2. `README.md`, `AGENTS.md`, `CONTEXTO_kimi.md`, `SISTEMA_MULTI_MODELOS.md`, `dicas_ollama.md` e `melhorias_gemini.md` receberam as contagens e os status corrigidos.
+- **Verificação:** contagens medidas na fonte — `pdfinfo` com 42/94/232/352 páginas, 37 labels `eq:v0`, 236 labels `eq:s` (233 no corpo + 3 no apêndice) e 37 labels `fig:`; `venv/bin/pytest tests/ -q` com **130 passed**; `AppTest` com o Modo Treinamento ativo sem exceções (21 abas, 6 subcabeçalhos incluindo a Arena); as 5 abas abertas no Chrome headless via CDP com **0 exceções e 0 erros de console**; `git diff --check` sem erros. Nenhum arquivo `.tex`, teste ou lógica de simulação foi alterado; a única mudança em código foi o docstring de `cenarios_falha.py`.
+- **Commit:** este bloco, com a mensagem `docs: sincroniza estado e documentação do aplicativo`.
 
 ### BKA-11 — Cascata de exergia por componente no livro e nos dois aplicativos
 

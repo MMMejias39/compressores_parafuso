@@ -1,7 +1,7 @@
 # Simulador de Sistema de Ar Comprimido — Compressor de Parafuso
 
-> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
-> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+> **Revisão documental (02/12/2026):** documento sincronizado com BKA-12; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-12).
 
 Aplicativo web (Streamlit) que simula o trem completo de ar comprimido offshore
 descrito no livro **"Gêmeo Digital de Sistemas de Compressão Offshore"**
@@ -17,6 +17,10 @@ O supervisório também seleciona modelos do catálogo compartilhado com o app R
 **22 compressores de 12 fabricantes**, com país de origem, fontes, dimensões e
 validação preliminar de compatibilidade no mesmo header. A seleção ajusta
 identificação, pressão e FAD; não infere a geometria específica dos airends.
+
+O **Modo Treinamento**, ativado pela barra lateral, abre três sub-abas:
+desafio cego em quatro níveis de dificuldade, biblioteca técnica de mecanismos
+e trilha didática de anatomia e diagnóstico (módulos com quiz e progresso).
 
 ## Instalação
 
@@ -108,7 +112,9 @@ aplicativo/
 │   ├── exergia.py          # cascata de exergia por componente (Eqs. 17.7–17.10), η_ex e İ
 │   ├── pi_telemetry.py     # telemetria OSIsoft PI, 26+ tags industriais (Tabela 18.1)
 │   ├── treinamento_falhas.py # classificador m̂_falha (Eq. 29.2), arena de treinamento operacional
-│   ├── frota_supervisorio.py # supervisório de frota offshore (N_frota), HI composto e RUL bayesiano
+│   ├── trilha_didatica.py  # trilha de anatomia e diagnóstico: módulos, quizzes e progresso
+│   ├── frota_supervisorio.py # supervisório de frota offshore (N_frota), HI composto e RUL
+│   ├── fadiga.py           # fadiga do dente (Miner/Basquin, Eqs. 19.6–19.10), RUL por GP e EHI
 │   ├── modelos_comerciais.py # catálogo internacional e compatibilidade de frota mista no header
 │   ├── ekf.py              # Filtro de Kalman Estendido (+ estado aumentado, Cap. 28.1)
 │   ├── vae.py              # Autoencoder Variacional (detecção de anomalia)

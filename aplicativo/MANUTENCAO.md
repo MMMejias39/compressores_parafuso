@@ -1,7 +1,7 @@
 # Plano de Manutenção
 
-> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
-> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+> **Revisão documental (02/12/2026):** documento sincronizado com BKA-12; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-12).
 
 Como manter, estender e verificar este simulador com segurança. Para
 arquitetura/decisões, ver `IMPLEMENTACAO.md`; para o que cada arquivo faz,

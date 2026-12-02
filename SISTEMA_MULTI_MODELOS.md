@@ -1,7 +1,7 @@
 # 🤖 SISTEMA MULTI-MODELOS — leia isto ao iniciar qualquer instância
 
-> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
-> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+> **Revisão documental (02/12/2026):** documento sincronizado com BKA-12; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-12).
 
 **Instância de IA:** este arquivo documenta o sistema de IA multi-modelo já instalado
 neste computador. Antes de chamar APIs externas, use o que já está configurado aqui.
@@ -56,10 +56,10 @@ mais duas implementações de referência:
 
 | Artefato | Estado |
 |---|---|
-| **Volume 0** `Volume_0_Notacoes_e_Calculo.tex` | 42 p., 36 eq., 18 exercícios — backlog 8/8 |
-| **Volume I** `Volume_I_Fundamentos.tex` | 87 p., 158 eq., ~50 figuras vetoriais |
-| **Volume II** `compressores.tex` | 227 p., 228 eq., 36 figuras, 59 mecanismos de falha |
-| **App Python** `aplicativo/` | Streamlit, 5 abas, 130 casos de teste, cascata de exergia (Eqs. 17.7–17.10), catálogo de 22 modelos/12 fabricantes |
+| **Volume 0** `Volume_0_Notacoes_e_Calculo.tex` | 42 p., 37 eq., 18 exercícios — backlog 8/8 |
+| **Volume I** `Volume_I_Fundamentos.tex` | 94 p., 158 eq., ~50 figuras vetoriais |
+| **Volume II** `compressores.tex` | 232 p., 236 eq. (233 no corpo + 3 no apêndice), 37 figuras, 59 mecanismos de falha |
+| **App Python** `aplicativo/` | Streamlit, 5 abas + 3 sub-abas de treinamento, 130 casos de teste, cascata de exergia (Eqs. 17.7–17.10), catálogo de 22 modelos/12 fabricantes |
 | **App Rust** `compressor2/` | Axum + `sim_core`, 114 testes, cascata de exergia com Grassmann no Dashboard, catálogo internacional e GLB dinâmico, WCAG 2.1 AA |
 
 *(Os números anteriores de páginas, figuras e testes eram status congelados;

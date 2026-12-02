@@ -4918,3 +4918,45 @@ A pedido do autor, a renderização Blender produzida pelo BKA-04 passou a ser u
 O módulo `treinamento/slides/08_fabricantes.tex` recebeu um slide de leitura visual, agora na posição 94/113. `treinamento.md` registra a origem própria e os limites. No cronograma do terceiro encontro, a inspeção revelou colisão da tabela com o rodapé; `\arraystretch` foi ajustado até eliminar o overfull vertical.
 
 **Verificação editorial.** Volume II compilado 3×: 227 páginas, 36 overfulls no baseline, zero erros/referências indefinidas/labels duplicados. Edição Completa regenerada por `scripts/gerar_edicao_completa.py` e compilada 3×: 346 páginas, 38 overfulls no baseline. Apresentação compilada 3×: 113 slides, zero overfull hbox/vbox. A página da Figura 6.2 foi inspecionada no avulso e na edição combinada, e o novo slide e o cronograma foram inspecionados na apresentação. **Commit deste bloco: `feat: integra frota internacional à visualização 3D realista`.**
+
+
+## Blocos BKA-09, BKA-10 e BKA-11 no livro e no treinamento (22/11/2026)
+
+Três blocos fecharam a frente editorial de 22/11/2026. O **BKA-09** dividiu o
+módulo 07 da apresentação em `07a_consolidacao.tex` (revisão, oficina comercial
+e clínica preditiva) e `07b_consolidacao.tex` (prática avançada, avaliação,
+gabaritos e encerramento), porque `08_fabricantes.tex` era incluído por
+`\input` aninhado dentro do 07 e ficava invisível ao mestre. O deck passou a
+declarar os 12 módulos na ordem da agenda (`07a` → `08_fabricantes` → `07b`) e
+`treinamento.md` foi atualizado.
+
+O **BKA-10** acrescentou a Subseção 1.4 "Pré-Requisitos e Mapa de Leitura", com
+a Tabela 1.1 de pré-requisitos por parte nos Volumes 0 e I e a nota sobre a
+lacuna de fundamentos probabilísticos; o parágrafo "Leitura prévia" entrou nos
+Capítulos 19–24, após os Símbolos e antes dos Objetivos de Aprendizagem. No fim
+do volume, o "Glossário de Notação" reuniu 13 colisões reais de símbolo entre
+domínios (α, β, δ, ε, θ, μ, ρ, σ, τ, φ, k, f e a família λ/Λ/ℓ) e a resolução
+adotada em cada caso. Não houve equação nova.
+
+O **BKA-11** implementou a cascata de exergia por componente: nova Subseção 17.6,
+com as Equações 17.7 (ψ do ar úmido por kg de ar seco), 17.8 (exergia de fluxo
+no nó), 17.9 (destruição por componente) e 17.10 (identidade telescópica
+Σİ = Ẇ_el − Ė_G); a Tabela 17.2 traz o balanço dos oito componentes e a fonte
+física dominante de cada destruição. A equação em caixa da Diretriz foi
+renumerada de 17.7 para 17.11, com labels e `\eqref` reencadeados. As três
+simplificações estão declaradas no texto: exergia química da umidade
+negligenciada, calor rejeitado à água contado como destruído e purga/condensado
+como perda do componente.
+
+**Verificação.** BKA-09: apresentação compilada 3× — 113 páginas, 0 erros, 0
+overfull, ordem do `.toc` idêntica à anterior com "Comparação de fabricantes" na
+p. 91; páginas 1 e 91 inspecionadas com `pdftoppm`. BKA-10: Volume II compilado
+3× — 230 páginas, 0 erros/referências indefinidas/labels duplicados, baseline de
+36 overfulls (máx. 2,01 pt); Tabela 1.1, "Leitura prévia" dos Caps. 19/21 e as
+duas páginas do glossário inspecionadas; Edição Completa regenerada e compilada
+3× — 350 páginas, 38 overfulls, "Glossário de Notação" no outline conferido com
+`mutool`. BKA-11: Volume II compilado 3× — 232 páginas, mesmos 36 overfulls,
+páginas 116–118 inspecionadas; Edição Completa com 352 páginas e 38 overfulls,
+subseção presente no outline; varreduras de aspas (24/24) e de hardcode de
+equação (18/18) sem regressão. **Commits:** `10104e2` (BKA-09 e BKA-10) e
+`73ae3a2` (BKA-11 no livro); a parte de código do BKA-11 está em `e5386a3`.

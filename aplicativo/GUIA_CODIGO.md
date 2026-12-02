@@ -1,7 +1,7 @@
 # Guia do Código — Módulo por Módulo
 
-> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
-> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+> **Revisão documental (02/12/2026):** documento sincronizado com BKA-12; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-12).
 
 Explicação do que cada arquivo faz e como se encaixa no todo, na ordem em
 que um leitor novo deveria percorrê-los (dependências antes de quem depende
@@ -319,6 +319,22 @@ Implementa o ecossistema de dados industriais no padrão OSIsoft PI System para 
 - `gerar_serie_temporal_pi(...)`: sintetizador dinâmico de séries temporais com flutuações ambientais (T_amb diurna/noturna), injeção controlada de falhas (degrau, rampa, senoidal) e ruído de instrumentação.
 - `exportar_pi_csv(df)` e `carregar_telemetria_arquivo(arquivo)`: conectores diretos para exportação/importação de logs de telemetria compatíveis com PI Vision e PI Web API.
 
+## `compressor_sim/cenarios_falha.py` — 10 Cenários de Falha Isolada
+
+Cruza o catálogo de 59 mecanismos da Tabela 28.2 com os parâmetros
+`ASSUMIDO` já existentes: apenas **dez** têm hoje um único parâmetro que os
+represente fielmente. Os 49 restantes exigiriam física ainda não modelada
+(espectro de vibração, correntes por fase, circuito de óleo) — é escopo
+declarado, não limitação escondida.
+- `CATALOGO_CENARIOS`: cada cenário indica o parâmetro, o `valor_severo`, o
+  KPI comparado e a direção em que a condição piora.
+- `rodar_cenario(params_base, cenario, severidade)`: roda a cascata saudável
+  e a severa e classifica o desvio do KPI em OK / ALERTA (>10%) / CRÍTICO
+  (>25%) — limiares ASSUMIDO, iguais para todos os cenários.
+- `rodar_todos_cenarios(...)`: varre o catálogo inteiro para o painel.
+- Não roda EKF/VAE/PIML sobre o cenário: mostra a física, não testa se o
+  algoritmo de detecção do livro capturaria o mecanismo.
+
 ## `compressor_sim/treinamento_falhas.py` — Arena Operacional & Classificador m̂_falha
 
 Módulo central para capacitação operacional e diagnóstico de causa-raiz.
@@ -328,13 +344,45 @@ Módulo central para capacitação operacional e diagnóstico de causa-raiz.
   calculando ranking de probabilidades (softmax) e decomposição de importância tipo SHAP por tag (Eq. 25.4).
 - `gerar_caso_treinamento(dificuldade)` e `avaliar_diagnostico_usuario(...)`: motor da Arena de Treinamento Cego com 4 níveis de dificuldade, cálculo de pontuação (0 a 100 pts) em 4 eixos (Subsistema, Causa-Raiz, Severidade, Ação Prescritiva) e emissão de parecer técnico citando normas (API 619, ISO 1217, ISO 8573-1, ASME VIII).
 
-## `compressor_sim/frota_supervisorio.py` — Supervisão de Frota e RUL Bayesiano
+## `compressor_sim/trilha_didatica.py` — Trilha de Anatomia & Diagnóstico
+
+Conteúdo educativo e quizzes de múltipla escolha para operadores e técnicos.
+Não simula física nova: a parte prática reusa `cenarios_falha.py` e
+`treinamento_falhas.py`.
+- `PerguntaQuiz` e `ModuloDidatico`: pergunta com opções, resposta correta e
+  explicação; módulo com tópico (`anatomia`, `diagnostico`, `operacao`), conteúdo
+  e quiz.
+- `TRILHA_ANATOMIA_DIAGNOSTICO`: catálogo ordenado dos módulos exibidos na UI.
+- `listar_modulos(topico)`, `obter_modulo(modulo_id)`, `avaliar_respostas(...)`
+  e `progresso_geral(...)`: filtro por tópico, acesso por ID, correção com
+  explicações e progresso agregado.
+- Consumido pela terceira sub-aba do Modo Treinamento; as respostas ficam em
+  `st.session_state["trilha_respostas"]`, sem persistência em disco.
+
+## `compressor_sim/frota_supervisorio.py` — Supervisão de Frota, HI e RUL
 
 Implementa a arquitetura de supervisão contínua da frota offshore descrita na Seção 26.6 do livro.
 - `MaquinaFrota` e `criar_frota_padrao_offshore(n_maquinas=4)`: gerencia o estado persistente de N compressores operando em paralelo no FPSO.
 - `calcular_health_index_composto(residuos)`: implementa a Equação 26.4 do livro com penalidades ponderadas e saturações bilaterais (evitando compensação artificial entre indicadores degradados e saudáveis).
-- `projetar_rul_probabilistico(historico_folga)`: calcula a Vida Útil Remanescente com intervalo de confiança de 95% via regressão estocástica (Eq. 19.10 / Eq. 29.1).
-- `executar_ciclo_supervisorio_frota(...)`: executa o laço de varredura $t_k$, audita a consistência estatística do EKF via $NIS \sim \chi^2_7$ (Eq. 21.7) e ordena as máquinas por urgência de intervenção (*Alarme ativo primeiro, depois menor HI*).
+- `executar_ciclo_supervisorio_frota(...)`: executa o laço de varredura $t_k$, audita a consistência estatística do EKF via $NIS \sim \chi^2_7$ (Eq. 21.7) e ordena as máquinas por urgência de intervenção (*Alarme ativo primeiro, depois menor HI*). O dano, o RUL e o EHI vêm de `fadiga.py` (Miner + GP); o supervisório não mantém mais uma regressão linear própria de RUL.
+
+## `compressor_sim/fadiga.py` — Fadiga do Dente, RUL por Miner + GP e EHI
+
+Substitui o RUL probabilístico anterior (regressão linear da folga estimada
+pelo EKF) pelo modelo do Cap. 19, Eqs. 19.6–19.10.
+- `parametros_basquin()`: constantes $C$ e $b_f$ da curva S-N (ASSUMIDAS em
+  `constantes.py`, com dois pontos de referência documentados).
+- `dano_incremental(sigma_b_mpa, rpm, dt_dias)`: dano de Palmgren-Miner por
+  ciclo diário de tensão, com o número de ciclos aproximado pelo número de
+  rotações do eixo (uma flexão por rotação).
+- `taxa_dano_gp(...)` e `projetar_rul_fadiga(historico_dano, dt_dias)`: taxa de
+  dano e RUL com propagação de incerteza por Processo Gaussiano.
+- `calcular_ehi(razao_reversivel, e_rec)`: *Exergetic Health Index* (Eq. 19.6)
+  — razão de eficiência exergética (o `eta_global` de `sistema.py`, mesma noção
+  da Eq. 17.4) descontada exponencialmente pelo erro de reconstrução do VAE.
+- A tensão vem de `MEC_SIGMA_B` (`pi_telemetry.py`), calculada pelo modelo de
+  Lewis (Eq. 8.7). O app não simula histórico vibratório de alta frequência;
+  por isso não há contagem por *rainflow*.
 
 ## `compressor_sim/modelos_comerciais.py` — Catálogo e frota mista
 
@@ -354,7 +402,7 @@ Treinamento é ativado por botão na barra lateral (banner em todas as abas), n�
 por uma aba própria:
 
 1. **🚢 Supervisório de Frota**: monitoramento simultâneo de N compressores, $HI$ composto (Eq. 26.4), auditoria $NIS$ (Eq. 21.7) e $RUL$ com IC 95%.
-2. **📊 Dashboard do Ativo**: nós de processo A-I, balanço exergético (Eq. 17.3), pegada de $\text{CO}_2$ (Eq. 17.5) e grid ao vivo de tags PI com alarmes ISA. Com o Modo Treinamento ativo, passa a exibir a **Arena de Treinamento de Falhas** — sub-abas "🕹️ Modo Desafio Cego (Exame)" (4 níveis de dificuldade, pontuação e parecer técnico) e "📚 Biblioteca Técnica de Mecanismos".
+2. **📊 Dashboard do Ativo**: nós de processo A-I, balanço exergético (Eq. 17.3), pegada de $\text{CO}_2$ (Eq. 17.5) e grid ao vivo de tags PI com alarmes ISA. Com o Modo Treinamento ativo, passa a exibir a **Arena de Treinamento de Falhas**, com 3 sub-abas: "🕹️ Modo Desafio Cego (Exame)" (4 níveis de dificuldade, pontuação e parecer técnico), "📚 Biblioteca Técnica de Mecanismos" e "📖 Trilha Didática: Anatomia & Diagnóstico" (módulos com quiz e progresso).
 3. **🔬 Diagnóstico & IA**: duas sub-abas — **🚨 Laboratório de Falhas & Classificador m̂_falha** (injeção interativa de falhas e classificador multi-mecanismo, Eq. 29.2, com explicabilidade SHAP) e **🧠 Motores de IA**, com 5 sub-abas internas: EKF & EKF Aumentado (Caps. 21/28), VAE (Cap. 22), PIML (Cap. 23), MPC e PSO (Cap. 24) — mais a calibração de K via Levenberg-Marquardt (`calib_lm.py`).
 4. **🛠️ Sistema & Dinâmica**: três sub-abas — **📈 Dinâmica Temporal** (transiente de rede, VSD vs Carga/Alívio), **🌀 Secagem PSA** (rodízio de torres, Gantt das fases, curvas de $q_d/q_{eq}$, temperatura e PDP de saída) e **📂 Conector PI System** (3 sub-abas: gerador/exportador, importador de telemetria e catálogo de tags).
 5. **⚙️ Configurações & Física**: geometria do equipamento, materiais do dessecante e hiperparâmetros de IA.

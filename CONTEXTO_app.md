@@ -2270,3 +2270,73 @@ Após o commit e push de BKA-06, o autor pediu e reiterou a atualização de tod
 `arquivos_apoio/referências extras para as fórmulas.md` não é texto Markdown, mas um OpenDocument binário com assinatura `PK`, fato já registrado na versão `(convertido).md`. O binário foi preservado sem acréscimo de texto; a versão convertida recebeu a nota. Nenhum código, catálogo JSON ou arquivo LaTeX mudou neste bloco. BKA-07 foi registrado no `CHANGELOG.md`; commit deste bloco: `docs: atualiza todos os documentos Markdown do repositório`, com push autorizado pelo autor.
 
 **Verificação.** A cobertura foi conferida programaticamente: 48/48 arquivos Markdown textuais contêm a nota e há uma única exceção binária entre os 49 caminhos versionados. As varreduras nos documentos ativos não encontraram mais os números congelados procurados, salvo uma nota histórica explicitamente identificada no `CONTEXTO_kimi.md`. `git diff --check` não apontou erros. Por ser uma revisão exclusivamente documental, não houve recompilação nem nova execução das suítes.
+
+
+## Modo Aula no Rust e cascata de exergia nos dois aplicativos (22/11/2026)
+
+O **BKA-08** levou o currículo de trilhas ao aplicativo Rust. O catálogo
+compartilhado `catalogo/curriculo.json` define três trilhas — T1 Operação &
+Manutenção (6 módulos, ativa), T2 Engenharia de Sistemas de Ar Comprimido
+(9 módulos) e T3 Gêmeo Digital & ML Aplicado (9 módulos, pré-requisito T2) —,
+cada módulo com referências de capítulo, aba/fase/rotas do app, material do
+curso e critério de conclusão. O módulo `sim_core::curriculo` trouxe structs
+tipadas, catálogo embutido por `include_str!` e validações de contagem e
+pré-requisitos; a rota `GET /api/curriculo` alimenta o painel "Modo Aula", com
+seletor de trilhas, cartões por módulo, barra de progresso, checkbox
+"Concluído" e navegação "Abrir no app" via `setTab` + `irParaFase`. O progresso
+persiste em `localStorage` (`aula_concluidas`, `aula_trilha`).
+
+O **BKA-11** acrescentou a cascata de exergia por componente aos dois
+aplicativos, espelhando as Eqs. 17.7–17.10 do livro. No Python, o novo módulo
+`compressor_sim/exergia.py` (funções puras, kwargs `t0`/`p0`) alimenta a seção
+"⚡ Cascata de Exergia" do Dashboard, com gráfico da destruição ordenada e
+métricas η_ex e İ_total. No Rust, `sim_core::exergia` espelha o cálculo e o
+campo aditivo `"exergia"` entrou na resposta de `/api/simular`, sem quebrar
+consumidores antigos; o Dashboard ganhou a seção "⚡ Grassmann — exergia por
+componente (Eq. 17.9)", com barras horizontais ordenadas e cartões de η_ex e
+İ_total. A paridade é bit a bit no cenário de referência: η_ex = 0,67876,
+İ_total = 13,6546 kW, Ė_G = 28,8511 kW e Ẇ_el = 42,5057 kW, com as oito
+destruições idênticas (PSA 5,2287 kW, intercooler 2,7711 kW, aftercooler
+2,0240 kW).
+
+**Verificação.** `cargo test --workspace`: **114 testes aprovados** (85
+`sim_core`, 18 app, 6 `rotor_design`), incluindo os 5 de exergia com paridade
+±0,5%; `venv/bin/pytest tests/ -q`: **130 passed** (125 anteriores + 5 de
+exergia) e `AppTest` sem exceções; `node --check` no bloco de script extraído.
+No Chrome, `/api/simular` devolveu o campo `exergia`, a seção Grassmann
+renderizou as 8 barras ordenadas e os cartões η_ex = 67,9% e İ_total = 13,66 kW,
+com o layout vizinho intacto. As capturas do painel foram inspecionadas.
+**Commits:** `dcd25fb` (BKA-08) e `e5386a3` (BKA-11 nos aplicativos); o livro
+do BKA-11 está em `73ae3a2`.
+
+
+## Sincronização de estado e documentação do aplicativo (02/12/2026)
+
+Retomada após o BKA-11. A auditoria dos documentos ativos encontrou seis
+divergências: os blocos BKA-08 a BKA-11 não estavam nos contextos cronológicos;
+as contagens de página/equação/figura estavam congeladas (Volume 0 com 36 em
+vez de 37 equações; Volume I com 87 em vez de 94 páginas; Volume II com 227
+páginas, 228 equações e 36 figuras em vez de 232, 236 e 37); o
+`dicas_ollama.md` ainda dava os itens 2 e 4 como
+pendentes, embora o BKA-10 os tivesse entregado; o `melhorias_gemini.md`
+dizia que o UKF não era mencionado, contradizendo o próprio cabeçalho; a
+documentação do app não citava `fadiga.py` nem `trilha_didatica.py` e
+descrevia o Modo Treinamento com duas sub-abas quando ele tem três; e o
+docstring de `cenarios_falha.py` falava em 56 mecanismos, mas a Tabela 28.2
+tem 59 (49 restantes, não 46).
+
+Foram corrigidos os números medidos por `pdfinfo` e por contagem de labels
+(`\label{eq:s...}` e `\label{fig:...}`), atualizados os itens 2 e 4 do
+`dicas_ollama.md` com a evidência no `.tex`, e sincronizados `README.md`,
+`AGENTS.md`, `CONTEXTO_kimi.md`, `SISTEMA_MULTI_MODELOS.md` e os quatro
+documentos do app. `GUIA_CODIGO.md` ganhou as seções de `fadiga.py` (Miner +
+Basquin + GP, Eqs. 19.6–19.10), `trilha_didatica.py` (módulos, quizzes e
+progresso) e `cenarios_falha.py`, e a descrição do Modo Treinamento passou a
+listar as três sub-abas. Nenhuma lógica de simulação, `.tex` ou teste foi
+alterada; a única mudança em código foi o docstring de `cenarios_falha.py`.
+
+**Verificação.** Contagens conferidas na fonte: `pdfinfo` (42/94/232/352
+páginas), 236 labels de equação (233 no corpo + 3 no apêndice) e 37 de figura;
+`pytest tests/ -q` com **130 passed** e `AppTest` sem exceções; as cinco abas
+foram abertas no Chrome headless via CDP, com 0 exceções e 0 erros de console.
+`git diff --check` sem erros.

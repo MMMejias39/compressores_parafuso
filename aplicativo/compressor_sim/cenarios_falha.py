@@ -1,11 +1,11 @@
 """Painel de Falhas — cenários de falha isolada sobre a cascata física.
 
 Cruza o catálogo de mecanismos de falha do livro (Tabela 28.2, Cap. 28.3,
-56 mecanismos) com os parâmetros ``ASSUMIDO`` já existentes em
-``constantes.py``/``sistema.parametros_default()``: dos 56, **dez** têm
+59 mecanismos) com os parâmetros ``ASSUMIDO`` já existentes em
+``constantes.py``/``sistema.parametros_default()``: dos 59, **dez** têm
 hoje, no simulador, um único parâmetro que os representa fielmente — basta
 alterá-lo e rodar ``sistema.simular()`` de novo para produzir o cenário de
-falha. Os 46 restantes exigiriam física ainda não modelada neste app
+falha. Os 49 restantes exigiriam física ainda não modelada neste app
 (espectro de vibração, correntes por fase, circuito de óleo) e ficam fora
 deste catálogo — não é uma limitação escondida, é o escopo real.
 

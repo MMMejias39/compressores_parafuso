@@ -1,7 +1,7 @@
 # Documentação de Implementação — Simulador do Trem de Ar Comprimido
 
-> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
-> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+> **Revisão documental (02/12/2026):** documento sincronizado com BKA-12; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-12).
 
 Este documento descreve **como o simulador é construído** — arquitetura,
 decisões de projeto e o porquê delas. Para uma explicação função a função de
@@ -156,7 +156,8 @@ e explicitamente documentada da física em forma diferenciável, ver
    perfil P/T/PDP, motor/hood, carcaça, tubulação, balanço exergético e
    telemetria PI. Com o **Modo Treinamento** ativo (botão na barra lateral,
    banner em todas as abas), passa a exibir a Arena de Treinamento — desafio
-   cego em 4 níveis de dificuldade e biblioteca técnica de mecanismos.
+   cego em 4 níveis de dificuldade, biblioteca técnica de mecanismos e trilha
+   didática de anatomia e diagnóstico (módulos com quiz e progresso).
 3. **🔬 Diagnóstico & IA** — duas sub-abas: **Laboratório de Falhas &
    Classificador m̂_falha** (10 cenários de falha isolada de
    `cenarios_falha.py`, classificação por resíduo mínimo Eq. 29.2) e

@@ -1,7 +1,7 @@
 # CONTEXTO_kimi.md — Gêmeo Digital de Sistemas de Compressão Offshore
 
-> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
-> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+> **Revisão documental (02/12/2026):** documento sincronizado com BKA-12; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-12).
 
 ## 1. Propósito deste arquivo
 
@@ -18,23 +18,26 @@ implementações de referência que a acompanham:
    *Notações e Cálculo Básico*. Volume de pré-requisitos matemáticos criado em
    12/09/2026: notação e linguagem simbólica, análise dimensional, funções,
    vetores, cálculo diferencial e integral, EDOs, séries e aproximações. 42
-   páginas, 36 equações, 18 exercícios resolvidos.
+   páginas, 37 equações, 18 exercícios resolvidos.
 2. **O livro — Volume I** (`Volume_I_Fundamentos.tex` → `.pdf`): *Fundamentos de
    Mecânica do Contínuo, Termofluidos e Sistemas de Medição*. Reúne os
    fundamentos de mecânica do contínuo, termodinâmica, mecânica dos fluidos,
    transferência de calor, sistemas de transferência, eletricidade, mecânica e
-   instrumentação. 87 páginas, 158 equações, ~50 figuras vetoriais (TikZ/
+   instrumentação. 94 páginas, 158 equações, ~50 figuras vetoriais (TikZ/
    pgfplots versionadas no próprio `.tex`).
 3. **O livro — Volume II** (`compressores.tex` → `compressores.pdf`): *Gêmeo
    Digital de Sistemas de Compressão Offshore*. Trata de compressores de
    parafuso rotativo isentos de óleo em plantas offshore e a metodologia de
    Gêmeo Digital (EKF, VAE, PIML, MPC, PSO, catálogo de 59 mecanismos de
-   falha). 227 páginas, 228 equações, 36 figuras.
+   falha). 232 páginas, 236 equações (233 no corpo + 3 no apêndice) e 37
+   figuras (36 no corpo + a Figura A.1).
 4. **O aplicativo Python** (`aplicativo/`): simulador web em Streamlit que
    implementa boa parte do Volume II. Cada equação do código cita a equação
    correspondente no livro. **5 abas** operacionais (Supervisório de Frota,
    Dashboard do Ativo, Diagnóstico & IA, Sistema & Dinâmica, Configurações),
-   mais o Modo Treinamento ativado pela barra lateral.
+   mais o Modo Treinamento ativado pela barra lateral, com **3 sub-abas**
+   (Modo Desafio Cego, Biblioteca Técnica de Mecanismos e Trilha Didática
+   de Anatomia & Diagnóstico).
 5. **O aplicativo Rust 2.0** (`compressor2/`): reimplementação de alta
    performance (workspace Cargo, `sim_core` + servidor Axum/Tokio com SPA),
    criada em 27/08/2026. 114 testes unitários e de API (com a cascata de exergia
@@ -155,7 +158,7 @@ redação genérica, são convenção de organização de arquivo):
 - Ambiente: `python3 -m venv venv`, `venv/bin/pip install -r requirements.txt`,
   `venv/bin/streamlit run app.py`. O `venv/` existe na árvore atual e está
   operacional (recriado em sessão posterior a 13/09/2026; verificado em
-  21/11/2026, suíte 125/125 verde). Se um dia faltar, recriar com os dois
+  02/12/2026, suíte 130/130 verde). Se um dia faltar, recriar com os dois
   primeiros comandos acima.
 - Testes: `venv/bin/pytest tests/` — **130 casos aprovados em 22/11/2026**
   (125 anteriores + 5 da cascata de exergia).
@@ -214,17 +217,17 @@ redação genérica, são convenção de organização de arquivo):
   marcas, acessórios, câmera, edição e tecnologias de secagem, e salva capturas
   temporárias em `compressor2/target/validacao-realista/`.
 
-## 6. Estado atual (verificado em 13/09/2026, reverificado em 27/09/2026)
+## 6. Estado atual (verificado em 13/09/2026, reverificado em 27/09/2026 e em 02/12/2026)
 
 ### Volume 0 — `Volume_0_Notacoes_e_Calculo.tex`
 - Criado em 12/09/2026; backlog por criticidade implementado **8/8** no mesmo
   dia e arquivado em `CHANGELOG.md` em 17/11/2026.
-- 42 páginas, 10 capítulos, 36 equações, 7 figuras, 7 tabelas, 18 exercícios
+- 42 páginas, 10 capítulos, 37 equações, 7 figuras, 7 tabelas, 18 exercícios
   resolvidos. Compilação 3× com 0 erros, 0 overfulls, 0 referências
   indefinidas; varredura de auto-referência 0/36.
 
 ### Volume I — `Volume_I_Fundamentos.tex`
-- 87 páginas, 158 equações, ~50 figuras vetoriais. Compilação limpa; os únicos
+- 94 páginas, 158 equações, ~50 figuras vetoriais. Compilação limpa; os únicos
   overfulls são os dois de baseline (0,8 pt no Cap. 2; 4,8 pt na tabela de
   sensores do Cap. 9).
 - **Todos os capítulos de conteúdo já foram reescritos** ao padrão "base física
@@ -242,7 +245,8 @@ redação genérica, são convenção de organização de arquivo):
   quando forem a melhor da categoria.
 
 ### Volume II — `compressores.tex`
-- **227 páginas, 228 equações**, 36 figuras, 59 mecanismos de falha catalogados
+- **232 páginas, 236 equações** (233 no corpo + 3 no apêndice), 37 figuras,
+  59 mecanismos de falha catalogados
   (Tabela 28.2). 36 overfull hboxes, o maior com 2,01 pt — baseline
   documentado e cosmeticamente insignificante. *(Atualizado em 15/11/2026 após a
   Subseção 23.9. Reverificado 27/09/2026: o
@@ -292,10 +296,11 @@ redação genérica, são convenção de organização de arquivo):
   reais no EKF/diagnóstico; foi arquivada em `CHANGELOG.md` em 18/11/2026.
   `Backlog_aplicativo.md` contém apenas trabalho aberto.
 
-### Pendências abertas nos livros (verificadas em 13/09/2026, reconferidas em 27/09/2026)
-1. `dicas_ollama.md` itens 2, 3, 4, 5 e 7 — ver o próprio arquivo, que traz
-   o estado conferido de cada um (item 8 já foi resolvido em 13/09/2026; item
-   6 é só parcial, com uma nuance nova de 27/09 sobre o UKF).
+### Pendências abertas nos livros (verificadas em 13/09/2026, reconferidas em 27/09/2026 e em 02/12/2026)
+1. `dicas_ollama.md` itens **3 e 7** — ver o próprio arquivo, que traz o
+   estado conferido de cada um. Os itens 2 e 4 foram implementados pelo BKA-10
+   em 22/11/2026; o item 6 é parcial (validação contra dados reais e UKF/MHE
+   sem equação); os itens 1, 5 e 8 já foram resolvidos.
 2. Volume I sem `\clearpage` — decisão do autor.
 3. Vol. II: validação do gêmeo contra dados reais ainda não tem seção própria.
    A hierarquia de fidelidade foi implementada na Subseção 23.9 em 15/11/2026.
@@ -331,9 +336,13 @@ Antes de declarar uma tarefa concluída:
 
 ---
 
-*Última atualização: 21/11/2026 — BKA-07 sincronizou todos os Markdown
-versionados após BKA-06. Catálogo com 22 modelos de 12 fabricantes, 17 GLBs locais, cena realista
-dinâmica, 114 testes Rust e 130 Python (com a cascata de exergia das Eqs.
-17.7–17.10 no livro e nos dois aplicativos, 22/11/2026). BKA-06 foi commitado como `9daadcc` e
-enviado à branch `docs/sincroniza-status-melhorias`; BKA-07 tem commit e push
-autorizados com a mensagem `docs: atualiza todos os documentos Markdown do repositório`.*
+*Última atualização: 02/12/2026 — BKA-12 corrigiu as contagens de estado
+(Volume 0: 37 equações; Volume I: 94 páginas; Volume II: 232 páginas,
+236 equações e 37 figuras),
+registrou os blocos BKA-08 a BKA-11 de 22/11/2026 nos contextos cronológicos,
+fechou os itens 2 e 4 do `dicas_ollama.md` e sincronizou a documentação do
+aplicativo (`fadiga.py`, `trilha_didatica.py` e as 3 sub-abas do Modo
+Treinamento). BKA-11 tem commits `e5386a3` (aplicativos) e `73ae3a2` (livro);
+BKA-08 a BKA-10 foram commitados em `dcd25fb` e `10104e2`. Catálogo com 22
+modelos de 12 fabricantes, 17 GLBs locais, cena realista dinâmica, 114 testes
+Rust e 130 Python.*

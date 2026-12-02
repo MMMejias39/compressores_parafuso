@@ -1,7 +1,7 @@
 # Plano de Melhorias Técnicas e Próximos Passos — Gêmeo Digital de Sistemas de Compressão Offshore
 
-> **Revisão documental (21/11/2026):** documento sincronizado com BKA-07; registros históricos preservados.
-> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-07).
+> **Revisão documental (02/12/2026):** documento sincronizado com BKA-12; registros históricos preservados.
+> Para o estado atual do projeto, consultar `README.md`, `CONTEXTO_kimi.md` e `CHANGELOG.md` (BKA-12).
 
 > **STATUS: MAJORITARIAMENTE VENCIDO — verificado em 13/09/2026, reverificado em 26/09/2026.**
 >
@@ -18,6 +18,11 @@
 > do supervisório de frota (Cap. 26) — ainda **não é implementação**, só
 > nomeação do componente; a lacuna de MLOps de fato (versionamento,
 > pipeline de retreino) segue inteira.
+>
+> **Reverificação de 02/12/2026:** o BKA-10 acrescentou a Subseção 1.4 e o
+> Glossário de Notação, e o BKA-11 a Subseção 17.6 (cascata de exergia), mas
+> nenhum item de "Ainda válido" foi fechado. Corrigida apenas a redação do
+> bullet do UKF, que já era mencionado em prosa desde setembro.
 >
 > Este plano foi escrito antes das sessões de 16/08/2026 em diante, que
 > implementaram boa parte do que ele pede. Conferido item a item contra
@@ -51,7 +56,8 @@
 >   como tal no código, na UI e na Tabela 15.2 do livro).
 > - **Análise de sensibilidade de Sobol/Morris** — 0 ocorrências no `.tex`.
 > - **UKF ou MHE substituindo o EKF** — o MHE ganhou subseção (Cap. 27.4,
->   `do-mpc`), mas segue sem equacionamento próprio; UKF não é mencionado.
+>   `do-mpc`), mas segue sem equacionamento próprio; o UKF é mencionado em
+>   prosa no Cap. 20, também sem equação.
 > - **Instrumentação nova** (ΔP de válvula, medição trifásica contínua, anel de
 >   aterramento instrumentado, vazão de água) — é justamente o que destrava os
 >   três parâmetros de $\Lambda$ ainda não identificáveis. Depende de hardware.
