@@ -22,6 +22,46 @@ Este repositório reúne o ecossistema completo de engenharia, modelagem matemá
 
 ---
 
+## 📸 Galeria
+
+### O parafuso
+
+<p align="center">
+  <img src="docs/img/parafuso-rotores.jpg" alt="Par de rotores do compressor de parafuso duplo" width="720">
+</p>
+
+*Par de rotores do compressor de parafuso duplo: admissão, redução de volume ao longo do engrenamento e descarga, com o gêmeo digital acoplado ao modelo físico.*
+
+<p align="center">
+  <img src="docs/img/estagio-compressor.png" alt="Estágio de compressão modelado em 3D" width="620">
+</p>
+
+*Estágio de compressão (carcaça, flanges e bocais) modelado em 3D a partir das equações do Volume II.*
+
+### A enciclopédia
+
+<p align="center">
+  <img src="docs/img/capa-enciclopedia.png" alt="Capa da Enciclopédia de Máquinas Rotodinâmicas — Edição Completa" width="420">
+</p>
+
+*Capa da Edição Completa, em TikZ vetorial: os três volumes reunidos, com a numeração original preservada.*
+
+### O aplicativo
+
+<p align="center">
+  <img src="docs/img/aplicativo-conjunto-3d.png" alt="Vista 3D do conjunto com pontos de medição no aplicativo Rust" width="860">
+</p>
+
+*Vista 3D do conjunto com pontos de medição, exibida pelo aplicativo Rust (model-viewer + GLB local).*
+
+<p align="center">
+  <img src="docs/img/aplicativo-conjunto-pontos.png" alt="Vista explodida do conjunto no aplicativo" width="860">
+</p>
+
+*Vista explodida do conjunto, usada na inspeção de montagem e no treinamento de operadores.*
+
+---
+
 ## 🏭 Arquitetura do Sistema Físico e Nós Termodinâmicos
 
 O simulador modela o trem contínuo de ar comprimido para instalações offshore (FPSO / Plataformas Fixas) e plantas de processo:
