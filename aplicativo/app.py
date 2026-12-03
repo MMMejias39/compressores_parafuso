@@ -40,6 +40,7 @@ from compressor_sim import (
     pso,
     simular,
     subsistemas,
+    telemetria,
     treinamento_falhas,
     trilha_didatica,
     vae,
@@ -156,6 +157,8 @@ if "trilha_modulo_selecionado" not in st.session_state:
 # ---------------------------------------------------------------------------
 # Estrutura de Abas do Aplicativo — 5 abas operacionais + Treinamento na sidebar
 # ---------------------------------------------------------------------------
+slot_proveniencia = st.empty()
+
 (
     tab_frota,
     tab_dashboard,
@@ -279,6 +282,7 @@ with st.sidebar:
     if st.button(modo_btn_label, use_container_width=True):
         st.session_state["modo_treinamento"] = not st.session_state["modo_treinamento"]
         st.rerun()
+    st.caption("Fonte de telemetria: **Simulado** · replay e campo nas fases 2 e 4")
 
     st.markdown("---")
     st.markdown("**⚙️ Ponto de Operação**")
@@ -341,7 +345,11 @@ params = {
 
 # Execução da simulação física central
 res_sim = simular(params)
-snapshot_pi = pi_telemetry.extrair_snapshot_pi(res_sim, params, prefixo="CMP01", adicionar_ruido=True)
+fonte_telemetria = telemetria.SimulatedSource(
+    res_sim, params, asset_id="CMP01", scenario_id="operacao_normal"
+)
+frame_telemetria = fonte_telemetria.snapshot()
+snapshot_pi = frame_telemetria.as_snapshot()
 
 
 # Banner de Modo Treinamento (visível em todas as abas)
@@ -353,6 +361,20 @@ if st.session_state["modo_treinamento"]:
         "Saia pelo botão na barra lateral para retornar ao modo operacional.</div>",
         unsafe_allow_html=True,
     )
+
+# Selo de proveniência da telemetria (visível em todas as abas)
+rotulo_fonte = {"simulated": "SIMULADO", "replay": "REPLAY", "field": "CAMPO"}.get(
+    frame_telemetria.source, frame_telemetria.source.upper()
+)
+slot_proveniencia.markdown(
+    "<div style='background:#0f172a;color:#e2e8f0;padding:8px 14px;border-radius:6px;"
+    "margin-bottom:10px;font-size:0.85em;'>"
+    f"🔎 Fonte de telemetria: <b>{rotulo_fonte}</b>"
+    f" · ativo <b>{frame_telemetria.asset_id}</b>"
+    f" · cenário <b>{frame_telemetria.scenario_id or '—'}</b>"
+    "</div>",
+    unsafe_allow_html=True,
+)
 
 # ===========================================================================
 # 2. ABA: DASHBOARD DIGITAL TWIN & TELEMETRIA PI
