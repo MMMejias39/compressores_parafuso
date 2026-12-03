@@ -60,7 +60,7 @@ compressor2/
 ```bash
 cargo test --workspace
 ```
-*Garante a aprovação dos 26 testes físicos, matemáticos e de convergência dos algoritmos de IA.*
+*Garante a aprovação dos 31 testes físicos, matemáticos e de convergência dos algoritmos de IA.*
 
 ### Execução do Servidor Web
 ```bash
