@@ -9,6 +9,17 @@ A versão global do repositório está em `VERSION` e segue SemVer (`vX.Y.Z`). D
 
 ## Não lançado
 
+### BKA-15 — Revisão de layout, aparência e sequenciamento do aplicativo Rust
+
+- **Origem:** pedido do autor por uma avaliação e ajuste da interface até o padrão de usabilidade, aparência e sequenciamento de informações.
+- **Auditoria:** capturas via Chrome DevTools Protocol em 1600, 1280, 1024 e 768 px, nas nove abas, nos cinco temas, com medição de `scrollWidth`/`clientWidth`, contraste calculado por luminância e console de erros.
+- **Correções de layout:** a navegação de nove abas tinha largura mínima de 966 px e estourava o conteúdo em telas menores; passou a usar rótulos curtos (nome completo em `title`/`aria-label`), uma linha a partir de 1024 px e quebra controlada em 768 px. A faixa “Projeto Básico” deixou de ter `min-w-max` e passou a quebrar em vez de cortar o link final; fica oculta fora das abas de projeto. A barra lateral virou gaveta abaixo de 1280 px, com botão hambúrguer, fundo escurecido, fechamento por `Esc` e botão de fechar. Cabeçalho, seletor de tema (agora um `select`), cartões de KPI e grids de treinamento/trilha foram reorganizados para 1024/768 px.
+- **Sequenciamento:** a faixa de projeto agora marca a fase correta em cada aba (antes ficava presa na fase anterior), o estado inicial abre no Dashboard com a fase 6 ativa e a troca de aba reseta o scroll do conteúdo. O Modo Treinamento ganhou a sequência explícita 1 (observação) → 2 (leitura e hipótese) → 3 (formulário e parecer), com cartões de orientação na entrada.
+- **Aparência e acessibilidade:** corrigidos o `η` que era transformado em `Η` por `text-transform`, o rótulo ambíguo do PDP (agora “PDP da rede (pós-secador)”), textos claros sobre painéis que ficam claros no tema Areia, botões coloridos com texto escuro e o contraste dos cinco temas. Foram adicionados link “Pular para o conteúdo”, foco visível, `aria-current` nas abas, `aria-label` nos sliders, `aria-modal` no painel Modo Aula e fundo de diálogo.
+- **Suporte de execução:** a porta passou a ser configurável por `COMPRESSOR2_PORT` (padrão 8080) e o launcher ganhou `--restart`, útil quando uma instância antiga ainda ocupa a porta.
+- **Verificação:** `cargo test --workspace` com **114 testes aprovados**; nenhuma aba apresentou overflow horizontal em 1024/768 px; zero falhas de contraste nas nove abas nos temas Areia e Grafite e no Dashboard nos cinco temas; zero exceções/erros de console nas capturas; as telas de Dashboard, Frota, Layout, Treinamento, Modo Aula e a gaveta lateral foram inspecionadas visualmente. O processo de teste na 8081 foi encerrado ao fim da auditoria. Uma instância antiga na 8080, iniciada fora do sandbox, precisa ser encerrada pelo usuário com `./iniciar.sh --restart`.
+- **Commit:** pendente de aprovação do autor.
+
 ### BKA-14 — Serviço systemd de usuário para o app Rust
 
 - **Origem:** pedido de 02/12/2026 para o servidor subir com a sessão, já que o sandbox do agente não mantém processos entre chamadas.

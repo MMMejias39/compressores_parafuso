@@ -2340,3 +2340,44 @@ páginas), 236 labels de equação (233 no corpo + 3 no apêndice) e 37 de figur
 `pytest tests/ -q` com **130 passed** e `AppTest` sem exceções; as cinco abas
 foram abertas no Chrome headless via CDP, com 0 exceções e 0 erros de console.
 `git diff --check` sem erros.
+
+
+## Launcher, serviço e revisão de interface do app Rust (02/12/2026)
+
+A mesma retomada tratou da forma de abrir o aplicativo. O sandbox do agente
+encerra os processos ao fim de cada chamada (`bwrap --unshare-pid
+--die-with-parent`), então nem `screen`, nem `setsid`, nem o terminal da sessão
+mantinham o servidor entre mensagens. O **BKA-13** criou `compressor2/iniciar.sh`
+com `--stop`, `--status`, `--instalar-atalho` e registro de PID/log em `target/`;
+o `.desktop` com caminho absoluto ficou fora do git, como o launcher Python. O
+**BKA-14** acrescentou `--instalar-servico` e `--remover-servico`, que gravam
+`~/.config/systemd/user/compressor2.service` com `Restart=on-failure`,
+`WantedBy=default.target` e o binário/diretório atuais. Nesta sessão o systemd
+de usuário não era acessível de dentro do sandbox; a unidade foi validada com
+`HOME` temporário e um `systemctl` simulado, e o `enable` real fica a cargo do
+terminal do usuário. Commits: `7fc42db` (BKA-13) e `4aac57b` (BKA-14).
+
+O **BKA-15** revisou a interface a pedido do autor. A auditoria no Chrome
+(1600/1280/1024/768 px, nove abas, cinco temas) encontrou a navegação com largura
+mínima de 966 px — suficiente para estourar o conteúdo abaixo de 1280 px —, a
+faixa de projeto com 1386 px cortando o link final, a fase de projeto presa na
+aba anterior, o `η` transformado em `Η` pelo `text-transform`, o rótulo de PDP
+ambíguo e vários textos claros sobre painéis que ficam claros no tema Areia. A
+navegação passou a ter rótulos curtos, uma linha a partir de 1024 px e quebra em
+768 px; a barra lateral virou gaveta abaixo de 1280 px, com fundo e fechamento
+por `Esc`; o cabeçalho adotou um seletor de tema compacto e menu hambúrguer; a
+faixa de projeto passou a quebrar e a ficar oculta fora das abas de projeto; o
+estado inicial abre no Dashboard com a fase 6 e a troca de aba reseta o scroll.
+O Modo Treinamento ganhou a sequência 1 → 2 → 3 e cartões de orientação; o painel
+Modo Aula virou diálogo com fundo e `aria-modal`. Também entraram link “Pular
+para o conteúdo”, foco visível, `aria-current`, rótulos nos sliders e a porta
+configurável `COMPRESSOR2_PORT`.
+
+**Verificação.** `cargo test --workspace` com **114 testes aprovados**; nenhuma
+aba apresentou overflow horizontal em 1024/768 px; zero falhas de contraste nas
+nove abas nos temas Areia e Grafite e no Dashboard nos cinco temas; zero
+exceções/erros de console; Dashboard, Frota, Layout, Treinamento, Modo Aula e
+gaveta lateral inspecionados. O servidor de teste na 8081 foi encerrado. Uma
+instância antiga na 8080, iniciada fora do sandbox, permaneceu no ar e precisa
+ser encerrada com `./iniciar.sh --restart` para que a versão nova apareça.
+**Commit do BKA-15:** pendente de aprovação do autor.

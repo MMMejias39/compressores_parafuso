@@ -91,9 +91,10 @@ async fn main() {
         .layer(cors)
         .with_state(state);
 
-    let addr = "0.0.0.0:8080";
+    let porta = std::env::var("COMPRESSOR2_PORT").unwrap_or_else(|_| "8080".to_string());
+    let addr = format!("0.0.0.0:{porta}");
     println!("🚀 Digital Twin Compressores (Rust 2.0) rodando em http://{}", addr);
-    let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
+    let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();
 }
 
@@ -1208,8 +1209,39 @@ async fn index_handler() -> Html<&'static str> {
 
         /* Cores semânticas ajustadas para fundo claro (Ratio > 5.5:1) */
         html.theme-light .text-blue-400 { color: #1d4ed8 !important; }
-        html.theme-light .text-emerald-400 { color: #15803d !important; }
-        html.theme-light .text-amber-400, html.theme-light .text-yellow-400 { color: #b45309 !important; }
+        html.theme-light .text-emerald-400 { color: #166534 !important; }
+        html.theme-light .text-amber-400, html.theme-light .text-yellow-400 { color: #92400e !important; }
+        html.theme-light .text-indigo-300 { color: #3730a3 !important; }
+        html.theme-light .text-purple-300,
+        html.theme-light .text-purple-200 { color: #6b21a8 !important; }
+        html.theme-light .text-cyan-300 { color: #155e75 !important; }
+        html.theme-light .text-blue-300 { color: #1e40af !important; }
+        html.theme-light .text-emerald-300 { color: #166534 !important; }
+        html.theme-light .text-amber-300 { color: #92400e !important; }
+        html.theme-light .text-red-300 { color: #991b1b !important; }
+        html.theme-light .text-emerald-200 { color: #166534 !important; }
+        html.theme-light .text-cyan-200 { color: #155e75 !important; }
+        html.theme-light .text-violet-200 { color: #5b21b6 !important; }
+        html.theme-light .text-sky-400 { color: #075985 !important; }
+        html.theme-light .text-blue-500 { color: #1d4ed8 !important; }
+        html.theme-light button.bg-cyan-700,
+        html.theme-light button.bg-cyan-700 *,
+        html.theme-light button.bg-cyan-600,
+        html.theme-light button.bg-cyan-600 *,
+        html.theme-light button.bg-indigo-700,
+        html.theme-light button.bg-indigo-700 *,
+        html.theme-light button.bg-indigo-600,
+        html.theme-light button.bg-indigo-600 *,
+        html.theme-light button.bg-violet-800,
+        html.theme-light button.bg-violet-800 *,
+        html.theme-light button.bg-violet-700,
+        html.theme-light button.bg-violet-700 *,
+        html.theme-light button.bg-red-800,
+        html.theme-light button.bg-red-800 *,
+        html.theme-light button.bg-red-700,
+        html.theme-light button.bg-red-700 *,
+        html.theme-light button.bg-emerald-700,
+        html.theme-light button.bg-emerald-700 * { color: #ffffff !important; }
         html.theme-light .text-purple-400 { color: #7e22ce !important; }
         html.theme-light .text-red-400 { color: #b91c1c !important; }
         html.theme-light .text-cyan-400 { color: #0e7490 !important; }
@@ -1318,6 +1350,7 @@ async fn index_handler() -> Html<&'static str> {
         .badge-normal  { background:#064e3b; color:#a7f3d0; padding:2px 8px; border-radius:9999px; font-size:0.75rem; font-weight:600; border:1px solid #059669; }
         .badge-alerta  { background:#78350f; color:#fde68a; padding:2px 8px; border-radius:9999px; font-size:0.75rem; font-weight:600; border:1px solid #d97706; }
         .badge-trip    { background:#7f1d1d; color:#fecaca; padding:2px 8px; border-radius:9999px; font-size:0.75rem; font-weight:600; border:1px solid #dc2626; }
+        .badge-rust    { background:#9a3412 !important; color:#ffffff !important; }
 
         /* KPI Card */
         .kpi-card { background: var(--bg-card); border-left: 4px solid #3b82f6; border-radius: 8px; padding: 14px 18px; border-top: 1px solid var(--border-color); border-right: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); }
@@ -1403,7 +1436,7 @@ async fn index_handler() -> Html<&'static str> {
         html.theme-soft-light #subview-pi-import .text-red-200 { color: #991b1b !important; }
         html.theme-soft-light .tab-btn.active,
         html.theme-soft-light .theme-btn.active,
-        html.theme-soft-light .subtab-btn.active { background-color: #647d78 !important; color: #f0f2ed !important; }
+        html.theme-soft-light .subtab-btn.active { background-color: #4f665f !important; color: #ffffff !important; }
 
         html.theme-soft-dark {
             --bg-body: #252c2d;
@@ -1440,24 +1473,97 @@ async fn index_handler() -> Html<&'static str> {
         html.theme-soft-dark textarea { background-color: #293233 !important; color: #dce3df !important; border-color: #65716e !important; }
         html.theme-soft-dark .text-white,
         html.theme-soft-dark .text-slate-200 { color: #dce3df !important; }
-        html.theme-soft-dark .text-slate-300 { color: #c5d0ca !important; }
+        html.theme-soft-dark .text-slate-300 { color: #d5ddd8 !important; }
         html.theme-soft-dark .text-slate-400,
         html.theme-soft-dark .text-slate-500 { color: #aeb9b3 !important; }
+        html.theme-soft-dark .text-slate-600 { color: #9aa8a2 !important; }
+        html.theme-soft-dark .text-purple-400 { color: #d8b4fe !important; }
+        html.theme-soft-dark .text-red-400 { color: #fca5a5 !important; }
+        html.theme-soft-dark .text-violet-400 { color: #c4b5fd !important; }
+        html.theme-soft-dark .text-blue-500 { color: #93c5fd !important; }
+        html.theme-soft-dark button.bg-emerald-600 { background-color: #047857 !important; }
+        html.theme-soft-dark button.bg-emerald-700,
+        html.theme-soft-dark button.bg-emerald-700 *,
+        html.theme-soft-dark button.bg-emerald-600,
+        html.theme-soft-dark button.bg-emerald-600 *,
+        html.theme-soft-dark button.bg-red-700,
+        html.theme-soft-dark button.bg-red-700 *,
+        html.theme-soft-dark button.bg-red-800,
+        html.theme-soft-dark button.bg-red-800 *,
+        html.theme-soft-dark button.bg-cyan-700,
+        html.theme-soft-dark button.bg-cyan-700 *,
+        html.theme-soft-dark button.bg-indigo-700,
+        html.theme-soft-dark button.bg-indigo-700 *,
+        html.theme-soft-dark button.bg-violet-800,
+        html.theme-soft-dark button.bg-violet-800 * { color: #ffffff !important; }
+        html.theme-soft-dark button.bg-blue-600,
+        html.theme-soft-dark button.bg-blue-600 *,
+        html.theme-soft-dark button.bg-emerald-600,
+        html.theme-soft-dark button.bg-emerald-600 *,
+        html.theme-soft-dark button.bg-purple-600,
+        html.theme-soft-dark button.bg-purple-600 *,
+        html.theme-soft-dark button.bg-red-600,
+        html.theme-soft-dark button.bg-red-600 *,
+        html.theme-soft-dark button.bg-cyan-700,
+        html.theme-soft-dark button.bg-cyan-700 * { color: #ffffff !important; }
         html.theme-soft-dark .tab-btn.active,
         html.theme-soft-dark .theme-btn.active,
-        html.theme-soft-dark .subtab-btn.active { background-color: #607c80 !important; color: #e5ebe7 !important; }
+        html.theme-soft-dark .subtab-btn.active { background-color: #4f665f !important; color: #ffffff !important; }
+
+        /* --- Acessibilidade e layout responsivo --- */
+        html body .fase-projeto.bg-cyan-900\/60 { color: #ffffff !important; }
+        html.theme-light .bg-cyan-950 { background-color: #e0f2fe !important; border-color: #0e7490 !important; }
+        html.theme-light .bg-cyan-950\/50 { background-color: #ecfeff !important; border-color: #67e8f9 !important; }
+        html.theme-light .bg-emerald-950\/30,
+        html.theme-light .bg-emerald-950\/50,
+        html.theme-light .bg-emerald-950\/60 { background-color: #ecfdf5 !important; border-color: #6ee7b7 !important; }
+        html.theme-light .bg-violet-950\/50 { background-color: #f5f3ff !important; border-color: #c4b5fd !important; }
+        html.theme-light .bg-red-950\/50,
+        html.theme-light .bg-red-950\/60,
+        html.theme-light .bg-red-950\/80 { background-color: #fef2f2 !important; border-color: #fca5a5 !important; }
+        html.theme-light .bg-amber-950\/30 { background-color: #fffbeb !important; border-color: #fcd34d !important; }
+        html.theme-light .text-cyan-100 { color: #155e75 !important; }
+        html.theme-light .text-violet-300 { color: #5b21b6 !important; }
+        html.theme-light .text-violet-400 { color: #5b21b6 !important; }
+        html.theme-light .text-red-200 { color: #991b1b !important; }
+        html.theme-light .text-amber-200 { color: #92400e !important; }
+        .skip-link {
+            position: absolute; left: -9999px; top: 0; z-index: 200;
+            background: #2563eb; color: #fff; padding: 10px 16px;
+            border-radius: 0 0 8px 0; font-weight: 700; text-decoration: none;
+        }
+        .skip-link:focus { left: 0; }
+        :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+        html.theme-soft-dark :focus-visible { outline-color: #93c5fd; }
+
+        /* Sidebar vira gaveta abaixo de 1280 px (xl) */
+        @media (max-width: 1279px) {
+            #sidebar {
+                position: fixed; top: 0; bottom: 0; left: 0; z-index: 60;
+                width: 20rem; max-height: 100vh;
+                transform: translateX(-100%);
+                transition: transform 0.2s ease;
+                box-shadow: 8px 0 24px rgba(0, 0, 0, 0.25);
+            }
+            body.sidebar-open #sidebar { transform: translateX(0); }
+            body.sidebar-open { overflow: hidden; }
+            main { padding: 1rem !important; }
+        }
     </style>
 </head>
 <body class="flex min-h-screen">
+    <a href='#conteudo' class="skip-link">Pular para o conteúdo</a>
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/50 z-50 xl:hidden" onclick="toggleSidebar(false)"></div>
 
     <!-- SIDEBAR OPERACIONAL -->
-    <aside class="w-80 bg-slate-900 border-r border-slate-800 p-5 flex flex-col justify-between shrink-0 overflow-y-auto max-h-screen">
+    <aside id="sidebar" class="w-80 bg-slate-900 border-r border-slate-800 p-5 flex flex-col justify-between shrink-0 overflow-y-auto max-h-screen relative" aria-label="Controles do ativo e ponto de operação">
+        <button id="sidebar-close" onclick="toggleSidebar(false)" class="xl:hidden absolute top-2 right-2 text-slate-400 hover:text-white text-lg leading-none p-2" aria-label="Fechar menu lateral">✕</button>
         <div class="space-y-6">
             <div>
                 <div class="flex items-center gap-2 mb-1">
                     <span class="text-2xl">🌀</span>
                     <span class="font-bold text-lg text-white">Digital Twin 2.0</span>
-                    <span class="text-[10px] bg-orange-600 font-mono px-1.5 py-0.5 rounded font-bold">RUST</span>
+                    <span class="badge-rust text-[10px] font-mono px-1.5 py-0.5 rounded font-bold">RUST</span>
                 </div>
                 <div class="text-xs text-slate-400">FPSO Compression Fleet · API 619</div>
             </div>
@@ -1465,7 +1571,7 @@ async fn index_handler() -> Html<&'static str> {
             <!-- Seletor de Ativo Principal -->
             <div class="bg-slate-800/80 p-3 rounded-lg border border-slate-700">
                 <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">🔧 Ativo Selecionado</label>
-                <select id="sel-ativo" onchange="selecionarAtivo()" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sm font-medium text-white focus:outline-none focus:border-blue-500">
+                <select id="sel-ativo" onchange="selecionarAtivo()" aria-label="Ativo selecionado" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sm font-medium text-white focus:outline-none focus:border-blue-500">
                     <option value="CMP-01">CMP-01A (Principal)</option>
                     <option value="CMP-02">CMP-01B (Principal)</option>
                     <option value="CMP-03">CMP-01C (Standby Ativo)</option>
@@ -1581,13 +1687,13 @@ async fn index_handler() -> Html<&'static str> {
         </div>
 
         <div class="pt-4 border-t border-slate-800 text-[11px] text-slate-500 flex justify-between items-center">
-            <span>● Axum Port 8080</span>
+            <span>● Axum Port <span id="porta-api">8080</span></span>
             <span>API 619 / ISO 1217</span>
         </div>
     </aside>
 
     <!-- CONTEÚDO PRINCIPAL -->
-    <main class="flex-1 p-6 overflow-y-auto max-h-screen">
+    <main id="conteudo" class="flex-1 min-w-0 p-6 overflow-y-auto max-h-screen">
         
         <!-- BANNER DE MODO TREINAMENTO -->
         <div id="banner-treinamento" class="hidden bg-purple-900/90 border border-purple-600 text-purple-100 p-3 rounded-lg mb-6 flex justify-between items-center shadow">
@@ -1599,67 +1705,62 @@ async fn index_handler() -> Html<&'static str> {
         </div>
 
         <!-- HEADER DA PÁGINA -->
-        <header class="flex justify-between items-start mb-6 pb-4 border-b border-slate-800">
-            <div>
-                <h1 class="text-2xl font-bold tracking-tight flex items-center gap-2">
-                    <span>Gêmeo Digital de Sistemas de Compressão Offshore</span>
-                </h1>
-                <p class="text-xs text-slate-400 mt-1">Simulação Física Gray-Box · Telemetria OSIsoft PI · Diagnóstico Preditivo · <b>API 619 · ISO 1217 · ISO 8573-1 · ASME VIII</b></p>
-            </div>
-            <div class="flex flex-col items-end gap-2 text-xs font-mono">
-                <!-- Modo Aula -->
-                <button onclick="alternarPainelAula()" id="btn-aula" class="bg-slate-800/90 rounded-lg px-2.5 py-1 border border-slate-700 text-slate-200 hover:text-white hover:border-slate-500 transition font-bold">🎓 Modo Aula</button>
-                <!-- Seletor de Tema -->
-                <div class="flex items-center bg-slate-800/90 rounded-lg p-1 border border-slate-700 text-xs">
-                    <button onclick="setTheme('light')" id="btn-theme-light" class="theme-btn px-2.5 py-1 rounded font-medium text-slate-400 hover:text-white transition flex items-center gap-1">
-                        <span>☀️</span> Claro
-                    </button>
-                    <button onclick="setTheme('dark')" id="btn-theme-dark" class="theme-btn active px-2.5 py-1 rounded font-medium text-slate-400 hover:text-white transition flex items-center gap-1">
-                        <span>🌙</span> Escuro
-                    </button>
-                    <button onclick="setTheme('soft-light')" id="btn-theme-soft-light" class="theme-btn px-2.5 py-1 rounded font-medium text-slate-400 hover:text-white transition">Areia</button>
-                    <button onclick="setTheme('soft-dark')" id="btn-theme-soft-dark" class="theme-btn px-2.5 py-1 rounded font-medium text-slate-400 hover:text-white transition">Grafite</button>
-                    <button onclick="setTheme('auto')" id="btn-theme-auto" class="theme-btn px-2.5 py-1 rounded font-medium text-slate-400 hover:text-white transition flex items-center gap-1">
-                        <span>💻</span> Auto
-                    </button>
+        <header class="flex flex-col gap-4 mb-5 pb-4 border-b border-slate-800 xl:flex-row xl:items-start xl:justify-between">
+            <div class="flex items-start gap-3 min-w-0">
+                <button id="btn-menu" onclick="toggleSidebar()" class="xl:hidden mt-0.5 shrink-0 bg-slate-800/90 border border-slate-700 rounded-lg px-3 py-2 text-slate-200 hover:text-white transition" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menu lateral">☰</button>
+                <div class="min-w-0">
+                    <h1 class="text-xl xl:text-2xl font-bold tracking-tight">Gêmeo Digital de Sistemas de Compressão Offshore</h1>
+                    <p class="text-[11px] xl:text-xs text-slate-400 mt-1 leading-relaxed">Simulação Física Gray-Box · Telemetria OSIsoft PI · Diagnóstico Preditivo · <b>API 619 · ISO 1217 · ISO 8573-1 · ASME VIII</b></p>
                 </div>
-
+            </div>
+            <div class="flex flex-wrap items-center gap-2 xl:flex-col xl:items-end text-xs font-mono">
+                <div class="flex items-center gap-2">
+                    <button onclick="alternarPainelAula()" id="btn-aula" class="bg-slate-800/90 rounded-lg px-2.5 py-1.5 border border-slate-700 text-slate-200 hover:text-white hover:border-slate-500 transition font-bold" aria-label="Abrir Modo Aula">🎓 <span class="hidden sm:inline">Modo Aula</span></button>
+                    <label class="sr-only" for="sel-tema">Tema da interface</label>
+                    <select id="sel-tema" onchange="setTheme(this.value)" class="bg-slate-800/90 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200 font-semibold">
+                        <option value="light">☀️ Claro</option>
+                        <option value="dark">🌙 Escuro</option>
+                        <option value="soft-light">🏜️ Areia</option>
+                        <option value="soft-dark">🪨 Grafite</option>
+                        <option value="auto">💻 Auto</option>
+                    </select>
+                </div>
                 <div class="text-right">
                     <div class="text-emerald-400 font-bold flex items-center justify-end gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Sistema Operacional
                     </div>
-                    <div class="text-slate-500 mt-0.5" id="clock-display">26/08/2026 23:30:00</div>
+                    <div class="text-slate-400 mt-0.5" id="clock-display">26/08/2026 23:30:00</div>
                 </div>
             </div>
         </header>
 
         <!-- NAVEGAÇÃO DE ABAS -->
-        <nav class="flex gap-2 mb-6 border-b border-slate-800 pb-3 text-sm">
-            <button onclick="setTab('frota')" id="tab-frota" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">🚢 Supervisório de Frota</button>
-            <button onclick="setTab('layout')" id="tab-layout" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">📐 Layout 2D/3D</button>
-            <button onclick="setTab('dashboard')" id="tab-dashboard" class="tab-btn active px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">📊 Dashboard do Ativo</button>
-            <button onclick="setTab('pi')" id="tab-pi" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">📡 Telemetria PI & Dados</button>
-            <button onclick="setTab('diagnostico')" id="tab-diagnostico" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">🔬 Diagnóstico & IA</button>
-            <button onclick="setTab('sistema')" id="tab-sistema" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">🛠️ Sistema & Dinâmica</button>
-            <button onclick="setTab('treinamento')" id="tab-treinamento" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">🎯 Arena de Treinamento</button>
-            <button onclick="setTab('trilha')" id="tab-trilha" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">📚 Trilha Didática</button>
-            <button onclick="setTab('config')" id="tab-config" class="tab-btn px-4 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition">⚙️ Configurações & Trens</button>
+        <nav aria-label="Navegação principal" class="flex flex-wrap gap-1.5 mb-4 border-b border-slate-800 pb-3 text-xs">
+            <button onclick="setTab('frota')" id="tab-frota" class="tab-btn px-2.5 xl:px-3 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition whitespace-nowrap" title="Supervisório de Frota" aria-label="Supervisório de Frota">🚢 Frota</button>
+            <button onclick="setTab('layout')" id="tab-layout" class="tab-btn px-2.5 xl:px-3 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition whitespace-nowrap" title="Layout 2D/3D" aria-label="Layout 2D/3D">📐 Layout</button>
+            <button onclick="setTab('dashboard')" id="tab-dashboard" class="tab-btn active px-2.5 xl:px-3 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition whitespace-nowrap" title="Dashboard do Ativo" aria-label="Dashboard do Ativo">📊 Dashboard</button>
+            <button onclick="setTab('pi')" id="tab-pi" class="tab-btn px-2.5 xl:px-3 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition whitespace-nowrap" title="Telemetria PI & Dados" aria-label="Telemetria PI e Dados">📡 Telemetria</button>
+            <button onclick="setTab('diagnostico')" id="tab-diagnostico" class="tab-btn px-2.5 xl:px-3 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition whitespace-nowrap" title="Diagnóstico & IA" aria-label="Diagnóstico e IA">🔬 Diagnóstico</button>
+            <button onclick="setTab('sistema')" id="tab-sistema" class="tab-btn px-2.5 xl:px-3 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition whitespace-nowrap" title="Sistema & Dinâmica" aria-label="Sistema e Dinâmica">🛠️ Sistema</button>
+            <button onclick="setTab('treinamento')" id="tab-treinamento" class="tab-btn px-2.5 xl:px-3 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition whitespace-nowrap" title="Arena de Treinamento" aria-label="Arena de Treinamento">🎯 Arena</button>
+            <button onclick="setTab('trilha')" id="tab-trilha" class="tab-btn px-2.5 xl:px-3 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition whitespace-nowrap" title="Trilha Didática" aria-label="Trilha Didática">📚 Trilha</button>
+            <button onclick="setTab('config')" id="tab-config" class="tab-btn px-2.5 xl:px-3 py-2 rounded-lg font-medium text-slate-400 hover:text-white transition whitespace-nowrap" title="Configurações & Trens" aria-label="Configurações e Trens">⚙️ Config.</button>
         </nav>
-        <div class="card mb-6 px-3 py-3 overflow-x-auto">
-            <div class="min-w-max flex items-center gap-2 text-xs">
-                <span class="text-slate-400 font-bold mr-2">PROJETO BÁSICO</span>
-                <button id="fase-requisitos" onclick="irParaFase('requisitos')" class="fase-projeto bg-cyan-900/60 text-cyan-200 px-3 py-2 rounded">1. Requisitos e consumos</button>
-                <span class="text-slate-600">→</span>
-                <button id="fase-frota" onclick="irParaFase('frota')" class="fase-projeto bg-slate-800 text-slate-300 px-3 py-2 rounded">2. Frota e filosofia</button>
-                <span class="text-slate-600">→</span>
-                <button id="fase-tratamento" onclick="irParaFase('tratamento')" class="fase-projeto bg-slate-800 text-slate-300 px-3 py-2 rounded">3. Secagem, filtros e vasos</button>
-                <span class="text-slate-600">→</span>
-                <button id="fase-layout" onclick="irParaFase('layout')" class="fase-projeto bg-slate-800 text-slate-300 px-3 py-2 rounded">4. Layout e renderização</button>
-                <span class="text-slate-600">→</span>
-                <button id="fase-controle" onclick="irParaFase('controle')" class="fase-projeto bg-slate-800 text-slate-300 px-3 py-2 rounded">5. Controle e dinâmica</button>
-                <span class="text-slate-600">→</span>
-                <button id="fase-monitoramento" onclick="irParaFase('monitoramento')" class="fase-projeto bg-slate-800 text-slate-300 px-3 py-2 rounded">6. Condição e diagnóstico</button>
-                <button onclick="setTab('trilha')" class="ml-3 text-indigo-300 underline px-2 py-2">Base teórica da Enciclopédia</button>
+        <div id="faixa-projeto" class="card mb-5 px-3 py-2.5">
+            <div class="flex flex-wrap items-center gap-2 gap-y-2 text-[11px] xl:text-xs">
+                <span class="text-slate-400 font-bold mr-1">PROJETO BÁSICO</span>
+                <button id="fase-requisitos" onclick="irParaFase('requisitos')" title="Requisitos e consumos" class="fase-projeto bg-cyan-900/60 text-cyan-200 px-2.5 py-1.5 rounded whitespace-nowrap">1. Requisitos</button>
+                <span class="text-slate-400" aria-hidden="true">→</span>
+                <button id="fase-frota" onclick="irParaFase('frota')" title="Frota e filosofia" class="fase-projeto bg-slate-800 text-slate-300 px-2.5 py-1.5 rounded whitespace-nowrap">2. Frota</button>
+                <span class="text-slate-400" aria-hidden="true">→</span>
+                <button id="fase-tratamento" onclick="irParaFase('tratamento')" title="Secagem, filtros e vasos" class="fase-projeto bg-slate-800 text-slate-300 px-2.5 py-1.5 rounded whitespace-nowrap">3. Tratamento</button>
+                <span class="text-slate-400" aria-hidden="true">→</span>
+                <button id="fase-layout" onclick="irParaFase('layout')" title="Layout e renderização" class="fase-projeto bg-slate-800 text-slate-300 px-2.5 py-1.5 rounded whitespace-nowrap">4. Layout</button>
+                <span class="text-slate-400" aria-hidden="true">→</span>
+                <button id="fase-controle" onclick="irParaFase('controle')" title="Controle e dinâmica" class="fase-projeto bg-slate-800 text-slate-300 px-2.5 py-1.5 rounded whitespace-nowrap">5. Controle</button>
+                <span class="text-slate-400" aria-hidden="true">→</span>
+                <button id="fase-monitoramento" onclick="irParaFase('monitoramento')" title="Condição e diagnóstico" class="fase-projeto bg-slate-800 text-slate-300 px-2.5 py-1.5 rounded whitespace-nowrap">6. Condição</button>
+                <button onclick="setTab('trilha')" class="ml-auto text-indigo-300 underline px-1.5 py-1.5 whitespace-nowrap">Base teórica da Enciclopédia</button>
             </div>
         </div>
 
@@ -1891,7 +1992,7 @@ async fn index_handler() -> Html<&'static str> {
             </div>
 
             <!-- Resumo Rápido -->
-            <div class="grid grid-cols-4 gap-4 text-xs font-medium">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs font-medium">
                 <div class="card p-3 flex justify-between items-center"><span class="text-slate-400">Total de Ativos:</span><span id="cnt-total" class="font-bold text-white text-sm">4 Compressores</span></div>
                 <div class="card p-3 flex justify-between items-center"><span class="text-slate-400">Condição Normal:</span><span id="cnt-ok" class="font-bold text-emerald-400 text-sm">2 Ativos</span></div>
                 <div class="card p-3 flex justify-between items-center"><span class="text-slate-400">Alerta / Atenção:</span><span id="cnt-warn" class="font-bold text-amber-400 text-sm">1 Ativo</span></div>
@@ -2032,7 +2133,7 @@ async fn index_handler() -> Html<&'static str> {
             </div>
 
             <!-- Nível 1: 3 KPIs Grandes -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div class="kpi-card">
                     <div class="kpi-label">⚡ Potência Elétrica Total</div>
                     <div class="kpi-value" id="kpi-pot">-- <span class="text-sm font-normal text-slate-400">kW</span></div>
@@ -2044,14 +2145,14 @@ async fn index_handler() -> Html<&'static str> {
                     <div class="kpi-delta text-emerald-400">Norma ISO 1217 — Eq. 11.11</div>
                 </div>
                 <div class="kpi-card" style="border-left-color:#d97706;">
-                    <div class="kpi-label">🎯 Eficiência Global η</div>
+                    <div class="kpi-label" style="text-transform:none">🎯 Eficiência Global η</div>
                     <div class="kpi-value" id="kpi-eta">-- <span class="text-sm font-normal text-slate-400">%</span></div>
                     <div class="kpi-delta text-blue-400">W_isotérmico / W_real — Eq. 5.13</div>
                 </div>
             </div>
 
             <!-- Nível 2: 4 KPIs Secundários -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="card p-3.5">
                     <div class="text-[11px] text-slate-400 uppercase font-semibold">🔥 Exergia Destruída İ</div>
                     <div class="text-lg font-bold text-white mt-0.5" id="kpi-exerg">-- kW</div>
@@ -2063,7 +2164,7 @@ async fn index_handler() -> Html<&'static str> {
                     <div class="text-[10px] text-slate-400">Fator 0.40 kg/kWh (Eq. 17.5)</div>
                 </div>
                 <div class="card p-3.5">
-                    <div class="text-[11px] text-slate-400 uppercase font-semibold">💧 Ponto de Orvalho (PDP)</div>
+                    <div class="text-[11px] text-slate-400 uppercase font-semibold" title="Ponto de orvalho na rede, após o secador (nó G)">💧 PDP da Rede (Pós-Secador)</div>
                     <div class="text-lg font-bold text-white mt-0.5" id="kpi-pdp">-- °C</div>
                     <div class="text-[10px] text-emerald-400" id="kpi-pdp-delta">vs Classe 2 (-40°C)</div>
                 </div>
@@ -2328,7 +2429,7 @@ async fn index_handler() -> Html<&'static str> {
                         <button onclick="executarClassificador()" class="bg-blue-600 hover:bg-blue-500 text-xs px-3 py-1.5 rounded font-bold text-white">Reavaliar Resíduos</button>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-4 text-xs mb-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs mb-4">
                         <div class="bg-slate-900 p-3 rounded"><span class="text-slate-400 block">Hipótese de Menor Resíduo:</span><span id="diag-top-nome" class="font-bold text-blue-400 text-sm">--</span></div>
                         <div class="bg-slate-900 p-3 rounded"><span class="text-slate-400 block">Peso Relativo (não calibrado):</span><span id="diag-top-prob" class="font-bold text-emerald-400 text-sm">--</span></div>
                         <div class="bg-slate-900 p-3 rounded"><span class="text-slate-400 block">Auditoria do Cenário:</span><span id="diag-top-status" class="font-bold text-slate-300 text-sm">--</span></div>
@@ -2506,18 +2607,36 @@ async fn index_handler() -> Html<&'static str> {
         <!-- ============================================================== -->
         <section id="view-treinamento" class="hidden space-y-6">
             <div class="card p-6 border-purple-800">
-                <div class="flex justify-between items-start mb-4">
+                <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between mb-4">
                     <div>
                         <h2 class="text-lg font-bold text-white flex items-center gap-2"><span>🎯</span> Arena de Treinamento e Exame Cego</h2>
                         <p class="text-xs text-slate-400">Ambiente de capacitação para operadores offshore. Analise a telemetria do cenário cego e submeta o diagnóstico.</p>
                     </div>
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap gap-2">
                         <select id="treino-nivel" class="bg-slate-900 border border-slate-700 text-xs rounded px-3 py-1.5 text-white">
                             <option value="Iniciante">Nível: Iniciante</option>
                             <option value="Intermediario" selected>Nível: Intermediário</option>
                             <option value="Avancado">Nível: Avançado</option>
                         </select>
-                        <button onclick="novoCasoTreinamento()" class="bg-purple-600 hover:bg-purple-500 text-xs px-4 py-1.5 rounded font-bold text-white shadow">🎲 Gerar Novo Caso Cego</button>
+                        <button onclick="novoCasoTreinamento()" class="shrink-0 whitespace-nowrap bg-purple-600 hover:bg-purple-500 text-xs px-4 py-1.5 rounded font-bold text-white shadow">🎲 Gerar Novo Caso Cego</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-4">
+                    <div class="bg-slate-900/60 border border-slate-700 rounded-lg p-3">
+                        <div class="text-[10px] uppercase tracking-wider text-purple-300 font-bold">Passo 1</div>
+                        <div class="text-sm font-bold text-white mt-1">Escolha o nível</div>
+                        <p class="text-[11px] text-slate-400 mt-1">Iniciante tem sintomas evidentes; Avançado e Mestre exigem correlação entre tags.</p>
+                    </div>
+                    <div class="bg-slate-900/60 border border-slate-700 rounded-lg p-3">
+                        <div class="text-[10px] uppercase tracking-wider text-purple-300 font-bold">Passo 2</div>
+                        <div class="text-sm font-bold text-white mt-1">Leia a telemetria</div>
+                        <p class="text-[11px] text-slate-400 mt-1">Compare P_LP, T_LP, P_HP e SPC com o comportamento saudável do trem.</p>
+                    </div>
+                    <div class="bg-slate-900/60 border border-slate-700 rounded-lg p-3">
+                        <div class="text-[10px] uppercase tracking-wider text-purple-300 font-bold">Passo 3</div>
+                        <div class="text-sm font-bold text-white mt-1">Submeta o diagnóstico</div>
+                        <p class="text-[11px] text-slate-400 mt-1">Informe mecanismo e severidade; o parecer aponta acertos e lacunas.</p>
                     </div>
                 </div>
 
@@ -2529,6 +2648,22 @@ async fn index_handler() -> Html<&'static str> {
                         <div>T_LP: <span id="t-tlp" class="text-amber-400 font-bold">-- °C</span></div>
                         <div>P_HP: <span id="t-php" class="text-blue-400 font-bold">-- bar</span></div>
                         <div>SPC: <span id="t-spc" class="text-emerald-400 font-bold">-- kW·min/m³</span></div>
+                    </div>
+
+                    <div class="fase-header">🔎 FASE 2 — LEITURA E HIPÓTESE</div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div class="bg-slate-900/60 border border-slate-700 rounded-lg p-3">
+                            <div class="font-bold text-slate-200">Subsistema</div>
+                            <p class="text-slate-400 mt-1">A alteração está na geração (LP/HP), no tratamento térmico ou na rede?</p>
+                        </div>
+                        <div class="bg-slate-900/60 border border-slate-700 rounded-lg p-3">
+                            <div class="font-bold text-slate-200">Mecanismo</div>
+                            <p class="text-slate-400 mt-1">Folga, fouling, filtro, secador ou instrumentação? Use a tendência das tags.</p>
+                        </div>
+                        <div class="bg-slate-900/60 border border-slate-700 rounded-lg p-3">
+                            <div class="font-bold text-slate-200">Severidade</div>
+                            <p class="text-slate-400 mt-1">Compare o desvio com a faixa saudável para estimar 0,0 a 1,0.</p>
+                        </div>
                     </div>
 
                     <div class="fase-header">📝 FASE 3 — FORMULÁRIO DIAGNÓSTICO</div>
@@ -2555,6 +2690,7 @@ async fn index_handler() -> Html<&'static str> {
                         <div class="text-xs text-slate-300" id="tr-parecer">--</div>
                         <div class="text-xs text-slate-400 pt-2 border-t border-slate-700/80" id="tr-explicacao">--</div>
                     </div>
+                    <div class="text-[11px] text-slate-400 pt-2 border-t border-slate-700/80">Aprofunde a anatomia e o diagnóstico na <button onclick="setTab('trilha')" class="text-indigo-300 underline">Trilha Didática</button>.</div>
                 </div>
             </div>
         </section>
@@ -2564,25 +2700,25 @@ async fn index_handler() -> Html<&'static str> {
         <!-- ============================================================== -->
         <section id="view-trilha" class="hidden space-y-6">
             <div class="card p-6 border-emerald-800">
-                <div class="flex justify-between items-start mb-4">
+                <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between mb-4">
                     <div>
                         <h2 class="text-lg font-bold text-white flex items-center gap-2"><span>📚</span> Trilha Didática: Anatomia e Diagnóstico</h2>
                         <p class="text-xs text-slate-400">Módulos teóricos e quizzes para operadores e técnicos de manutenção.</p>
                     </div>
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap gap-2">
                         <select id="trilha-filtro-topico" onchange="filtrarTrilha()" class="bg-slate-900 border border-slate-700 text-xs rounded px-3 py-1.5 text-white">
                             <option value="">Todos os tópicos</option>
                             <option value="anatomia">Anatomia</option>
                             <option value="operacao">Operação</option>
                             <option value="diagnostico">Diagnóstico</option>
                         </select>
-                        <button onclick="atualizarProgressoTrilha()" class="bg-emerald-600 hover:bg-emerald-500 text-xs px-4 py-1.5 rounded font-bold text-white shadow">📊 Progresso</button>
+                        <button onclick="atualizarProgressoTrilha()" class="shrink-0 whitespace-nowrap bg-emerald-600 hover:bg-emerald-500 text-xs px-4 py-1.5 rounded font-bold text-white shadow">📊 Progresso</button>
                     </div>
                 </div>
 
                 <div id="trilha-progresso-card" class="hidden mb-6 p-4 bg-slate-900/70 rounded border border-slate-800">
                     <h3 class="text-sm font-bold text-white mb-2">Progresso da Trilha</h3>
-                    <div class="grid grid-cols-4 gap-4 text-xs font-mono mb-2">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs font-mono mb-2">
                         <div><span class="text-slate-400">Total:</span> <span id="tp-total" class="text-white font-bold">--</span></div>
                         <div><span class="text-slate-400">Concluídos:</span> <span id="tp-concluidos" class="text-emerald-400 font-bold">--</span></div>
                         <div><span class="text-slate-400">% Concluídos:</span> <span id="tp-pct" class="text-blue-400 font-bold">--</span></div>
@@ -2676,7 +2812,7 @@ async fn index_handler() -> Html<&'static str> {
                             </div>
 
                             <!-- Cartão de Capacidade Calculada do Trem -->
-                            <div class="p-3 bg-slate-900/90 rounded border border-slate-800 grid grid-cols-3 gap-2 text-center text-xs">
+                            <div class="p-3 bg-slate-900/90 rounded border border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
                                 <div>
                                     <span class="text-slate-400 block text-[10px] uppercase">Vazão Total do Trem</span>
                                     <b id="res-trem-vazao" class="text-sm text-blue-400 font-mono font-bold">40.0 m³/min</b>
@@ -2831,7 +2967,7 @@ async fn index_handler() -> Html<&'static str> {
                     <details class="card p-4 text-xs">
                         <summary class="font-bold text-sm text-slate-200 cursor-pointer select-none mb-3">🔀 Tubulações Interestágios e Perdas Localizadas (Eq. 5.15)</summary>
                         <div class="space-y-3 font-mono">
-                            <div class="grid grid-cols-3 gap-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
                                     <label class="text-slate-400 block mb-1">D_linha [m]</label>
                                     <input type="number" id="cfg-dlinha" value="0.10" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-white">
@@ -2854,9 +2990,10 @@ async fn index_handler() -> Html<&'static str> {
     </main>
 
     <!-- PAINEL MODO AULA -->
-    <aside id="painel-aula" class="hidden fixed top-0 right-0 h-full overflow-y-auto bg-slate-900/95 border-l border-slate-700 shadow-2xl p-4 space-y-4" style="width:340px;max-width:90vw;z-index:60;">
+    <div id="aula-backdrop" class="hidden fixed inset-0 bg-black/40 z-50" onclick="fecharPainelAula()"></div>
+    <aside id="painel-aula" role="dialog" aria-modal="true" aria-labelledby="aula-titulo" class="hidden fixed top-0 right-0 h-full overflow-y-auto bg-slate-900/95 border-l border-slate-700 shadow-2xl p-4 space-y-4" style="width:340px;max-width:90vw;z-index:60;">
         <div class="flex justify-between items-center">
-            <h3 class="text-sm font-bold text-white flex items-center gap-2"><span>🎓</span> Modo Aula — Trilhas</h3>
+            <h3 id="aula-titulo" class="text-sm font-bold text-white flex items-center gap-2"><span>🎓</span> Modo Aula — Trilhas</h3>
             <button onclick="alternarPainelAula()" class="text-slate-400 hover:text-white text-lg leading-none px-1" title="Fechar painel">✕</button>
         </div>
         <div id="aula-trilhas-botoes" class="space-y-2 text-xs"></div>
@@ -2892,17 +3029,42 @@ async fn index_handler() -> Html<&'static str> {
         let csvPiGerado = "";
         let catalogoPiGlobal = [];
 
+        function toggleSidebar(force) {
+            const abrir = typeof force === 'boolean' ? force : !document.body.classList.contains('sidebar-open');
+            document.body.classList.toggle('sidebar-open', abrir);
+            const btn = document.getElementById('btn-menu');
+            if (btn) btn.setAttribute('aria-expanded', String(abrir));
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (backdrop) backdrop.classList.toggle('hidden', !abrir);
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                toggleSidebar(false);
+                fecharPainelAula();
+            }
+        });
+
         function setTab(name) {
             ['frota', 'layout', 'dashboard', 'pi', 'diagnostico', 'sistema', 'treinamento', 'trilha', 'config'].forEach(t => {
                 const viewEl = document.getElementById(`view-${t}`);
                 const tabEl = document.getElementById(`tab-${t}`);
                 if (viewEl) viewEl.classList.add('hidden');
-                if (tabEl) tabEl.classList.remove('active');
+                if (tabEl) {
+                    tabEl.classList.remove('active');
+                    tabEl.removeAttribute('aria-current');
+                }
             });
             const targetView = document.getElementById(`view-${name}`);
             const targetTab = document.getElementById(`tab-${name}`);
             if (targetView) targetView.classList.remove('hidden');
-            if (targetTab) targetTab.classList.add('active');
+            if (targetTab) {
+                targetTab.classList.add('active');
+                targetTab.setAttribute('aria-current', 'page');
+            }
+
+            const main = document.getElementById('conteudo');
+            if (main) main.scrollTop = 0;
 
             if (name === 'frota') { carregarModelosComerciais(); carregarFrotasSalvas(); carregarFrota(); }
             if (name === 'layout') inicializarLayout();
@@ -2910,13 +3072,22 @@ async fn index_handler() -> Html<&'static str> {
             if (name === 'pi') { carregarCatalogoCompletoTags(); }
             if (name === 'sistema') { rodarDinamica('VSD'); }
             if (name === 'trilha') { carregarTrilha(); }
-            const fase = { frota: 'requisitos', layout: 'layout', sistema: 'controle', dashboard: 'monitoramento', diagnostico: 'monitoramento' }[name];
-            if (fase) marcarFaseProjeto(fase);
+
+            const fases = { frota: 'requisitos', layout: 'layout', sistema: 'controle', dashboard: 'monitoramento', diagnostico: 'monitoramento' };
+            const faixa = document.getElementById('faixa-projeto');
+            if (fases[name]) {
+                if (faixa) faixa.classList.remove('hidden');
+                marcarFaseProjeto(fases[name]);
+            } else {
+                if (faixa) faixa.classList.add('hidden');
+                marcarFaseProjeto(null);
+            }
+            toggleSidebar(false);
         }
 
         function marcarFaseProjeto(fase) {
             document.querySelectorAll('.fase-projeto').forEach(botao => {
-                const ativo = botao.id === `fase-${fase}`;
+                const ativo = Boolean(fase) && botao.id === `fase-${fase}`;
                 botao.classList.toggle('bg-cyan-900/60', ativo);
                 botao.classList.toggle('text-cyan-200', ativo);
                 botao.classList.toggle('bg-slate-800', !ativo);
@@ -2925,12 +3096,12 @@ async fn index_handler() -> Html<&'static str> {
         }
 
         function irParaFase(fase) {
-            marcarFaseProjeto(fase);
-            if (fase === 'layout') setTab('layout');
-            else if (fase === 'controle') setTab('sistema');
-            else if (fase === 'monitoramento') setTab('diagnostico');
+            if (fase === 'layout') { setTab('layout'); marcarFaseProjeto('layout'); }
+            else if (fase === 'controle') { setTab('sistema'); marcarFaseProjeto('controle'); }
+            else if (fase === 'monitoramento') { setTab('diagnostico'); marcarFaseProjeto('monitoramento'); }
             else {
                 setTab('frota');
+                marcarFaseProjeto(fase);
                 requestAnimationFrame(() => document.getElementById(`projeto-${fase}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
             }
         }
@@ -5391,11 +5562,11 @@ async fn index_handler() -> Html<&'static str> {
                 his.push((m.hi * 100).toFixed(1));
                 ruls.push(m.rul_estimado_dias.toFixed(0));
 
-                let cardBorder = 'fleet-card-ok', stTxt = '🟢 Normal', hiCor = '#059669';
+                let cardBorder = 'fleet-card-ok', stTxt = '🟢 Normal', hiCls = 'text-emerald-400';
                 if (m.hi < 0.60 || m.tem_alarmes) {
-                    cardBorder = 'fleet-card-crit'; stTxt = '🔴 Crítico / Alarme'; hiCor = '#dc2626'; cntCrit++;
+                    cardBorder = 'fleet-card-crit'; stTxt = '🔴 Crítico / Alarme'; hiCls = 'text-red-400'; cntCrit++;
                 } else if (m.hi < 0.85) {
-                    cardBorder = 'fleet-card-warn'; stTxt = '🟡 Atenção Requerida'; hiCor = '#d97706'; cntWarn++;
+                    cardBorder = 'fleet-card-warn'; stTxt = '🟡 Atenção Requerida'; hiCls = 'text-amber-400'; cntWarn++;
                 } else {
                     cntOk++;
                 }
@@ -5413,8 +5584,8 @@ async fn index_handler() -> Html<&'static str> {
                             <span class="text-xs px-2.5 py-1 rounded font-bold bg-slate-800 text-slate-200 border border-slate-700">${stTxt}</span>
                         </div>
                     </div>
-                    <div class="grid grid-cols-4 gap-3 my-3 text-xs font-mono bg-slate-900/80 p-3 rounded border border-slate-800">
-                        <div><span class="text-slate-400 block">Health Index:</span><span class="font-bold text-sm" style="color:${hiCor};">${(m.hi * 100).toFixed(1)}%</span></div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-3 text-xs font-mono bg-slate-900/80 p-3 rounded border border-slate-800">
+                        <div><span class="text-slate-400 block">Health Index:</span><span class="font-bold text-sm ${hiCls}">${(m.hi * 100).toFixed(1)}%</span></div>
                         <div title="Regra de Palmgren-Miner, Eq. 19.7/19.8"><span class="text-slate-400 block">Dano Acumulado (D):</span><span class="font-bold text-sm text-amber-400">${(m.dano_acumulado * 100).toFixed(1)}%</span></div>
                         <div title="Eq. 19.9, IC 95% via Processo Gaussiano (Eq. 19.10)"><span class="text-slate-400 block">RUL Estimado:</span><span class="font-bold text-sm text-blue-400">${m.rul_estimado_dias.toFixed(0)} dias</span></div>
                         <div><span class="text-slate-400 block">Auditoria NIS:</span><span class="font-bold ${m.nis <= 14.07 ? 'text-emerald-400' : 'text-red-400'}">${m.nis.toFixed(2)}</span></div>
@@ -5813,6 +5984,8 @@ async fn index_handler() -> Html<&'static str> {
 
         function setTheme(mode) {
             localStorage.setItem('theme_preference', mode);
+            const seletor = document.getElementById('sel-tema');
+            if (seletor) seletor.value = mode;
             ['light', 'dark', 'soft-light', 'soft-dark', 'auto'].forEach(m => {
                 const btn = document.getElementById(`btn-theme-${m}`);
                 if (btn) btn.classList.toggle('active', m === mode);
@@ -5830,6 +6003,16 @@ async fn index_handler() -> Html<&'static str> {
         // Detecta preferência salva
         const savedTheme = localStorage.getItem('theme_preference') || 'auto';
         setTheme(savedTheme);
+
+        const portaApi = document.getElementById('porta-api');
+        if (portaApi) portaApi.textContent = location.port || '8080';
+
+        // Rótulos acessíveis para os sliders da barra lateral
+        document.querySelectorAll('#sidebar input[type="range"]').forEach((el) => {
+            if (el.getAttribute('aria-label')) return;
+            const rotulo = el.parentElement?.querySelector('span')?.textContent?.trim();
+            if (rotulo) el.setAttribute('aria-label', rotulo.replace(/\s*:$/, ''));
+        });
 
         // ── TRILHA DIDÁTICA ─────────────────────────────────────────────────
         let trilhaModulosCache = [];
@@ -5993,11 +6176,19 @@ async fn index_handler() -> Html<&'static str> {
 
         async function alternarPainelAula() {
             const painel = document.getElementById('painel-aula');
-            painel.classList.toggle('hidden');
-            if (!painel.classList.contains('hidden')) {
+            const backdrop = document.getElementById('aula-backdrop');
+            const abrir = painel.classList.contains('hidden');
+            painel.classList.toggle('hidden', !abrir);
+            if (backdrop) backdrop.classList.toggle('hidden', !abrir);
+            if (abrir) {
                 await carregarCurriculo();
                 renderizarPainelAula();
             }
+        }
+
+        function fecharPainelAula() {
+            document.getElementById('painel-aula')?.classList.add('hidden');
+            document.getElementById('aula-backdrop')?.classList.add('hidden');
         }
 
         function selecionarTrilhaAula(id) {
@@ -6101,11 +6292,13 @@ async fn index_handler() -> Html<&'static str> {
         }
 
         // Relógio e Inicialização
-        setInterval(() => {
+        const atualizarRelogio = () => {
             document.getElementById('clock-display').innerText = new Date().toLocaleString('pt-BR');
-        }, 1000);
+        };
+        atualizarRelogio();
+        setInterval(atualizarRelogio, 1000);
 
-        carregarDashboard();
+        setTab('dashboard');
         carregarOpcoesCatalogo();
     </script>
 </body>

@@ -4,6 +4,7 @@
 # Uso:
 #   ./iniciar.sh                    sobe o servidor e abre o navegador
 #   ./iniciar.sh --stop             encerra o servidor iniciado por este script
+#   ./iniciar.sh --restart          encerra qualquer instância e sobe de novo
 #   ./iniciar.sh --status           mostra se está no ar
 #   ./iniciar.sh --instalar-atalho  instala o atalho no menu do GNOME
 #   ./iniciar.sh --instalar-servico instala e ativa o serviço systemd de usuário
@@ -140,6 +141,18 @@ remover_servico() {
   echo "Serviço removido. O servidor manual, se houver, não foi tocado."
 }
 
+reiniciar() {
+  if systemctl --user is-active --quiet "$SERVICO" 2>/dev/null; then
+    systemctl --user restart "$SERVICO"
+    echo "Serviço systemd reiniciado."
+    return 0
+  fi
+  pkill -x compressor2 2>/dev/null || true
+  rm -f "$PIDFILE"
+  sleep 1
+  subir
+}
+
 abrir_navegador() {
   [[ -n "${COMPRESSOR2_NO_BROWSER:-}" ]] && return 0
   if command -v xdg-open >/dev/null 2>&1 && [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
@@ -179,13 +192,14 @@ subir() {
 
 case "${1:-}" in
   --stop|--parar) parar ;;
+  --restart|--reiniciar) reiniciar ;;
   --status) status ;;
   --instalar-atalho) instalar_atalho ;;
   --instalar-servico) instalar_servico ;;
   --remover-servico) remover_servico ;;
   "") subir ;;
   *)
-    echo "Uso: $0 [--stop|--status|--instalar-atalho|--instalar-servico|--remover-servico]" >&2
+    echo "Uso: $0 [--stop|--restart|--status|--instalar-atalho|--instalar-servico|--remover-servico]" >&2
     exit 2
     ;;
 esac

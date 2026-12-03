@@ -72,6 +72,7 @@ Acesse: **`http://localhost:8080`**
 ```bash
 ./iniciar.sh                    # sobe, espera o health check e abre o navegador
 ./iniciar.sh --status           # confirma se está no ar
+./iniciar.sh --restart          # encerra qualquer instância e sobe de novo
 ./iniciar.sh --stop             # encerra o servidor iniciado pelo script
 ./iniciar.sh --instalar-atalho  # cria o atalho no menu do GNOME
 ./iniciar.sh --instalar-servico # instala e ativa o serviço systemd de usuário
@@ -90,6 +91,24 @@ reinicia em caso de falha. Acompanhe com
 `journalctl --user -u compressor2.service -f`. Se o binário for movido ou
 recompilado noutro caminho, rode `--instalar-servico` de novo para atualizar a
 unidade.
+
+Para subir numa porta alternativa (útil para testar uma versão sem parar a que
+já está no ar):
+
+```bash
+COMPRESSOR2_PORT=8081 ./target/debug/compressor2
+```
+
+### Interface e acessibilidade
+
+A SPA usa cinco temas (Claro, Escuro, Areia, Grafite e Auto) e layout
+responsivo de 768 px a 1920 px: a barra lateral vira gaveta abaixo de 1280 px,
+a navegação compacta cabe em uma linha a partir de 1024 px e os cartões de KPI
+refluem em duas colunas no tablet. O tema é escolhido por um seletor único no
+cabeçalho. Há link “Pular para o conteúdo”, foco visível, `aria-current` nas
+abas, rótulos nos sliders e o painel Modo Aula fecha por `Esc` ou clique fora.
+O Modo Treinamento segue a sequência 1 (observação) → 2 (leitura e hipótese) →
+3 (formulário e parecer).
 
 ---
 
