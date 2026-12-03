@@ -9,6 +9,14 @@ A versão global do repositório está em `VERSION` e segue SemVer (`vX.Y.Z`). D
 
 ## Não lançado
 
+### BKA-13 — Launcher local do aplicativo Rust
+
+- **Origem:** retomada de 02/12/2026; o sandbox do agente encerra os processos ao fim de cada chamada (`bwrap --unshare-pid --die-with-parent`), então o servidor precisa ser iniciado pelo terminal do usuário.
+- **Entrega:** `compressor2/iniciar.sh` com `--stop`, `--status` e `--instalar-atalho`; usa `target/release/compressor2` ou `target/debug/compressor2`, compila com `cargo build --bin compressor2` se nenhum existir, espera `GET /api/health`, registra PID/log em `target/` e abre o navegador quando há sessão gráfica. `compressor2/Compressor2.desktop` tem caminho absoluto e fica fora do git, mesma convenção de `aplicativo/iniciar_simulador.desktop`; `--instalar-atalho` gera a versão correta em `~/.local/share/applications/`.
+- **Documentação:** `compressor2/README.md` e `README.md` passam a citar o launcher; `.gitignore` ignora o `.desktop` específico da máquina.
+- **Verificação:** `./iniciar.sh` subiu e respondeu `{"status":"ok","version":"2.0.0"}`; `--status` repetiu o health check; `--stop` encerrou o PID e a porta 8080 ficou fechada; `--instalar-atalho` gerou o `.desktop` correto com `HOME` temporário; `bash -n` e `git diff --check` sem erros.
+- **Commit:** este bloco, com a mensagem `chore: adiciona launcher local do aplicativo Rust`.
+
 ### BKA-12 — Sincronização de estado e documentação do aplicativo
 
 - **Origem:** retomada de 02/12/2026, após o BKA-11, a pedido do autor: fechar as divergências documentais e, em seguida, atualizar a documentação do aplicativo.

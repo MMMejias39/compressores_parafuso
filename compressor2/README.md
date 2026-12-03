@@ -68,6 +68,20 @@ cargo run --bin compressor2
 ```
 Acesse: **`http://localhost:8080`**
 
+### Launcher local
+```bash
+./iniciar.sh                    # sobe, espera o health check e abre o navegador
+./iniciar.sh --status           # confirma se está no ar
+./iniciar.sh --stop             # encerra o servidor iniciado pelo script
+./iniciar.sh --instalar-atalho  # cria o atalho no menu do GNOME
+```
+O script usa `target/release/compressor2` ou `target/debug/compressor2`; se
+nenhum existir, compila com `cargo build --bin compressor2`. Log e PID ficam em
+`target/`. O arquivo `Compressor2.desktop` tem caminho absoluto e é específico
+desta máquina, por isso fica fora do git (mesma convenção de
+`aplicativo/iniciar_simulador.desktop`); `--instalar-atalho` gera a versão
+correta em `~/.local/share/applications/`.
+
 ---
 
 ## 📡 Endpoints REST da API

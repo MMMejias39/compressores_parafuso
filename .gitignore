@@ -31,6 +31,7 @@ catalogo/frotas_salvas.json.tmp
 # Launcher .desktop com caminho absoluto — específico de cada máquina/clone
 # (iniciar_simulador.sh, o script em si, é portável e continua versionado)
 aplicativo/iniciar_simulador.desktop
+compressor2/Compressor2.desktop
 
 # Configuração local do Claude Code (pessoal, não compartilhada)
 .claude/settings.local.json

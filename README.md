@@ -85,6 +85,9 @@ cargo test --workspace
 
 # Iniciar o servidor web
 cargo run --bin compressor2
+
+# Ou usar o launcher local (sobe e abre o navegador)
+./iniciar.sh
 ```
 Acesse no navegador: **[http://localhost:8080](http://localhost:8080)**
 
