@@ -8,7 +8,8 @@ implementados em ``cenarios_falha.py`` e ``treinamento_falhas.py``.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 
 @dataclass
@@ -28,6 +29,9 @@ class ModuloDidatico:
     conceitos: List[str]
     cenario_relacionado_id: Optional[str]  # id em cenarios_falha.CATALOGO_CENARIOS
     quiz: List[PerguntaQuiz] = field(default_factory=list)
+    slides_dir: Optional[str] = None  # pasta relativa a aplicativo/ com os slides
+    slides_paginas: Optional[Tuple[int, int]] = None  # faixa de páginas no PDF
+    slides_titulo: Optional[str] = None  # título da seção na apresentação
 
 
 TRILHA_ANATOMIA_DIAGNOSTICO: List[ModuloDidatico] = [
@@ -51,6 +55,9 @@ TRILHA_ANATOMIA_DIAGNOSTICO: List[ModuloDidatico] = [
             "recirculação interna e cai a eficiência volumétrica (Eq. 9.3).",
         ],
         cenario_relacionado_id="folga_lp",
+        slides_dir="assets/slides/anatomia_rotores",
+        slides_titulo="Módulo 1 — Anatomia dos rotores",
+        slides_paginas=(7, 18),
         quiz=[
             PerguntaQuiz(
                 pergunta="Por que o compressor de parafuso oil-free não usa óleo para selar os rotores?",
@@ -101,6 +108,9 @@ TRILHA_ANATOMIA_DIAGNOSTICO: List[ModuloDidatico] = [
             "A tensão de flexão na raiz do dente (σ_b) é usada no prognóstico de fadiga (Cap. 19).",
         ],
         cenario_relacionado_id="eta_mec_mancais",
+        slides_dir="assets/slides/sincronismo_engrenagens",
+        slides_titulo="Módulo 2 — Sincronismo e transmissão",
+        slides_paginas=(19, 25),
         quiz=[
             PerguntaQuiz(
                 pergunta="Qual é a principal função das engrenagens de sincronismo no compressor de parafuso?",
@@ -152,6 +162,9 @@ TRILHA_ANATOMIA_DIAGNOSTICO: List[ModuloDidatico] = [
             "Ponto I: vaso pulmão/rede — acumulação e distribuição para os consumidores.",
         ],
         cenario_relacionado_id="fouling_intercooler",
+        slides_dir="assets/slides/estagios_lp_hp",
+        slides_titulo="Módulo 3 — Estágios LP, HP e intercooler",
+        slides_paginas=(26, 36),
         quiz=[
             PerguntaQuiz(
                 pergunta="Por que o intercooler entre o LP e o HP é essencial para a eficiência?",
@@ -204,6 +217,9 @@ TRILHA_ANATOMIA_DIAGNOSTICO: List[ModuloDidatico] = [
             "Colmatagem do leito eleva a perda de carga e reduz o HI_des (Eq. 15.14).",
         ],
         cenario_relacionado_id="psa_breakthrough",
+        slides_dir="assets/slides/secador_psa",
+        slides_titulo="Módulo 4C — Admissão, tratamento e proteção",
+        slides_paginas=(57, 74),
         quiz=[
             PerguntaQuiz(
                 pergunta="O que indica que o leito dessecante está em breakthrough?",
@@ -252,6 +268,9 @@ TRILHA_ANATOMIA_DIAGNOSTICO: List[ModuloDidatico] = [
             "PSV vazando: dP/dt do vaso cai, SPC sobe e a unidade não mantém pressão de pico.",
         ],
         cenario_relacionado_id=None,
+        slides_dir="assets/slides/diagnostico_causal",
+        slides_titulo="Módulo 5 — Diagnóstico causal integrado",
+        slides_paginas=(75, 80),
         quiz=[
             PerguntaQuiz(
                 pergunta="Um operador observa: LP_TDISC subindo, ELE_I subindo, mas MEC_VIB_RMS quase normal. "
@@ -383,3 +402,14 @@ def progresso_geral(respostas_por_modulo: Dict[str, Dict[int, int]]) -> Dict[str
         "score_medio_pct": score_medio,
         "modulos": resultados,
     }
+
+
+def slides_do_modulo(modulo_id: str) -> List[Path]:
+    """Retorna os slides PNG da apresentação associados a um módulo."""
+    modulo = obter_modulo(modulo_id)
+    if modulo is None or not modulo.slides_dir:
+        return []
+    base = Path(__file__).resolve().parent.parent / modulo.slides_dir
+    if not base.is_dir():
+        return []
+    return sorted(base.glob("slide-*.png"), key=lambda p: int(p.stem.split("-")[-1]))

@@ -816,6 +816,19 @@ if st.session_state["modo_treinamento"]:
                 for conceito in modulo.conceitos:
                     st.markdown(f"- {conceito}")
 
+            # Apresentação da etapa (slides do treinamento)
+            if modulo.slides_dir:
+                with st.expander("📽️ Apresentação desta etapa", expanded=False):
+                    slides = trilha_didatica.slides_do_modulo(modulo.id)
+                    if not slides:
+                        st.warning("Slides desta etapa ainda não foram gerados. Rode `pdftoppm` a partir de `apresentacao_treinamento_compressores.pdf`.")
+                    else:
+                        ini, fim = modulo.slides_paginas
+                        st.caption(f"{modulo.slides_titulo} — slides {ini}–{fim} ({len(slides)} páginas).")
+                        n = st.slider("Slide", 1, len(slides), 1, key=f"slide_{modulo.id}")
+                        st.image(str(slides[n - 1]), width="stretch",
+                                 caption=f"Slide {n} de {len(slides)} — {modulo.titulo}")
+
             # Link para cenário prático relacionado
             if modulo.cenario_relacionado_id:
                 cenario_rel = next(
