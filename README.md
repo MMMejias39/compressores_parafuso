@@ -124,9 +124,9 @@ O simulador modela o trem contínuo de ar comprimido para instalações offshore
 | **Dashboard do ativo** | 7 nós em tempo real, balanço exergético, emissões de $\text{CO}_2$ e telemetria PI. | ISO 1217, Eq. 17.3 (exergia destruída), Eq. 11.11 (SPC) |
 | **Telemetria PI e dados** | Telemetria sintética com ruído calibrado, exportação CSV para PI DataLink e ingestão validada por EKF. | Tabela 18.1 (26+ tags ISA 18.2), teste NIS |
 | **Diagnóstico e IA** | Classificador bayesiano de falhas, explicabilidade SHAP, EKF, PSO para setpoint ótimo e MPC. | Eq. 29.2, Cap. 28 (EKF), Eq. 24.3 (PSO), Cap. 14 (MPC) |
-| **Sistema e dinâmica** | Vaso pulmão ($P_{vaso}$, $P_{in}$, $P_{out}$), modos VSD × carga/alívio, PSA em Gantt e integração. | $\frac{\mathrm{d}P}{\mathrm{d}t} = \frac{RT}{V}(\dot{m}_{in} - \dot{m}_{out})$, rampa VSD ($\tau = 5$ s) |
+| **Sistema e dinâmica** | Vaso pulmão ($P_{vaso}$, $P_{in}$, $P_{out}$), modos VSD × carga/alívio, PSA em Gantt e integração. | $dP/dt = (RT/V)(\dot{m}_{in} - \dot{m}_{out})$, rampa VSD ($\tau = 5$ s) |
 | **Arena de treinamento** | Casos cegos com hipótese causal, subsistema e severidade, avaliados por parecer técnico. | Catálogo de mecanismos de falha do livro (Cap. 28) |
-| **Configurações e trens** | Trens de $N = 1 \ldots 12$, FAD unitária de 5 a 80 m³/min, redundância $N+0$, $N+1$ e $2N$. | API 619 / ISO 1217 |
+| **Configurações e trens** | Trens de compressores parametrizáveis ($N$), FAD unitária configurável, redundância $N+0$, $N+1$ e $2N$. | API 619 / ISO 1217 |
 
 ## Números do projeto
 
