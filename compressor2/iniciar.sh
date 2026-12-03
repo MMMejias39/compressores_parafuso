@@ -2,13 +2,15 @@
 # Inicia o Digital Twin Compressor 2.0 (Rust/Axum) em http://localhost:8080.
 #
 # Uso:
-#   ./iniciar.sh                 sobe o servidor e abre o navegador
-#   ./iniciar.sh --stop          encerra o servidor iniciado por este script
-#   ./iniciar.sh --status        mostra se está no ar
+#   ./iniciar.sh                    sobe o servidor e abre o navegador
+#   ./iniciar.sh --stop             encerra o servidor iniciado por este script
+#   ./iniciar.sh --status           mostra se está no ar
 #   ./iniciar.sh --instalar-atalho  instala o atalho no menu do GNOME
+#   ./iniciar.sh --instalar-servico instala e ativa o serviço systemd de usuário
+#   ./iniciar.sh --remover-servico  desativa e remove o serviço systemd
 #
 # Variáveis:
-#   COMPRESSOR2_NO_BROWSER=1     não abre o navegador
+#   COMPRESSOR2_NO_BROWSER=1        não abre o navegador
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,8 +19,27 @@ cd "$SCRIPT_DIR"
 URL="http://localhost:8080"
 LOG="target/compressor2.log"
 PIDFILE="target/compressor2.pid"
+SERVICO="compressor2.service"
+
+resolver_binario() {
+  local cand
+  for cand in target/release/compressor2 target/debug/compressor2; do
+    if [[ -x "$cand" ]]; then
+      realpath "$cand"
+      return 0
+    fi
+  done
+  echo "Binário não encontrado; compilando..." >&2
+  cargo build --bin compressor2 >&2
+  realpath target/debug/compressor2
+}
 
 parar() {
+  if systemctl --user is-active --quiet "$SERVICO" 2>/dev/null; then
+    systemctl --user stop "$SERVICO"
+    echo "Serviço systemd parado (a unidade continua instalada)."
+    return 0
+  fi
   if [[ -f "$PIDFILE" ]]; then
     local pid
     pid="$(cat "$PIDFILE")"
@@ -35,6 +56,9 @@ parar() {
 }
 
 status() {
+  if systemctl --user is-active --quiet "$SERVICO" 2>/dev/null; then
+    echo "Serviço systemd: ativo"
+  fi
   if curl -fsS "$URL/api/health" >/dev/null 2>&1; then
     echo "No ar em $URL"
     curl -s "$URL/api/health"
@@ -49,7 +73,7 @@ instalar_atalho() {
   local destino="$HOME/.local/share/applications/compressor2.desktop"
   mkdir -p "$(dirname "$destino")"
   chmod +x "$SCRIPT_DIR/iniciar.sh"
-  cat > "$destino" <<EOF
+  cat >"$destino" <<EOF
 [Desktop Entry]
 Type=Application
 Version=1.0
@@ -69,6 +93,53 @@ EOF
   echo "Procure por \"Digital Twin Compressor 2.0\" no menu de aplicativos."
 }
 
+instalar_servico() {
+  local unitdir="$HOME/.config/systemd/user"
+  local unit="$unitdir/$SERVICO"
+  local bin
+  bin="$(resolver_binario)"
+
+  if curl -fsS "$URL/api/health" >/dev/null 2>&1; then
+    echo "Já há um servidor no ar em $URL; encerrando antes de ativar o serviço..."
+    parar
+    sleep 1
+  fi
+
+  mkdir -p "$unitdir"
+  cat >"$unit" <<EOF
+[Unit]
+Description=Digital Twin Compressor 2.0 (Rust/Axum)
+
+[Service]
+Type=simple
+WorkingDirectory=$SCRIPT_DIR
+ExecStart=$bin
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
+EOF
+  echo "Unidade criada em $unit"
+
+  if ! systemctl --user daemon-reload; then
+    echo "Não foi possível falar com o systemd do usuário." >&2
+    echo "Ative manualmente com: systemctl --user enable --now $SERVICO" >&2
+    return 1
+  fi
+  systemctl --user enable --now "$SERVICO"
+  echo "Serviço ativado. Ele sobe com a sessão e reinicia em caso de falha."
+  echo "Logs: journalctl --user -u $SERVICO -f"
+  systemctl --user --no-pager status "$SERVICO" || true
+}
+
+remover_servico() {
+  systemctl --user disable --now "$SERVICO" 2>/dev/null || true
+  rm -f "$HOME/.config/systemd/user/$SERVICO"
+  systemctl --user daemon-reload 2>/dev/null || true
+  echo "Serviço removido. O servidor manual, se houver, não foi tocado."
+}
+
 abrir_navegador() {
   [[ -n "${COMPRESSOR2_NO_BROWSER:-}" ]] && return 0
   if command -v xdg-open >/dev/null 2>&1 && [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
@@ -83,20 +154,8 @@ subir() {
     return 0
   fi
 
-  local bin=""
-  local cand
-  for cand in target/release/compressor2 target/debug/compressor2; do
-    if [[ -x "$cand" ]]; then
-      bin="$cand"
-      break
-    fi
-  done
-
-  if [[ -z "$bin" ]]; then
-    echo "Binário não encontrado; compilando..."
-    cargo build --bin compressor2
-    bin="target/debug/compressor2"
-  fi
+  local bin
+  bin="$(resolver_binario)"
 
   mkdir -p target
   nohup "$bin" >>"$LOG" 2>&1 &
@@ -122,9 +181,11 @@ case "${1:-}" in
   --stop|--parar) parar ;;
   --status) status ;;
   --instalar-atalho) instalar_atalho ;;
+  --instalar-servico) instalar_servico ;;
+  --remover-servico) remover_servico ;;
   "") subir ;;
   *)
-    echo "Uso: $0 [--stop|--status|--instalar-atalho]" >&2
+    echo "Uso: $0 [--stop|--status|--instalar-atalho|--instalar-servico|--remover-servico]" >&2
     exit 2
     ;;
 esac

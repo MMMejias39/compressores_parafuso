@@ -9,6 +9,13 @@ A versão global do repositório está em `VERSION` e segue SemVer (`vX.Y.Z`). D
 
 ## Não lançado
 
+### BKA-14 — Serviço systemd de usuário para o app Rust
+
+- **Origem:** pedido de 02/12/2026 para o servidor subir com a sessão, já que o sandbox do agente não mantém processos entre chamadas.
+- **Entrega:** `compressor2/iniciar.sh` ganhou `--instalar-servico` e `--remover-servico`. A unidade `~/.config/systemd/user/compressor2.service` usa binário e `WorkingDirectory` absolutos, `Restart=on-failure`, `RestartSec=3` e `WantedBy=default.target`; a instalação roda `daemon-reload`, `enable --now` e mostra o `status`, e a remoção desabilita, apaga a unidade e recarrega. `--stop` e `--status` passam a reconhecer o serviço. `compressor2/README.md` documenta o fluxo e o `journalctl`.
+- **Verificação:** `bash -n`; geração da unidade com `HOME` temporário e `systemctl` simulado — caminhos absolutos corretos e chamadas `daemon-reload`, `enable --now` e `status`; `--remover-servico` apagou a unidade; `./iniciar.sh` voltou a subir, responder `{"status":"ok","version":"2.0.0"}` e parar pelo PID; `git diff --check` sem erros. O `enable` real não foi executado neste ambiente porque o systemd de usuário não é acessível no sandbox.
+- **Commit:** este bloco, com a mensagem `feat: adiciona serviço systemd de usuário para o app Rust`.
+
 ### BKA-13 — Launcher local do aplicativo Rust
 
 - **Origem:** retomada de 02/12/2026; o sandbox do agente encerra os processos ao fim de cada chamada (`bwrap --unshare-pid --die-with-parent`), então o servidor precisa ser iniciado pelo terminal do usuário.

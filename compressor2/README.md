@@ -74,6 +74,8 @@ Acesse: **`http://localhost:8080`**
 ./iniciar.sh --status           # confirma se está no ar
 ./iniciar.sh --stop             # encerra o servidor iniciado pelo script
 ./iniciar.sh --instalar-atalho  # cria o atalho no menu do GNOME
+./iniciar.sh --instalar-servico # instala e ativa o serviço systemd de usuário
+./iniciar.sh --remover-servico  # desativa e remove o serviço
 ```
 O script usa `target/release/compressor2` ou `target/debug/compressor2`; se
 nenhum existir, compila com `cargo build --bin compressor2`. Log e PID ficam em
@@ -81,6 +83,13 @@ nenhum existir, compila com `cargo build --bin compressor2`. Log e PID ficam em
 desta máquina, por isso fica fora do git (mesma convenção de
 `aplicativo/iniciar_simulador.desktop`); `--instalar-atalho` gera a versão
 correta em `~/.local/share/applications/`.
+
+`--instalar-servico` grava `~/.config/systemd/user/compressor2.service` com o
+binário e o diretório atuais, habilita o serviço para subir com a sessão e o
+reinicia em caso de falha. Acompanhe com
+`journalctl --user -u compressor2.service -f`. Se o binário for movido ou
+recompilado noutro caminho, rode `--instalar-servico` de novo para atualizar a
+unidade.
 
 ---
 
