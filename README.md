@@ -1,70 +1,91 @@
-# Gêmeo Digital de Sistemas de Compressão Offshore (Digital Twin & Industrial AI)
+# Gêmeo Digital de Sistemas de Compressão Offshore
 
-Este repositório reúne o ecossistema completo de engenharia, modelagem matemática, código-fonte e inteligência artificial industrial:
+**Livro técnico + simuladores + gêmeo digital** de um trem de ar comprimido *oil-free* de dois estágios para plantas offshore (FPSO e plataformas fixas).
 
-1. **O livro — Volume 0** — *Notações e Cálculo Básico* (`Volume_0_Notacoes_e_Calculo.tex`/`.pdf`). Pré-requisito matemático da coleção: notação e linguagem simbólica, análise dimensional, funções, vetores, cálculo diferencial e integral, equações diferenciais e séries/aproximações.
-2. **O livro — Volume I** — *Fundamentos de Mecânica do Contínuo, Termofluidos e Sistemas de Medição: Bases Teóricas para Máquinas Rotodinâmicas* (`Volume_I_Fundamentos.tex`/`.pdf`). Reúne os fundamentos de mecânica dos sólidos e fluidos, termodinâmica aplicada, psicrometria, transferência de calor, eletricidade industrial, dinâmica de rotores e instrumentação.
-3. **O livro — Volume II** — *Gêmeo Digital de Sistemas de Compressão Offshore: Diretrizes Técnicas, Modelagem e Implementação* (`compressores.tex`/`compressores.pdf`). Cobre a física rigorosa de um trem de compressão de ar de parafuso duplo *oil-free* em dois estágios, tratamento térmico/adsorção (PSA), armazenamento em vasos de pressão e a metodologia de Gêmeo Digital (EKF, VAE, PIML, MPC, PSO, identificação por problema inverso, catálogo de falhas causais e supervisório de frota).
-4. **A edição completa** — *Enciclopédia de Máquinas Rotodinâmicas: Edição Completa* (`Enciclopedia_Completa.tex`/`.pdf`). Os três volumes reunidos num único documento de 321 páginas, com capa, dedicatória e prefácio próprios, sumário geral e bibliografia unificada (86 referências). **Os volumes avulsos continuam sendo os canônicos** — a edição completa é *gerada* a partir deles por `scripts/gerar_edicao_completa.py`, de modo que nunca divirja. A numeração de capítulos, equações, figuras e tabelas de cada volume é preservada exatamente como na edição avulsa: a Equação 5.5 do Volume II continua sendo a Equação 5.5 lá dentro, e toda citação externa — inclusive as do código dos simuladores — permanece válida.
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-2ea44f)](LICENSE)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-2.0.0-blue)
+![Testes](https://img.shields.io/badge/testes-31-brightgreen)
+![WCAG](https://img.shields.io/badge/WCAG-2.1%20AA-blueviolet)
+![Execução](https://img.shields.io/badge/execu%C3%A7%C3%A3o-offline%20%2F%20on--premise-informational)
 
-   ```bash
-   python3 scripts/gerar_edicao_completa.py   # monta o .tex a partir dos 3 volumes
-   latexmk -pdf Enciclopedia_Completa.tex      # ou pdflatex 3x
-   ```
+> **Em uma frase:** da termodinâmica de primeiros princípios ao supervisório de frota com EKF, PIML e MPC — o mesmo sistema físico descrito no livro, implementado em Rust e Python.
 
-   Três arquivos da edição completa são **editáveis à mão** (o gerador apenas os inclui, nunca os sobrescreve):
-   `capa_edicao_completa.tex` — em TikZ vetorial puro, sem imagem externa (nada a licenciar, escala sem perda em qualquer formato de impressão);
-   `dedicatoria_edicao_completa.tex` e `prefacio_edicao_completa.tex` — a dedicatória e o prefácio da edição reunida. Na edição completa, a dedicatória e o prefácio de cada volume dão lugar a estes dois; nos volumes avulsos eles continuam intactos.
+## Sumário
 
-5. **Aplicações de Simulação & Gêmeo Digital**:
-   - **Versão Rust 2.0 (`compressor2/`)**: Implementação industrial de alta performance em Rust (Axum + Vanilla JS/Tailwind/Chart.js). Servidor assíncrono nativo, tempo de resposta sub-milissegundo, conformidade visual **WCAG 2.1 AA** (auditoria automatizada via Chrome Headless), arquitetura dinâmica de trens de compressores, 7 nós termodinâmicos, 26+ tags industriais OSIsoft PI, arena de treinamento de operadores com parecer causal e conformidade estrutural com **ASME VIII Div. 1**.
-   - **Versão Python (`aplicativo/`)**: Simulador analítico e exploratório em Python 3.10+ com interface Streamlit, servindo de protótipo de pesquisa e validação física das equações.
+- [O que é](#o-que-é)
+- [Comece em 3 comandos](#comece-em-3-comandos)
+- [Galeria](#galeria)
+- [Como funciona](#como-funciona)
+- [Funcionalidades](#funcionalidades)
+- [Números do projeto](#números-do-projeto)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Status e escopo](#status-e-escopo)
+- [Como citar](#como-citar)
+- [Licença](#licença)
+- [Contribuindo](#contribuindo)
 
----
+## O que é
 
-## 📸 Galeria
+O repositório reúne três camadas que evoluem juntas:
+
+- **O livro** — três volumes canônicos em LaTeX (Volume 0: notações e cálculo; Volume I: fundamentos de mecânica, termofluidos e medição; Volume II: o gêmeo digital) e a **Edição Completa** de 321 páginas, gerada a partir deles com 86 referências unificadas. A numeração de capítulos, equações, figuras e tabelas é preservada — a Equação 5.5 do Volume II continua sendo a 5.5 na edição reunida, e as citações do código permanecem válidas.
+- **Os simuladores** — a mesma física em duas implementações: **Rust 2.0** (`compressor2/`, Axum + SPA, foco industrial) e **Python/Streamlit** (`aplicativo/`, análise exploratória e validação das equações).
+- **O gêmeo digital** — 7 nós termodinâmicos, diagnóstico bayesiano, EKF de estado aumentado, PIML, MPC, PSO, prognóstico de RUL e supervisório de frota, com telemetria sintética no padrão PI.
+
+Documentação detalhada: [`compressor2/README.md`](compressor2/README.md) e [`aplicativo/README.md`](aplicativo/README.md).
+
+## Comece em 3 comandos
+
+**Rust (recomendado):**
+
+```bash
+cd compressor2
+cargo test --workspace        # 31 testes
+cargo run --bin compressor2   # http://localhost:8080
+```
+
+**Python/Streamlit:**
+
+```bash
+cd aplicativo
+python3 -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run app.py                                # http://localhost:8501
+```
+
+Pré-requisitos: Rust estável (edition 2021) e Python 3.10+. LaTeX é necessário apenas para regerar os PDFs.
+
+## Galeria
 
 ### O parafuso
 
-<p align="center">
-  <img src="docs/img/parafuso-rotores.jpg" alt="Par de rotores do compressor de parafuso duplo" width="720">
-</p>
+<a href="docs/img/parafuso-rotores.jpg"><img src="docs/img/parafuso-rotores.jpg" alt="Par de rotores do compressor de parafuso duplo" width="720"></a>
 
 *Par de rotores do compressor de parafuso duplo: admissão, redução de volume ao longo do engrenamento e descarga, com o gêmeo digital acoplado ao modelo físico.*
 
-<p align="center">
-  <img src="docs/img/estagio-compressor.png" alt="Estágio de compressão modelado em 3D" width="620">
-</p>
+<a href="docs/img/estagio-compressor.png"><img src="docs/img/estagio-compressor.png" alt="Estágio de compressão modelado em 3D" width="620"></a>
 
 *Estágio de compressão (carcaça, flanges e bocais) modelado em 3D a partir das equações do Volume II.*
 
 ### A enciclopédia
 
-<p align="center">
-  <img src="docs/img/capa-enciclopedia.png" alt="Capa da Enciclopédia de Máquinas Rotodinâmicas — Edição Completa" width="420">
-</p>
+<a href="docs/img/capa-enciclopedia.png"><img src="docs/img/capa-enciclopedia.png" alt="Capa da Enciclopédia de Máquinas Rotodinâmicas — Edição Completa" width="420"></a>
 
 *Capa da Edição Completa, em TikZ vetorial: os três volumes reunidos, com a numeração original preservada.*
 
 ### O aplicativo
 
-<p align="center">
-  <img src="docs/img/aplicativo-conjunto-3d.png" alt="Vista 3D do conjunto com pontos de medição no aplicativo Rust" width="860">
-</p>
+<a href="docs/img/aplicativo-conjunto-3d.png"><img src="docs/img/aplicativo-conjunto-3d.png" alt="Vista 3D do conjunto com pontos de medição no aplicativo Rust" width="860"></a>
 
 *Vista 3D do conjunto com pontos de medição, exibida pelo aplicativo Rust (model-viewer + GLB local).*
 
-<p align="center">
-  <img src="docs/img/aplicativo-conjunto-pontos.png" alt="Vista explodida do conjunto no aplicativo" width="860">
-</p>
+<a href="docs/img/aplicativo-conjunto-pontos.png"><img src="docs/img/aplicativo-conjunto-pontos.png" alt="Vista explodida do conjunto no aplicativo" width="860"></a>
 
 *Vista explodida do conjunto, usada na inspeção de montagem e no treinamento de operadores.*
 
----
+## Como funciona
 
-## 🏭 Arquitetura do Sistema Físico e Nós Termodinâmicos
-
-O simulador modela o trem contínuo de ar comprimido para instalações offshore (FPSO / Plataformas Fixas) e plantas de processo:
+O simulador modela o trem contínuo de ar comprimido para instalações offshore (FPSO / plataformas fixas) e plantas de processo:
 
 ```
 [Nó A: Atmosfera] ──> [Filtro de Admissão] ──> [Nó B: Sucção LP (Sub-atmosférica)]
@@ -82,96 +103,90 @@ O simulador modela o trem contínuo de ar comprimido para instalações offshore
        └──> [Nó G: Vaso Pulmão (Air Receiver)] ──> [Rede de Distribuição / Consumidores]
 ```
 
-### Normas Técnicas e Critérios de Engenharia Atendidos:
-- **ISO 1217 (Anexo C/E)**: Cálculo de vazão efetiva (FAD), consumo específico de energia (SPC) e rendimento isentrópico/isotérmico.
-- **API 619**: Compressores rotativos de deslocamento positivo para serviços de petróleo e gás (limites de vibração RMS, temperaturas máximas de carcaça e folgas).
-- **ISO 8573-1 (Classe 2)**: Monitoramento contínuo do Ponto de Orvalho sob Pressão (PDP $\le -40^\circ\text{C}$).
-- **ASME VIII Div. 1**: Rastreamento estrutural de vasos de pressão, Pressão Máxima de Trabalho Admissível ($\text{PMTA} = 10.0\text{ bar}$), pressão mínima crítica de rede ($P_{mín} = 6.0\text{ bar}$) e taxa máxima de despressurização $\frac{dP}{dt}$.
-- **ISA 18.2**: Gestão de alarmes industriais (Normal, Alerta High/Low, Trip HH/LL).
-- **OSIsoft PI System**: Catálogo e exportador/importador de telemetria com mais de 26 tags industriais (Tabela 18.1).
+### Normas e critérios de engenharia
 
----
+- **ISO 1217 (Anexo C/E)** — vazão efetiva (FAD), consumo específico (SPC) e rendimento isentrópico/isotérmico.
+- **API 619** — compressores rotativos de deslocamento positivo para petróleo e gás: vibração RMS, temperaturas de carcaça e folgas.
+- **ISO 8573-1 (Classe 2)** — ponto de orvalho sob pressão (PDP $\le -40\,^\circ\text{C}$).
+- **ASME VIII Div. 1** — rastreamento estrutural dos vasos, PMTA de 10,0 bar, pressão mínima de rede de 6,0 bar e taxa de despressurização $\mathrm{d}P/\mathrm{d}t$.
+- **ISA 18.2** — gestão de alarmes (Normal, Alerta High/Low, Trip HH/LL).
+- **OSIsoft PI** — catálogo e exportador/importador de telemetria com 26+ tags (Tabela 18.1).
 
-## 🚀 Funcionalidades do Gêmeo Digital (Rust 2.0 & Python)
+## Funcionalidades
 
-| Módulo / Tela | Descrição Física e Funcional | Algoritmos e Equações |
+| Módulo / tela | O que faz | Física e algoritmos |
 | :--- | :--- | :--- |
-| **🚢 Supervisório de Frota** | Monitoramento de frota com $N$ compressores em paralelo, Health Index composto (HI) bilateral e prognóstico de Vida Útil Restante (RUL) com intervalo de confiança de 95%. | Eq. 26.4 (HI), Eq. 19.10 (RUL IC 95%), Eq. 21.7 (NIS $\chi^2$) |
-| **📊 Dashboard do Ativo** | Visualização em tempo real dos 7 nós termodinâmicos, balanço exergético, emissões de $\text{CO}_2$, telemetria PI expansível e gráficos dinâmicos. | ISO 1217, Eq. 17.3 (Exergia Destruída), Eq. 11.11 (SPC) |
-| **📡 Telemetria PI & Dados** | Geração de telemetria sintética com ruído calibrado, exportação CSV para PI DataLink e módulo de ingestão/upload com validação via filtro EKF. | Tabela 18.1 (26+ tags ISA 18.2), EKF NIS Test |
-| **🔬 Diagnóstico & IA** | Classificador bayesiano de falhas por resíduo mínimo ponderado ($\hat{m}_{falha}$), explicabilidade SHAP, EKF de estado aumentado, PSO para setpoint ótimo $\pi^*$ e controle preditivo MPC. | Eq. 29.2 (Classificador), EKF (Cap. 28), PSO (Eq. 24.3), MPC (Cap. 14) |
-| **🛠️ Sistema & Dinâmica** | Visão transiente do vaso pulmão ($P_{vaso}, P_{in}, P_{out}$) frente a perturbações de demanda, modos VSD vs Carga/Alívio, secador PSA (Gantt) e controle de parâmetros de integração ($T_{sim}, \Delta t$). | $\frac{dP}{dt} = \frac{RT}{V}(\dot{m}_{in} - \dot{m}_{out})$, Rampa VSD ($\tau=5s$), Limites ASME VIII |
-| **🎯 Arena de Treinamento** | Simulador de casos cegos operacionais para operadores e engenheiros, avaliando hipótese causal, subsistema e severidade com parecer técnico fundamentado. | 11 mecanismos de falha do livro |
-| **⚙️ Configurações & Trens** | Parametrização dinâmica de trens de compressores ($N=1\dots 12$), capacidade FAD unitária ($5\dots 80\text{ m}^3/\text{min}$), filosofias de redundância ($N+0, N+1, 2N$) e constantes construtivas. | API 619 / ISO 1217 |
+| **Supervisório de frota** | Frota com $N$ compressores em paralelo, Health Index composto e prognóstico de RUL com IC 95%. | Eq. 26.4 (HI), Eq. 19.10 (RUL), Eq. 21.7 (NIS $\chi^2$) |
+| **Dashboard do ativo** | 7 nós em tempo real, balanço exergético, emissões de $\text{CO}_2$ e telemetria PI. | ISO 1217, Eq. 17.3 (exergia destruída), Eq. 11.11 (SPC) |
+| **Telemetria PI e dados** | Telemetria sintética com ruído calibrado, exportação CSV para PI DataLink e ingestão validada por EKF. | Tabela 18.1 (26+ tags ISA 18.2), teste NIS |
+| **Diagnóstico e IA** | Classificador bayesiano de falhas, explicabilidade SHAP, EKF, PSO para setpoint ótimo e MPC. | Eq. 29.2, Cap. 28 (EKF), Eq. 24.3 (PSO), Cap. 14 (MPC) |
+| **Sistema e dinâmica** | Vaso pulmão ($P_{vaso}$, $P_{in}$, $P_{out}$), modos VSD × carga/alívio, PSA em Gantt e integração. | $\frac{\mathrm{d}P}{\mathrm{d}t} = \frac{RT}{V}(\dot{m}_{in} - \dot{m}_{out})$, rampa VSD ($\tau = 5$ s) |
+| **Arena de treinamento** | Casos cegos com hipótese causal, subsistema e severidade, avaliados por parecer técnico. | Catálogo de mecanismos de falha do livro (Cap. 28) |
+| **Configurações e trens** | Trens de $N = 1 \ldots 12$, FAD unitária de 5 a 80 m³/min, redundância $N+0$, $N+1$ e $2N$. | API 619 / ISO 1217 |
 
----
+## Números do projeto
 
-## 💻 Como Executar
+| Métrica | Valor |
+| :--- | :--- |
+| Edição Completa | **321 páginas**, 86 referências |
+| Volumes avulsos | 42 (Vol. 0) + 94 (Vol. I) + 204 (Vol. II) páginas |
+| Testes Rust | **31** (`cargo test --workspace`) |
+| Nós termodinâmicos | **7** (A–G) |
+| Tags de telemetria | **26+** no padrão PI |
+| Aplicações | **2** — Rust (Axum) e Python (Streamlit) |
+| Licença | **MIT** |
 
-### 1. Versão Rust 2.0 (Axum + Web Industrial) — Recomendada
-
-```bash
-# Navegar até o diretório do projeto Rust
-cd compressor2
-
-# Executar a suíte de 26 testes unitários
-cargo test --workspace
-
-# Iniciar o servidor web
-cargo run --bin compressor2
-```
-Acesse no navegador: **[http://localhost:8080](http://localhost:8080)**
-
-### 2. Versão Python (Streamlit)
-
-```bash
-cd aplicativo
-
-# Ativar ambiente virtual e instalar dependências
-source venv/bin/activate  # ou venv\Scripts\activate no Windows
-pip install -r requirements.txt
-
-# Executar os testes
-pytest tests/
-
-# Iniciar o Streamlit
-streamlit run app.py
-```
-Acesse no navegador: **[http://localhost:8501](http://localhost:8501)**
-
----
-
-## 🎨 Acessibilidade e Auditoria Visual (WCAG 2.1 AA)
-
-A aplicação conta com alternância de temas (**☀️ Claro**, **🌙 Escuro** e **🖥️ Auto**) com regras semânticas de alto contraste ($CR \ge 7.0:1$), auditadas e aprovadas automaticamente via **Google Chrome Headless** em todas as telas e controles.
-
----
-
-## 📂 Estrutura do Repositório
+## Estrutura do repositório
 
 ```
-Compressores/
-├── README.md                      # Visão geral do ecossistema
-├── CONTEXTO.md                    # Fundamentação técnica e normas de engenharia (livro)
-├── CONTEXTO_app.md                # Histórico cronológico de sessões de desenvolvimento (livro + interface)
-├── Volume_0_Notacoes_e_Calculo.tex/.pdf  # Volume 0 — pré-requisitos matemáticos
-├── Volume_I_Fundamentos.tex/.pdf  # Volume I — fundamentos teóricos
-├── compressores.tex/.pdf          # Volume II — gêmeo digital (documento principal)
-├── compressor2/                   # Implementação em Rust 2.0
-│   ├── Cargo.toml                 # Workspace Cargo
-│   ├── README.md                  # Documentação detalhada da stack Rust
-│   └── crates/
-│       ├── sim_core/              # Núcleo termodinâmico e algoritmos de IA em Rust
-│       │   └── src/               # nucleo, sistema, dinamica, frota, pi_telemetry, etc.
-│       └── app/                   # Servidor Axum, rotas REST e SPA Web
-│           └── src/main.rs        # Frontend industrial de alto contraste e APIs
-├── aplicativo/                    # Implementação em Python
-│   ├── app.py                     # Dashboard Streamlit
-│   ├── requirements.txt           # Dependências Python
-│   ├── GUIA_CODIGO.md             # Documentação dos módulos Python
-│   ├── IMPLEMENTACAO.md           # Detalhes de implementação
-│   ├── MANUTENCAO.md              # Plano de manutenção e extensão
-│   └── compressor_sim/            # Módulos analíticos Python
-├── figuras/                       # Diagramas e esquemáticos técnicos
-└── scripts/                       # Scripts auxiliares e de geração gráfica
+compressores_parafuso/
+├── README.md · LICENSE
+├── Volume_0_Notacoes_e_Calculo.tex/.pdf      # Volume 0 — pré-requisitos matemáticos
+├── Volume_I_Fundamentos.tex/.pdf             # Volume I — fundamentos teóricos
+├── compressores.tex/.pdf                     # Volume II — gêmeo digital
+├── Enciclopedia_Completa.tex/.pdf            # Edição Completa (321 p.)
+├── capa_edicao_completa.tex                  # capa editável (TikZ)
+├── dedicatoria_edicao_completa.tex           # dedicatória da edição reunida
+├── prefacio_edicao_completa.tex              # prefácio da edição reunida
+├── compressor2/                              # Rust 2.0: Axum, SPA e núcleo de simulação
+│   ├── Cargo.toml
+│   ├── README.md
+│   └── crates/{sim_core,app}/
+├── aplicativo/                               # Python: Streamlit e módulos analíticos
+│   ├── app.py
+│   ├── requirements.txt
+│   ├── GUIA_CODIGO.md · IMPLEMENTACAO.md · MANUTENCAO.md
+│   └── compressor_sim/
+├── figuras/                                  # diagramas e esquemáticos 2D
+├── figuras_blender/                          # renders 3D das figuras do livro
+├── docs/img/                                 # imagens usadas neste README
+├── scripts/                                  # geração da edição completa e figuras
+├── arquivos_apoio/                           # material de apoio e referências
+└── CONTEXTO*.md · Backlog_*.md               # contexto e trabalho aberto
 ```
+
+## Status e escopo
+
+- **Versão 2.0.0** (`compressor2/Cargo.toml`); Edição Completa revisada em 27/09/2026.
+- Os **volumes avulsos são canônicos**; a Edição Completa é sempre gerada a partir deles por `scripts/gerar_edicao_completa.py` — nunca é editada à mão.
+- **Escopo:** material didático e de pesquisa. Os dados de telemetria são **sintéticos**, os modelos são didáticos e o conjunto **não substitui** projeto, certificação ou operação de planta real por engenheiro habilitado.
+
+## Como citar
+
+```bibtex
+@book{mejias2026enciclopedia,
+  author = {Marcelo Moreira Mejias},
+  title  = {Enciclopédia de Máquinas Rotodinâmicas: Edição Completa},
+  year   = {2026},
+  note   = {Compressores de parafuso oil-free para plantas offshore:
+            fundamentos, modelagem e gêmeo digital}
+}
+```
+
+## Licença
+
+MIT — código, textos e figuras autorais deste repositório podem ser usados, copiados, modificados e redistribuídos, com atribuição. O texto integral está em [`LICENSE`](LICENSE). Figuras comerciais de fabricantes em `figuras/comerciais/` são reproduzidas para fins técnicos e pertencem aos respectivos titulares.
+
+## Contribuindo
+
+Contribuições são bem-vindas na forma de issues e pull requests: descreva o problema com a equação, o capítulo ou a rota afetada, cite a fonte técnica e mantenha o texto em português. Não envie dados de cliente, credenciais ou trechos de norma protegidos.
