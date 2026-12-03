@@ -28,7 +28,7 @@
 
 O repositório reúne três camadas que evoluem juntas:
 
-- **O livro** — três volumes canônicos em LaTeX (Volume 0: notações e cálculo; Volume I: fundamentos de mecânica, termofluidos e medição; Volume II: o gêmeo digital) e a **Edição Completa** de 321 páginas, gerada a partir deles com 86 referências unificadas. A numeração de capítulos, equações, figuras e tabelas é preservada — a Equação 5.5 do Volume II continua sendo a 5.5 na edição reunida, e as citações do código permanecem válidas.
+- **O livro** — três volumes canônicos em LaTeX (Volume 0: notações e cálculo; Volume I: fundamentos de mecânica, termofluidos e medição; Volume II: o gêmeo digital) e a **Edição Completa** de 321 páginas. PDFs: [Volume 0](Volume_0_Notacoes_e_Calculo.pdf) · [Volume I](Volume_I_Fundamentos.pdf) · [Volume II](compressores.pdf) · [Edição Completa](Enciclopedia_Completa.pdf), gerada a partir deles com 86 referências unificadas. A numeração de capítulos, equações, figuras e tabelas é preservada — a Equação 5.5 do Volume II continua sendo a 5.5 na edição reunida, e as citações do código permanecem válidas.
 - **Os simuladores** — a mesma física em duas implementações: **Rust 2.0** (`compressor2/`, Axum + SPA, foco industrial) e **Python/Streamlit** (`aplicativo/`, análise exploratória e validação das equações).
 - **O gêmeo digital** — 7 nós termodinâmicos, diagnóstico bayesiano, EKF de estado aumentado, PIML, MPC, PSO, prognóstico de RUL e supervisório de frota, com telemetria sintética no padrão PI.
 
@@ -74,6 +74,10 @@ Pré-requisitos: Rust estável (edition 2021) e Python 3.10+. LaTeX é necessár
 *Capa da Edição Completa, em TikZ vetorial: os três volumes reunidos, com a numeração original preservada.*
 
 ### O aplicativo
+
+<a href="docs/img/aplicativo-streamlit.png"><img src="docs/img/aplicativo-streamlit.png" alt="Interface do simulador Python/Streamlit com o supervisório de frota" width="860"></a>
+
+*Interface do simulador Python/Streamlit: supervisório de frota com Health Index, NIS, RUL e alarmes ISA 18.2.*
 
 <a href="docs/img/aplicativo-conjunto-3d.png"><img src="docs/img/aplicativo-conjunto-3d.png" alt="Vista 3D do conjunto com pontos de medição no aplicativo Rust" width="860"></a>
 
@@ -169,6 +173,7 @@ compressores_parafuso/
 
 - **Versão 2.0.0** (`compressor2/Cargo.toml`); Edição Completa revisada em 27/09/2026.
 - Os **volumes avulsos são canônicos**; a Edição Completa é sempre gerada a partir deles por `scripts/gerar_edicao_completa.py` — nunca é editada à mão.
+- A interface tem temas **claro, escuro e automático**, com contraste auditado para **WCAG 2.1 AA**.
 - **Escopo:** material didático e de pesquisa. Os dados de telemetria são **sintéticos**, os modelos são didáticos e o conjunto **não substitui** projeto, certificação ou operação de planta real por engenheiro habilitado.
 
 ## Como citar
