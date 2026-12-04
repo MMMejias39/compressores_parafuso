@@ -1276,10 +1276,26 @@ mod tests {
     #[tokio::test]
     async fn test_retrato_luma_estatico() {
         let server = TestServer::new(app()).unwrap();
-        let res = server.get("/slides/narradora/luma_neutra.png").await;
+        let res = server.get("/slides/narradora/luma_frente.png").await;
         res.assert_status_ok();
         let ct = res.headers().get("content-type").unwrap().to_str().unwrap();
         assert!(ct.starts_with("image/"));
+    }
+
+    #[tokio::test]
+    async fn test_visemas_estaticos_cobrem_cinco_modulos() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server.get("/slides/visemas.json").await;
+        res.assert_status_ok();
+        let json = res.json::<serde_json::Value>();
+        assert_eq!(json.as_object().unwrap().len(), 5);
+        assert!(
+            json["anatomia_rotores"]["slide-007"]
+                .as_array()
+                .unwrap()
+                .len()
+                > 10
+        );
     }
 
     #[tokio::test]
@@ -3026,7 +3042,13 @@ async fn index_handler() -> Html<&'static str> {
                         <style>
                             .narradora { position: fixed; right: 18px; bottom: 18px; z-index: 90; display: flex; align-items: center; gap: 11px; width: 300px; padding: 10px 12px; background: rgba(15,23,42,.97); border: 1px solid #334155; border-radius: 16px; box-shadow: 0 12px 34px rgba(0,0,0,.45); }
                             .narradora.oculta { display: none; }
-                            .narradora img { width: 96px; height: 96px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; object-position: center 20%; background: #0b1220; border: 2px solid #22d3ee; box-shadow: 0 0 0 3px rgba(34,211,238,.12); }
+                            .narradora .avatar-luma { position: relative; width: 96px; height: 96px; flex: 0 0 auto; border-radius: 50%; overflow: hidden; background: #0b1220; border: 2px solid #22d3ee; box-shadow: 0 0 0 3px rgba(34,211,238,.12); }
+                            .narradora .avatar-luma img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 20%; }
+                            .narradora .boca-svg { position: absolute; left: 50%; top: 77.5%; width: 17%; transform: translate(-50%, -50%); opacity: 0; transition: opacity .12s linear; overflow: visible; }
+                            .narradora .avatar-luma.narrando .boca-svg { opacity: 1; }
+                            .narradora .avatar-luma[data-angulo="esquerda"] .boca-svg { left: 52.8%; }
+                            .narradora .avatar-luma[data-angulo="direita"] .boca-svg { left: 47.2%; }
+                            .narradora .boca-svg path { fill: #2a090c; stroke: #8f3c40; stroke-width: 3.2; stroke-linejoin: round; }
                             .narradora.falando img { animation: luma-pulso 1.1s infinite ease-in-out; }
                             .narradora-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
                             .narradora-texto strong { color: #f8fafc; font-size: 14px; letter-spacing: .02em; }
@@ -3041,7 +3063,12 @@ async fn index_handler() -> Html<&'static str> {
                             @keyframes luma-pulso { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
                             @keyframes luma-eq { 0%, 100% { height: 4px; opacity: .35; } 50% { height: 12px; opacity: 1; } }
                         </style>
-                        <img src="/slides/narradora/luma_neutra.png" alt="Luma, narradora virtual em 3D" />
+                        <div class="avatar-luma" data-angulo="frente">
+                            <img id="luma-img" src="/slides/narradora/luma_frente.png" alt="Luma, narradora virtual em 3D" />
+                            <svg class="boca-svg" viewBox="0 0 100 50" aria-hidden="true">
+                                <path id="boca-viseme" d="M18 26 Q50 34 82 26 Q50 29 18 26 Z"></path>
+                            </svg>
+                        </div>
                         <div class="narradora-texto">
                             <strong>Luma</strong>
                             <span id="narradora-status">Narradora virtual</span>
@@ -6386,6 +6413,8 @@ async fn index_handler() -> Html<&'static str> {
         let narracaoToken = 0;
         let vozesPtBr = [];
         let vozEscolhida = null;
+        let visemasTrilha = null;
+        let visemasSlide = [];
 
         function suportaNarracao() {
             return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -6400,6 +6429,17 @@ async fn index_handler() -> Html<&'static str> {
                 narracaoTrilha = {};
             }
             return narracaoTrilha;
+        }
+
+        async function carregarVisemas() {
+            if (visemasTrilha) return visemasTrilha;
+            try {
+                const r = await fetch('/slides/visemas.json');
+                visemasTrilha = r.ok ? await r.json() : {};
+            } catch (erro) {
+                visemasTrilha = {};
+            }
+            return visemasTrilha;
         }
 
         function textoNarracaoAtual() {
@@ -6455,12 +6495,118 @@ async fn index_handler() -> Html<&'static str> {
             if (avatar) avatar.classList.toggle('falando', !!falando);
         }
 
+        const BOCAS = {
+            M: 'M18 26 Q50 34 82 26 Q50 29 18 26 Z',
+            A: 'M20 14 Q50 52 80 14 Q50 32 20 14 Z',
+            E: 'M14 20 Q50 42 86 20 Q50 31 14 20 Z',
+            I: 'M18 24 Q50 35 82 24 Q50 29 18 24 Z',
+            O: 'M30 14 Q50 46 70 14 Q50 30 30 14 Z',
+            U: 'M36 18 Q50 38 64 18 Q50 28 36 18 Z',
+            F: 'M20 28 Q50 36 80 28 Q50 31 20 28 Z',
+            L: 'M22 22 Q50 43 78 22 Q50 33 22 22 Z',
+            S: 'M24 25 Q50 36 76 25 Q50 30 24 25 Z',
+            R: 'M24 23 Q50 39 76 23 Q50 31 24 23 Z',
+            SH: 'M26 20 Q50 40 74 20 Q50 30 26 20 Z',
+            K: 'M28 22 Q50 40 72 22 Q50 31 28 22 Z',
+            G: 'M28 22 Q50 40 72 22 Q50 31 28 22 Z'
+        };
+
+        let anguloAtual = 'frente';
+        let piscando = false;
+        let piscadaTimer = null;
+        let viradaTimer = null;
+        let viradaTimeout = null;
+        let bocaTimer = null;
+
+        function avatarSrc() {
+            return `/slides/narradora/luma_${anguloAtual}${piscando ? '_piscando' : ''}.png`;
+        }
+
+        function atualizarAvatar() {
+            const wrap = document.querySelector('#narradora .avatar-luma');
+            const img = document.getElementById('luma-img');
+            if (!wrap || !img) return;
+            wrap.dataset.angulo = anguloAtual;
+            img.src = avatarSrc();
+        }
+
+        function iniciarPiscada() {
+            if (piscadaTimer) return;
+            piscadaTimer = setInterval(() => {
+                piscando = true;
+                atualizarAvatar();
+                setTimeout(() => {
+                    piscando = false;
+                    atualizarAvatar();
+                }, 150);
+            }, 3800);
+        }
+
+        function pararPiscada() {
+            if (piscadaTimer) clearInterval(piscadaTimer);
+            piscadaTimer = null;
+            piscando = false;
+            atualizarAvatar();
+        }
+
+        function iniciarViradas() {
+            if (viradaTimer) return;
+            viradaTimer = setInterval(() => {
+                anguloAtual = Math.random() < 0.5 ? 'esquerda' : 'direita';
+                atualizarAvatar();
+                viradaTimeout = setTimeout(() => {
+                    anguloAtual = 'frente';
+                    atualizarAvatar();
+                }, 2800);
+            }, 9000);
+        }
+
+        function pararViradas() {
+            if (viradaTimer) clearInterval(viradaTimer);
+            if (viradaTimeout) clearTimeout(viradaTimeout);
+            viradaTimer = null;
+            viradaTimeout = null;
+            anguloAtual = 'frente';
+            atualizarAvatar();
+        }
+
+        function atualizarBoca(tempo) {
+            const path = document.getElementById('boca-viseme');
+            if (!path) return;
+            let visema = 'M';
+            for (const [ini, fim, v] of visemasSlide) {
+                if (tempo >= ini && tempo < fim) { visema = v; break; }
+                if (tempo < ini) break;
+            }
+            path.setAttribute('d', BOCAS[visema] || BOCAS.M);
+        }
+
+        function iniciarBoca(audio) {
+            pararBoca();
+            const wrap = document.querySelector('#narradora .avatar-luma');
+            if (wrap) wrap.classList.add('narrando');
+            atualizarBoca(audio.currentTime || 0);
+            bocaTimer = setInterval(() => {
+                if (!audio.paused && !audio.ended) atualizarBoca(audio.currentTime);
+            }, 50);
+        }
+
+        function pararBoca() {
+            if (bocaTimer) clearInterval(bocaTimer);
+            bocaTimer = null;
+            const wrap = document.querySelector('#narradora .avatar-luma');
+            if (wrap) wrap.classList.remove('narrando');
+            const path = document.getElementById('boca-viseme');
+            if (path) path.setAttribute('d', BOCAS.M);
+        }
+
         function botaoNarracao(texto) {
             const botao = document.getElementById('btn-narrar');
             if (botao) botao.innerText = texto;
         }
 
         function pararAudioNarracao() {
+            pararBoca();
             if (audioNarracao) {
                 audioNarracao.pause();
                 audioNarracao.currentTime = 0;
@@ -6536,14 +6682,17 @@ async fn index_handler() -> Html<&'static str> {
                     if (token !== narracaoToken) return;
                     narracaoAtiva = true;
                     definirStatusNarradora('Narrando…', true);
+                    iniciarBoca(audio);
                     botaoNarracao('⏸ Pausar');
                 };
                 audio.onended = () => {
                     if (token !== narracaoToken) return;
+                    pararBoca();
                     concluirNarracao();
                 };
                 audio.onerror = () => {
                     if (token !== narracaoToken) return;
+                    pararBoca();
                     audioNarracao = null;
                     narrarComVozSintetica(token);
                 };
@@ -6562,10 +6711,12 @@ async fn index_handler() -> Html<&'static str> {
                 if (audioNarracao.paused) {
                     audioNarracao.play().then(() => {
                         definirStatusNarradora('Narrando…', true);
+                        iniciarBoca(audioNarracao);
                         botaoNarracao('⏸ Pausar');
                     }).catch(() => narrarSlideAtual());
                 } else {
                     audioNarracao.pause();
+                    pararBoca();
                     botaoNarracao('▶ Continuar');
                     definirStatusNarradora('Narração pausada', false);
                 }
@@ -6611,9 +6762,13 @@ async fn index_handler() -> Html<&'static str> {
             trilhaSlideIdx = 0;
             trilhaSlidesModuloId = moduloId;
             await carregarNarracao();
+            await carregarVisemas();
             document.getElementById('trilha-slides-titulo').innerText = `📽️ ${data.titulo} — apresentação`;
             document.getElementById('trilha-slides-painel').classList.remove('hidden');
             document.getElementById('narradora').classList.remove('oculta');
+            atualizarAvatar();
+            iniciarPiscada();
+            iniciarViradas();
             fecharQuizTrilha();
             renderizarSlideTrilha();
             document.getElementById('trilha-slides-painel').scrollIntoView({ behavior: 'smooth' });
@@ -6634,6 +6789,9 @@ async fn index_handler() -> Html<&'static str> {
             document.getElementById('trilha-slide-link').href = slide.url;
             document.getElementById('trilha-slide-prev').disabled = trilhaSlideIdx === 0;
             document.getElementById('trilha-slide-next').disabled = trilhaSlideIdx === trilhaSlides.length - 1;
+            const stem = (slide.arquivo || '').replace(/\.png$/i, '');
+            visemasSlide = (visemasTrilha && visemasTrilha[trilhaSlidesModuloId] && visemasTrilha[trilhaSlidesModuloId][stem]) || [];
+            pararBoca();
             atualizarTextoNarracao();
         }
 
@@ -6657,6 +6815,9 @@ async fn index_handler() -> Html<&'static str> {
             pararNarracao();
             document.getElementById('trilha-slides-painel').classList.add('hidden');
             document.getElementById('narradora').classList.add('oculta');
+            pararBoca();
+            pararPiscada();
+            pararViradas();
             document.getElementById('trilha-slide-img').src = '';
             trilhaSlides = [];
             trilhaSlideIdx = 0;
