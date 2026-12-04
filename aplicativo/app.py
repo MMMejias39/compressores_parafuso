@@ -52,6 +52,17 @@ from compressor_sim import (
 # Paleta e estilo industrial
 NAVY = "#1f3b57"
 BLUE = "#2b6cb0"
+def _kpi_html(titulo: str, valor: str, detalhe: str, tom: str, ajuda: str) -> str:
+    return (
+        f"<div title='{ajuda}' style='background:#ffffff;border:1px solid #e2e8f0;"
+        f"border-left:5px solid {tom};border-radius:10px;padding:14px 16px;min-height:96px;'>"
+        f"<div style='font-size:0.72em;letter-spacing:0.04em;text-transform:uppercase;color:#475569;'>{titulo}</div>"
+        f"<div style='font-size:1.75em;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums;'>{valor}</div>"
+        f"<div style='font-size:0.8em;color:{tom};font-weight:600;'>{detalhe}</div>"
+        f"</div>"
+    )
+
+
 RED = "#b73a3a"
 GREEN = "#2f7a4f"
 ORANGE = "#d97706"
@@ -415,18 +426,15 @@ with tab_dashboard:
     _pdp    = res_sim['nos'][5]['pdp_c']
 
     kp1, kp2, kp3 = st.columns(3)
-    kp1.markdown(
-        f"<div class='kpi-card'><div class='kpi-label'>⚡ Potência Elétrica Total</div>"
-        f"<div class='kpi-value'>{_w_kw:.1f} <span style='font-size:0.55em'>kW</span></div>"
-        f"<div class='kpi-delta-ok'>ISO 1217 — Equação 11.11</div></div>", unsafe_allow_html=True)
-    kp2.markdown(
-        f"<div class='kpi-card'><div class='kpi-label'>📊 Consumo Específico (SPC)</div>"
-        f"<div class='kpi-value'>{_spc:.3f} <span style='font-size:0.45em'>kW·m⁻³·min</span></div>"
-        f"<div class='kpi-delta-ok'>Norma ISO 1217 — Eq. 11.11</div></div>", unsafe_allow_html=True)
-    kp3.markdown(
-        f"<div class='kpi-card'><div class='kpi-label'>🎯 Eficiência Global η</div>"
-        f"<div class='kpi-value'>{_eta:.1f} <span style='font-size:0.55em'>%</span></div>"
-        f"<div class='kpi-delta-ok'>W_isotérmico / W_real — Eq. 5.13</div></div>", unsafe_allow_html=True)
+    kp1.markdown(_kpi_html("Potência elétrica total", f"{_w_kw:.1f} kW",
+                           "ISO 1217 — Eq. 11.11", BLUE,
+                           "Potência elétrica total da planta, em kW."), unsafe_allow_html=True)
+    kp2.markdown(_kpi_html("Consumo específico (SPC)", f"{_spc:.3f} kW·m⁻³·min",
+                           "ISO 1217 — Eq. 11.11", BLUE,
+                           "Consumo específico: potência por vazão efetiva."), unsafe_allow_html=True)
+    kp3.markdown(_kpi_html("Eficiência global η", f"{_eta:.1f}%",
+                           "W_isotérmico / W_real — Eq. 5.13", GREEN,
+                           "Eficiência global do conjunto."), unsafe_allow_html=True)
 
     # ── Nível 2: 4 KPIs Secundários ──────────────────────────────────────────
     ks1, ks2, ks3, ks4 = st.columns(4)
@@ -1313,9 +1321,11 @@ with tab_frota:
                   help="Exergetic Health Index (Eq. 19.6) — eficiência exergética "
                        f"descontada pelo erro de reconstrução do VAE (E_rec={item['e_rec_vae']:.2f})")
         c4.metric("NIS (χ²)", f"{item['nis']:.2f}", help=item["nis_status"])
-        c5.metric("RUL", f"{item['rul_estimado_dias']:.0f} dias",
-                  help=f"Acúmulo de dano por fadiga (Eq. 19.9), D={item['dano_acumulado']:.3f} — "
-                       f"IC 95%: [{item['rul_ic_min']:.0f}, {item['rul_ic_max']:.0f}] dias")
+        _rul = float(item['rul_estimado_dias'])
+        _rul_txt = f"{_rul/1000:.1f}k".replace(".", ",") if _rul >= 1000 else f"{_rul:.0f} d"
+        c5.metric("RUL", _rul_txt,
+                  help=f"RUL estimado: {_rul:,.0f} dias (Eq. 19.9), D={item['dano_acumulado']:.3f} — "
+                       f"IC 95%: [{item['rul_ic_min']:.0f}, {item['rul_ic_max']:.0f}] dias".replace(",", "."))
         c6.metric("SPC", f"{item['consumo_spc']:.3f}", help="kW·m⁻³·min")
 
         # Botão Analisar — seleciona o ativo e direciona ao Dashboard
@@ -1692,17 +1702,6 @@ with tab_sistema:
 # ===========================================================================
 # 6. ABA: OBSERVABILIDADE, INCERTEZA E CUSTO DA INSTRUMENTAÇÃO
 # ===========================================================================
-def _kpi_html(titulo: str, valor: str, detalhe: str, tom: str, ajuda: str) -> str:
-    return (
-        f"<div title='{ajuda}' style='background:#ffffff;border:1px solid #e2e8f0;"
-        f"border-left:5px solid {tom};border-radius:10px;padding:14px 16px;min-height:96px;'>"
-        f"<div style='font-size:0.72em;letter-spacing:0.04em;text-transform:uppercase;color:#475569;'>{titulo}</div>"
-        f"<div style='font-size:1.75em;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums;'>{valor}</div>"
-        f"<div style='font-size:0.8em;color:{tom};font-weight:600;'>{detalhe}</div>"
-        f"</div>"
-    )
-
-
 with tab_obs:
     st.subheader("📡 Observabilidade, Incerteza e Custo")
     st.caption(
