@@ -6,6 +6,14 @@
 
 ## Itens ativos
 
+- [ ] **LUMA-01 — Corpo inteiro riggado, roupa e gestos de apontar**
+  - **Gap:** a Luma atual é um busto 3D recortado; não tem corpo, braços articulados, roupa modelada nem gesto de apontar. A tentativa com a malha CC0 + materiais por região + rotação de vértices foi descartada: braço deformado, roupa "pintada" no corpo e pés sem calçado.
+  - **Ferramenta escolhida:** **MPFB 2.0.18** (extensão oficial do Blender, GPL; assets CC0/CC-BY) — gera corpo, rosto, pele, olhos, cabelo, roupas, rig e pesos no viewport, com exportação para Mixamo/GLB. Requer o pacote **MakeHuman system assets**.
+  - **Pipeline:** instalar MPFB → carregar o asset pack → mulher morena, olhos verdes, cabelo liso → roupa social → rig Mixamo/Rigify → poses *apontar à esquerda/direita* e *neutra* → render transparente → posicionar à direita, **sem moldura**, mantendo boca por visemas e piscadas.
+  - **Verificação:** render de corpo inteiro em 3 poses sem moldura; braços sem deformação; roupa cobrindo tronco/pernas; arquivo servido pelo SPA; screenshot e teste da rota.
+  - **Fallback:** [Meshy realistic character generator](https://www.meshy.ai/3d-tools/realistic-character-generator) (GLB riggado), [Ready Player Me](https://readyplayer.me/) / Avaturn (avatar full-body), ou MakeHuman standalone + Mixamo.
+  - **Skill a criar:** `personagem-mpfb` em `.agents/skills/` depois de validar o pipeline, com comandos, asset packs, rig e critérios de aceitação.
+
 - [ ] **DOC-01 — Contagem de testes divergente em documentos antigos e ativos**
   - **Gap:** `CONTEXTO_kimi.md`, `CONTEXTO.md` e `SISTEMA_MULTI_MODELOS.md` ainda dizem "26 testes"; o código tem 31 anotações `#[test]` e os READMEs já foram corrigidos.
   - **Verificação:** `grep -rn "26 testes" --include="*.md" .` e `grep -rc "#\[test\]" compressor2/crates --include="*.rs" | awk -F: '{s+=$2} END{print s}'`.

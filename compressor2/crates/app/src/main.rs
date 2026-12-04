@@ -3040,10 +3040,10 @@ async fn index_handler() -> Html<&'static str> {
                     </div>
                     <div id="narradora" class="narradora oculta" role="status" aria-live="polite">
                         <style>
-                            .narradora { position: fixed; right: 18px; bottom: 18px; z-index: 90; display: flex; align-items: center; gap: 11px; width: 300px; padding: 10px 12px; background: rgba(15,23,42,.97); border: 1px solid #334155; border-radius: 16px; box-shadow: 0 12px 34px rgba(0,0,0,.45); }
+                            .narradora { position: fixed; right: 10px; bottom: 4px; z-index: 90; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 170px; padding: 0; background: transparent; border: 0; box-shadow: none; pointer-events: none; }
                             .narradora.oculta { display: none; }
-                            .narradora .avatar-luma { position: relative; width: 96px; height: 96px; flex: 0 0 auto; border-radius: 50%; overflow: hidden; background: #0b1220; border: 2px solid #22d3ee; box-shadow: 0 0 0 3px rgba(34,211,238,.12); }
-                            .narradora .avatar-luma img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 20%; }
+                            .narradora .avatar-luma { position: relative; width: 160px; height: 160px; flex: 0 0 auto; background: transparent; border: 0; border-radius: 0; overflow: visible; }
+                            .narradora .avatar-luma img { width: 100%; height: 100%; display: block; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(0,0,0,.32)); }
                             .narradora .boca-svg { position: absolute; left: 50%; top: 77.5%; width: 17%; transform: translate(-50%, -50%); opacity: 0; transition: opacity .12s linear; overflow: visible; }
                             .narradora .avatar-luma.narrando .boca-svg { opacity: 1; }
                             .narradora .avatar-luma[data-angulo="esquerda"] .boca-svg { left: 52.8%; }
@@ -3051,8 +3051,9 @@ async fn index_handler() -> Html<&'static str> {
                             .narradora .boca-svg path { fill: #2a090c; stroke: #8f3c40; stroke-width: 3.2; stroke-linejoin: round; }
                             .narradora.falando img { animation: luma-pulso 1.1s infinite ease-in-out; }
                             .narradora-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-                            .narradora-texto strong { color: #f8fafc; font-size: 14px; letter-spacing: .02em; }
-                            .narradora-texto span { color: #94a3b8; font-size: 10px; line-height: 1.35; }
+                            .narradora-texto { align-items: center; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+                            .narradora-texto strong { color: #f8fafc; font-size: 13px; letter-spacing: .04em; }
+                            .narradora-texto span { color: #cbd5e1; font-size: 10px; line-height: 1.35; }
                             .narradora .eq { display: flex; align-items: flex-end; gap: 2px; height: 12px; margin-top: 3px; }
                             .narradora .eq i { display: block; width: 3px; height: 4px; border-radius: 2px; background: #22d3ee; opacity: .35; }
                             .narradora.falando .eq i { animation: luma-eq .75s infinite ease-in-out; }
@@ -6496,19 +6497,19 @@ async fn index_handler() -> Html<&'static str> {
         }
 
         const BOCAS = {
-            M: 'M18 26 Q50 34 82 26 Q50 29 18 26 Z',
-            A: 'M20 14 Q50 52 80 14 Q50 32 20 14 Z',
-            E: 'M14 20 Q50 42 86 20 Q50 31 14 20 Z',
-            I: 'M18 24 Q50 35 82 24 Q50 29 18 24 Z',
-            O: 'M30 14 Q50 46 70 14 Q50 30 30 14 Z',
-            U: 'M36 18 Q50 38 64 18 Q50 28 36 18 Z',
-            F: 'M20 28 Q50 36 80 28 Q50 31 20 28 Z',
-            L: 'M22 22 Q50 43 78 22 Q50 33 22 22 Z',
-            S: 'M24 25 Q50 36 76 25 Q50 30 24 25 Z',
-            R: 'M24 23 Q50 39 76 23 Q50 31 24 23 Z',
-            SH: 'M26 20 Q50 40 74 20 Q50 30 26 20 Z',
-            K: 'M28 22 Q50 40 72 22 Q50 31 28 22 Z',
-            G: 'M28 22 Q50 40 72 22 Q50 31 28 22 Z'
+            M: { aberto: 0.04, largura: 0.55, curva: 0.10 },
+            A: { aberto: 1.00, largura: 0.95, curva: 0.00 },
+            E: { aberto: 0.55, largura: 1.15, curva: 0.08 },
+            I: { aberto: 0.28, largura: 1.10, curva: 0.05 },
+            O: { aberto: 0.85, largura: 0.68, curva: 0.00 },
+            U: { aberto: 0.55, largura: 0.52, curva: 0.00 },
+            F: { aberto: 0.16, largura: 0.95, curva: 0.06 },
+            L: { aberto: 0.60, largura: 0.88, curva: 0.05 },
+            S: { aberto: 0.20, largura: 0.78, curva: 0.05 },
+            R: { aberto: 0.32, largura: 0.82, curva: 0.04 },
+            SH: { aberto: 0.42, largura: 0.90, curva: 0.00 },
+            K: { aberto: 0.50, largura: 0.82, curva: 0.00 },
+            G: { aberto: 0.50, largura: 0.82, curva: 0.00 }
         };
 
         let anguloAtual = 'frente';
@@ -6530,20 +6531,32 @@ async fn index_handler() -> Html<&'static str> {
             img.src = avatarSrc();
         }
 
-        function iniciarPiscada() {
-            if (piscadaTimer) return;
-            piscadaTimer = setInterval(() => {
+        function agendarPiscada() {
+            piscadaTimer = setTimeout(() => {
                 piscando = true;
                 atualizarAvatar();
                 setTimeout(() => {
                     piscando = false;
                     atualizarAvatar();
-                }, 150);
-            }, 3800);
+                    if (Math.random() < 0.16) {
+                        setTimeout(() => {
+                            piscando = true;
+                            atualizarAvatar();
+                            setTimeout(() => { piscando = false; atualizarAvatar(); }, 110);
+                        }, 170);
+                    }
+                    agendarPiscada();
+                }, 120);
+            }, 2200 + Math.random() * 2200);
+        }
+
+        function iniciarPiscada() {
+            if (piscadaTimer) return;
+            agendarPiscada();
         }
 
         function pararPiscada() {
-            if (piscadaTimer) clearInterval(piscadaTimer);
+            if (piscadaTimer) clearTimeout(piscadaTimer);
             piscadaTimer = null;
             piscando = false;
             atualizarAvatar();
@@ -6570,34 +6583,70 @@ async fn index_handler() -> Html<&'static str> {
             atualizarAvatar();
         }
 
-        function atualizarBoca(tempo) {
+        let bocaAtual = { aberto: 0.04, largura: 0.55, curva: 0.10 };
+        let bocaAlvo = { aberto: 0.04, largura: 0.55, curva: 0.10 };
+        let bocaRaf = null;
+        let bocaAtiva = false;
+
+        function visemeAlvo(v) {
+            return BOCAS[v] || BOCAS.M;
+        }
+
+        function desenharBoca(p) {
             const path = document.getElementById('boca-viseme');
             if (!path) return;
+            const cx = 50, cy = 26;
+            const meia = 11 + 16 * p.largura;
+            const cima = 2 + 12 * p.aberto;
+            const baixo = 3 + 17 * p.aberto;
+            const d = [
+                `M ${cx - meia} ${cy}`,
+                `C ${cx - meia} ${cy - cima}, ${cx + meia} ${cy - cima}, ${cx + meia} ${cy}`,
+                `C ${cx + meia} ${cy + baixo}, ${cx - meia} ${cy + baixo}, ${cx - meia} ${cy}`,
+                'Z'
+            ].join(' ');
+            path.setAttribute('d', d);
+        }
+
+        function animarBoca() {
+            if (!bocaAtiva) return;
+            const suavidade = 0.22;
+            for (const chave of ['aberto', 'largura', 'curva']) {
+                bocaAtual[chave] += (bocaAlvo[chave] - bocaAtual[chave]) * suavidade;
+            }
+            desenharBoca(bocaAtual);
+            bocaRaf = requestAnimationFrame(animarBoca);
+        }
+
+        function atualizarBoca(tempo) {
             let visema = 'M';
             for (const [ini, fim, v] of visemasSlide) {
                 if (tempo >= ini && tempo < fim) { visema = v; break; }
                 if (tempo < ini) break;
             }
-            path.setAttribute('d', BOCAS[visema] || BOCAS.M);
+            bocaAlvo = visemeAlvo(visema);
         }
 
         function iniciarBoca(audio) {
             pararBoca();
             const wrap = document.querySelector('#narradora .avatar-luma');
             if (wrap) wrap.classList.add('narrando');
+            bocaAtiva = true;
             atualizarBoca(audio.currentTime || 0);
-            bocaTimer = setInterval(() => {
-                if (!audio.paused && !audio.ended) atualizarBoca(audio.currentTime);
-            }, 50);
+            bocaAtual = { ...bocaAlvo };
+            desenharBoca(bocaAtual);
+            bocaRaf = requestAnimationFrame(animarBoca);
         }
 
         function pararBoca() {
-            if (bocaTimer) clearInterval(bocaTimer);
-            bocaTimer = null;
+            bocaAtiva = false;
+            if (bocaRaf) cancelAnimationFrame(bocaRaf);
+            bocaRaf = null;
             const wrap = document.querySelector('#narradora .avatar-luma');
             if (wrap) wrap.classList.remove('narrando');
-            const path = document.getElementById('boca-viseme');
-            if (path) path.setAttribute('d', BOCAS.M);
+            bocaAlvo = { ...BOCAS.M };
+            bocaAtual = { ...BOCAS.M };
+            desenharBoca(bocaAtual);
         }
 
         function botaoNarracao(texto) {
