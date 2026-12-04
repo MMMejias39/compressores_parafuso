@@ -36,6 +36,22 @@
   - **Verificação:** abrir a aba de treinamento do app Rust e confirmar a ausência.
   - **Ação:** reutilizar o mesmo mapeamento módulo → faixa de páginas e expor no SPA.
 
+
+- [ ] **OBS-01 — Calibrar as incertezas com certificados reais**
+  - **Gap:** as incertezas por unidade e por transporte são premissas ASSUMIDO; o certificado de calibração de cada ponto ainda não é lido.
+  - **Verificação:** confrontar `INCERTEZA_POR_UNIDADE` e `TRANSPORTES_PADRAO` com os certificados do ativo piloto.
+  - **Ação:** criar tabela de calibração por tag e sobrescrever as premissas.
+
+- [ ] **OBS-02 — Conectar os adaptadores de campo e corporativos**
+  - **Gap:** HART, OPC UA, MQTT, Zigbee, Wi-Fi, Modbus, historian, SAP e API estão registrados como previstos, mas sem gateway/conexão real.
+  - **Verificação:** `criar_adaptador("opcua").ler([...])` ainda levanta `TransporteIndisponivel`.
+  - **Ação:** implementar gateway somente leitura e testar com servidor OPC UA mock.
+
+- [ ] **OBS-03 — Custo de parada por instalação**
+  - **Gap:** o custo de parada padrão é zero; o termo de risco fica nulo até o usuário informar o valor.
+  - **Verificação:** rodar a aba de observabilidade sem preencher “Custo de parada” e conferir o aviso.
+  - **Ação:** cadastrar o valor por ativo/planta e versionar a premissa.
+
 ## Histórico
 
 - **APP-00 — Capítulos em apresentação no modo treinamento (Streamlit):** 5 módulos associados às faixas 7–18, 19–25, 26–36, 57–74 e 75–80 da apresentação; slides renderizados em `aplicativo/assets/slides/`; teste `test_trilha_didatica.py`; pendente apenas o equivalente no app Rust (APP-01).

@@ -23,6 +23,7 @@ import pandas as pd
 import streamlit as st
 
 from compressor_sim import (
+    agregador,
     calib_lm,
     cenarios_falha,
     constantes,
@@ -33,9 +34,11 @@ from compressor_sim import (
     modelos_comerciais,
     mpc,
     nucleo,
+    observabilidade,
     parametros_default,
     pi_telemetry,
     piml,
+    protocolos,
     psa_ciclo,
     pso,
     simular,
@@ -164,12 +167,14 @@ slot_proveniencia = st.empty()
     tab_dashboard,
     tab_diagnostico,
     tab_sistema,
+    tab_obs,
     tab_config,
 ) = st.tabs([
     "🚢 Supervisório de Frota",
     "📊 Dashboard do Ativo",
     "🔬 Diagnóstico & IA",
     "🛠️ Sistema & Dinâmica",
+    "📡 Observabilidade & Custos",
     "⚙️ Configurações",
 ])
 
@@ -348,7 +353,12 @@ res_sim = simular(params)
 fonte_telemetria = telemetria.SimulatedSource(
     res_sim, params, asset_id="CMP01", scenario_id="operacao_normal"
 )
-frame_telemetria = fonte_telemetria.snapshot()
+fontes_dados = [agregador.FonteSimulada(fonte_telemetria)]
+fontes_dados.extend(
+    agregador.FonteTransporte(t) for t in protocolos.listar_transportes() if t.id != "simulado"
+)
+agregacao_telemetria = agregador.Agregador(fontes_dados).snapshot()
+frame_telemetria = agregacao_telemetria.frame
 snapshot_pi = frame_telemetria.as_snapshot()
 
 
@@ -1677,3 +1687,256 @@ with tab_sistema:
             for t in cat_tags
         ])
         st.dataframe(df_cat, width="stretch", hide_index=True)
+
+
+# ===========================================================================
+# 6. ABA: OBSERVABILIDADE, INCERTEZA E CUSTO DA INSTRUMENTAÇÃO
+# ===========================================================================
+def _kpi_html(titulo: str, valor: str, detalhe: str, tom: str, ajuda: str) -> str:
+    return (
+        f"<div title='{ajuda}' style='background:#ffffff;border:1px solid #e2e8f0;"
+        f"border-left:5px solid {tom};border-radius:10px;padding:14px 16px;min-height:96px;'>"
+        f"<div style='font-size:0.72em;letter-spacing:0.04em;text-transform:uppercase;color:#475569;'>{titulo}</div>"
+        f"<div style='font-size:1.75em;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums;'>{valor}</div>"
+        f"<div style='font-size:0.8em;color:{tom};font-weight:600;'>{detalhe}</div>"
+        f"</div>"
+    )
+
+
+with tab_obs:
+    st.subheader("📡 Observabilidade, Incerteza e Custo")
+    st.caption(
+        "Quanto a instrumentação atual permite enxergar, quanta incerteza sobra para o controle "
+        "e quanto custa conviver com essa lacuna."
+    )
+
+    catalogo_obs = pi_telemetry.obter_catalogo_tags_pi(prefixo="CMP01")
+    opcoes_obs = [t.tag for t in catalogo_obs if t.tipo != "Calculated"]
+
+    col_cob, col_inc, col_cus, col_pay = st.columns(4)
+    ph_cob = col_cob.empty()
+    ph_inc = col_inc.empty()
+    ph_cus = col_cus.empty()
+    ph_pay = col_pay.empty()
+    ph_resumo = st.empty()
+
+    tab_resumo, tab_lacunas, tab_fontes, tab_premissas = st.tabs([
+        "Visão geral",
+        "Lacunas de instrumentação",
+        "Fontes e protocolos",
+        "Premissas de custo",
+    ])
+
+    with tab_premissas:
+        st.markdown("#### Premissas de custo")
+        pc1, pc2 = st.columns(2)
+        custo_kwh = pc1.number_input("Energia [R$/kWh]", 0.10, 5.00, 0.75, 0.05, key="obs_kwh")
+        horas_ano = pc2.number_input("Horas de operação por ano", 1000, 8760, 8000, 100, key="obs_horas")
+        pc3, pc4 = st.columns(2)
+        capex_sensor = pc3.number_input("CAPEX por sensor [R$]", 0.0, 100000.0, 4500.0, 500.0, key="obs_capex")
+        fator_penal = pc4.slider("Penalidade da imprecisão", 0.0, 1.0, 0.30, 0.05, key="obs_penal")
+
+        st.markdown("#### Risco de parada")
+        st.caption(
+            "Enquanto o custo horário de parada não for informado, o termo de risco permanece nulo "
+            "e o custo total mostra apenas a parcela energética da imprecisão."
+        )
+        pc5, pc6, pc7 = st.columns(3)
+        custo_parada = pc5.number_input(
+            "Custo de parada [R$/h]", 0.0, 1_000_000.0, 0.0, 1000.0, key="obs_parada",
+            help="Valor que a planta perde por hora parada. Informe o número da instalação.",
+        )
+        prob_falha = pc6.number_input(
+            "Eventos não detectados por ano", 0.0, 2.0, 0.02, 0.01, format="%.2f", key="obs_prob",
+        )
+        horas_evento = pc7.number_input(
+            "Duração do evento [h]", 1.0, 720.0, 24.0, 1.0, key="obs_hev",
+        )
+
+        st.markdown("#### Como o número é formado")
+        st.markdown(
+            "- Incerteza por ponto: `√(u_instrumento² + u_transporte² + ((1 − confiabilidade) × prior)²)`, "
+            "com o prior aplicado integralmente quando não há medição.\n"
+            "- Custo da imprecisão: `potência × horas/ano × tarifa × incerteza × penalidade`.\n"
+            "- Custo de risco: `incerteza × eventos/ano × custo de parada × duração do evento`.\n"
+            "- Payback simples: `CAPEX ÷ (economia anual − OPEX anual)`; indefinido quando o OPEX "
+            "consome a economia."
+        )
+
+        premissas_obs = observabilidade.PremissasCusto(
+            custo_energia_brl_kwh=float(custo_kwh),
+            horas_ano=float(horas_ano),
+            capex_por_sensor_brl=float(capex_sensor),
+            fator_penalidade_imprecisao=float(fator_penal),
+            custo_parada_brl_h=float(custo_parada),
+            prob_falha_ano=float(prob_falha),
+            horas_parada_evento=float(horas_evento),
+        )
+
+        st.markdown("#### Parâmetros ASSUMIDO")
+        st.caption(
+            "Nenhum valor desta aba vem de equação do Volume II. A convenção do projeto exige "
+            "sinalizar na interface todo parâmetro que o livro não fecha — é o que esta tabela faz."
+        )
+        st.dataframe(
+            pd.DataFrame(observabilidade.tabela_premissas(premissas_obs)),
+            width="stretch",
+            hide_index=True,
+        )
+
+    with tab_lacunas:
+        st.markdown("#### Simular lacunas de instrumentação")
+        ausentes_obs = st.multiselect(
+            "Sensores indisponíveis",
+            opcoes_obs,
+            help="Simula falta de sensor, falha de comunicação ou qualidade ruim.",
+        )
+        st.caption("As lacunas alimentam a cobertura, a incerteza e o custo calculados na Visão geral.")
+
+    with tab_fontes:
+        st.markdown("#### Fontes disponíveis")
+        fontes_meta = frame_telemetria.meta.get("fontes", [])
+        if fontes_meta:
+            df_fontes = pd.DataFrame(fontes_meta).rename(columns={
+                "id": "Fonte", "descricao": "O que é", "protocolo": "Protocolo",
+                "meio": "Meio", "disponivel": "Em uso",
+            })
+            st.dataframe(df_fontes, width="stretch", hide_index=True)
+        else:
+            st.info("Nenhuma fonte registrada neste cenário.")
+        st.caption(
+            "A plataforma combina todas as fontes disponíveis — campo, historian, SAP, API, arquivo "
+            "ou manual. As indisponíveis ficam registradas e não entram no frame composto."
+        )
+
+        transportes_ids = [t.id for t in protocolos.listar_transportes()]
+        rotulos_transporte = {t.id: f"{t.protocolo} — {t.meio}" for t in protocolos.listar_transportes()}
+        indisponiveis_obs = st.multiselect(
+            "Transportes com enlace indisponível (simulação)",
+            transportes_ids,
+            format_func=lambda k: rotulos_transporte.get(k, k),
+        )
+
+        st.markdown("#### Protocolo, meio e confiabilidade")
+        st.caption("Cada tag usa o transporte padrão do seu subsistema; a queda de um enlace reduz a cobertura efetiva.")
+
+    potencia_kw_obs = float(res_sim["potencias"].get("w_total_planta", 0.0)) / 1000.0
+    mapa_transportes = {}
+    for tag in catalogo_obs:
+        transporte = protocolos.transporte_para_tag(tag.subsistema)
+        if transporte.id in indisponiveis_obs:
+            transporte = protocolos.com_confiabilidade(transporte, 0.0)
+        mapa_transportes[tag.tag] = transporte
+    obs = observabilidade.avaliar(
+        snapshot_pi,
+        tags_ausentes=ausentes_obs,
+        potencia_kw=potencia_kw_obs,
+        premissas=premissas_obs,
+        transportes=mapa_transportes,
+    )
+
+    tom_cob = "#166534" if obs.cobertura_pct >= 95 else ("#92400e" if obs.cobertura_pct >= 80 else "#991b1b")
+    status_cob = "Boa cobertura" if obs.cobertura_pct >= 95 else ("Atenção" if obs.cobertura_pct >= 80 else "Crítica")
+    ph_cob.markdown(
+        _kpi_html(
+            "Quanto do processo conseguimos ver",
+            f"{observabilidade.formatar_numero(obs.cobertura_pct)}%",
+            f"{status_cob} · meta 90%", tom_cob,
+            "Cobertura ponderada dos sensores disponíveis; meta operacional de 90%.",
+        ),
+        unsafe_allow_html=True,
+    )
+    tom_inc = "#166534" if obs.incerteza_pct <= 2 else ("#92400e" if obs.incerteza_pct <= 5 else "#991b1b")
+    ph_inc.markdown(
+        _kpi_html(
+            "Erro que sobra na conta",
+            f"{observabilidade.formatar_numero(obs.incerteza_pct, 2)}%",
+            "baixa" if obs.incerteza_pct <= 2 else ("atenção" if obs.incerteza_pct <= 5 else "alta"), tom_inc,
+            "Incerteza propagada dos sensores e transportes para o indicador de eficiência.",
+        ),
+        unsafe_allow_html=True,
+    )
+    ph_cus.markdown(
+        _kpi_html(
+            "Custo de não medir (R$/ano)",
+            f"R$ {observabilidade.formatar_reais(obs.custo_total_anual)}",
+            "perda estimada", "#1f3b57",
+            "Estimativa anual da perda energética e do risco associados à imprecisão.",
+        ),
+        unsafe_allow_html=True,
+    )
+    tom_pay = "#166534" if (obs.payback_anos and obs.payback_anos <= 2) else ("#92400e" if obs.payback_anos else "#475569")
+    ph_pay.markdown(
+        _kpi_html(
+            "Quando o investimento se paga",
+            f"{observabilidade.formatar_numero(obs.payback_anos)} anos" if obs.payback_anos else ("sem lacuna" if not obs.faltantes else "não se paga"),
+            "CAPEX + OPEX" if obs.payback_anos else ("instrumentação completa" if not obs.faltantes else "sem economia estimada"), tom_pay,
+            "CAPEX + OPEX da instrumentação faltante dividido pela economia anual estimada.",
+        ),
+        unsafe_allow_html=True,
+    )
+    st.caption(
+        "Valores simulados — não são medições de campo, e nenhum deles vem de equação do "
+        "Volume II. Os parâmetros ASSUMIDO estão listados na aba “Premissas de custo”."
+    )
+    for aviso in obs.avisos:
+        st.warning(aviso)
+    if agregacao_telemetria.falhas:
+        st.info(
+            "Fontes descartadas nesta leitura: "
+            + "; ".join(f"{f['fonte']} ({f['erro']})" for f in agregacao_telemetria.falhas)
+        )
+
+    if obs.faltantes:
+        principal = obs.faltantes[0]
+        resumo = (
+            f"Cobertura de <b>{observabilidade.formatar_numero(obs.cobertura_pct)}%</b>; a maior lacuna é "
+            f"<b>{principal['tag']}</b> ({principal['descricao']}). "
+            f"Fechar as lacunas custa cerca de <b>R$ {observabilidade.formatar_reais(obs.capex_lacuna)}</b> "
+            f"e o payback estimado é <b>{obs.payback_anos:.1f} anos</b>."
+            if obs.payback_anos
+            else f"Cobertura de <b>{obs.cobertura_pct:.1f}%</b>; a maior lacuna é <b>{principal['tag']}</b>."
+        )
+    else:
+        resumo = (
+            f"Cobertura de <b>{observabilidade.formatar_numero(obs.cobertura_pct)}%</b> do catálogo atual. "
+            "Não há lacuna de instrumentação; mantenha calibração e qualidade do sinal."
+        )
+    ph_resumo.markdown(
+        f"<div style='background:#f0f9ff;border-left:4px solid #0284c7;padding:12px 16px;"
+        f"border-radius:8px;color:#0f172a;'>{resumo}</div>",
+        unsafe_allow_html=True,
+    )
+
+    with tab_resumo:
+        st.markdown("#### O que fazer primeiro")
+        for i, rec in enumerate(obs.recomendacoes[:3], 1):
+            with st.container(border=True):
+                st.markdown(f"**{i}. {rec}**")
+                st.caption("Detalhe do cálculo na aba “Premissas de custo”; simule a correção em “Lacunas de instrumentação”.")
+        st.markdown("#### Cobertura por subsistema")
+        st.dataframe(pd.DataFrame(obs.por_subsistema), width="stretch", hide_index=True)
+        if obs.faltantes:
+            st.markdown("#### Lacunas priorizadas")
+            st.dataframe(
+                pd.DataFrame(obs.faltantes)[["tag", "descricao", "subsistema", "unidade"]],
+                width="stretch",
+                hide_index=True,
+            )
+
+    with tab_fontes:
+        st.dataframe(pd.DataFrame(obs.por_transporte), width="stretch", hide_index=True)
+        with st.expander("Proveniência por tag e conflitos"):
+            origens_meta = frame_telemetria.meta.get("origens", {})
+            linhas_origem = [
+                {"Tag": tag, **leitura}
+                for tag, leituras in origens_meta.items()
+                for leitura in leituras
+            ]
+            if linhas_origem:
+                st.dataframe(pd.DataFrame(linhas_origem), width="stretch", hide_index=True)
+            if agregacao_telemetria.conflitos:
+                st.warning(f"{len(agregacao_telemetria.conflitos)} tag(s) com leituras divergentes entre fontes.")
+            else:
+                st.success("Sem leituras divergentes entre fontes.")
+

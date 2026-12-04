@@ -5,6 +5,7 @@ Offshore" (compressores.tex).
 """
 
 from . import (
+    agregador,
     calib_lm,
     cenarios_falha,
     constantes,
@@ -15,7 +16,9 @@ from . import (
     modelos_comerciais,
     mpc,
     nucleo,
+    observabilidade,
     pi_telemetry,
+    protocolos,
     piml,
     psa_ciclo,
     pso,
@@ -32,6 +35,7 @@ __version__ = "0.2.0"
 __all__ = [
     "parametros_default",
     "simular",
+    "agregador",
     "calib_lm",
     "cenarios_falha",
     "constantes",
@@ -42,7 +46,9 @@ __all__ = [
     "modelos_comerciais",
     "mpc",
     "nucleo",
+    "observabilidade",
     "pi_telemetry",
+    "protocolos",
     "piml",
     "psa_ciclo",
     "pso",
