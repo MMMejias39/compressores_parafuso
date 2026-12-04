@@ -1274,6 +1274,15 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn test_retrato_luma_estatico() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server.get("/slides/narradora/luma_neutra.png").await;
+        res.assert_status_ok();
+        let ct = res.headers().get("content-type").unwrap().to_str().unwrap();
+        assert!(ct.starts_with("image/"));
+    }
+
+    #[tokio::test]
     async fn test_audio_narracao_estatico() {
         let server = TestServer::new(app()).unwrap();
         let res = server
@@ -3015,45 +3024,29 @@ async fn index_handler() -> Html<&'static str> {
                     </div>
                     <div id="narradora" class="narradora oculta" role="status" aria-live="polite">
                         <style>
-                            .narradora { position: fixed; right: 18px; bottom: 18px; z-index: 90; display: flex; align-items: flex-end; gap: 10px; width: 270px; padding: 10px 12px; background: rgba(15,23,42,.96); border: 1px solid #334155; border-radius: 16px; box-shadow: 0 12px 34px rgba(0,0,0,.42); }
+                            .narradora { position: fixed; right: 18px; bottom: 18px; z-index: 90; display: flex; align-items: center; gap: 11px; width: 300px; padding: 10px 12px; background: rgba(15,23,42,.97); border: 1px solid #334155; border-radius: 16px; box-shadow: 0 12px 34px rgba(0,0,0,.45); }
                             .narradora.oculta { display: none; }
-                            .narradora svg { width: 86px; height: 96px; flex: 0 0 auto; }
-                            .narradora .narra-boca { transform-box: fill-box; transform-origin: center; }
-                            .narradora .narra-olho { transform-box: fill-box; transform-origin: center; animation: narra-piscar 5.5s infinite; }
-                            .narradora .narra-onda { opacity: 0; }
-                            .narradora.falando .narra-boca { animation: narra-fala .18s infinite alternate; }
-                            .narradora.falando .narra-onda { animation: narra-onda 1s infinite ease-out; }
+                            .narradora img { width: 96px; height: 96px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; object-position: center 20%; background: #0b1220; border: 2px solid #22d3ee; box-shadow: 0 0 0 3px rgba(34,211,238,.12); }
+                            .narradora.falando img { animation: luma-pulso 1.1s infinite ease-in-out; }
                             .narradora-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-                            .narradora-texto strong { color: #f8fafc; font-size: 13px; }
-                            .narradora-texto span { color: #94a3b8; font-size: 10px; line-height: 1.3; }
-                            @keyframes narra-fala { from { transform: scaleY(.35); } to { transform: scaleY(1.15); } }
-                            @keyframes narra-onda { 0% { opacity: .55; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.5); } }
-                            @keyframes narra-piscar { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+                            .narradora-texto strong { color: #f8fafc; font-size: 14px; letter-spacing: .02em; }
+                            .narradora-texto span { color: #94a3b8; font-size: 10px; line-height: 1.35; }
+                            .narradora .eq { display: flex; align-items: flex-end; gap: 2px; height: 12px; margin-top: 3px; }
+                            .narradora .eq i { display: block; width: 3px; height: 4px; border-radius: 2px; background: #22d3ee; opacity: .35; }
+                            .narradora.falando .eq i { animation: luma-eq .75s infinite ease-in-out; }
+                            .narradora.falando .eq i:nth-child(2) { animation-delay: .12s; }
+                            .narradora.falando .eq i:nth-child(3) { animation-delay: .24s; }
+                            .narradora.falando .eq i:nth-child(4) { animation-delay: .36s; }
+                            .narradora.falando .eq i:nth-child(5) { animation-delay: .48s; }
+                            @keyframes luma-pulso { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+                            @keyframes luma-eq { 0%, 100% { height: 4px; opacity: .35; } 50% { height: 12px; opacity: 1; } }
                         </style>
-                        <svg viewBox='0 0 120 140' role='img' aria-label='Rita, narradora virtual'>
-                            <circle cx='60' cy='70' r='54' fill='#0b1220' stroke='#22d3ee' stroke-width='1.5'/>
-                            <path d='M22 126 C26 103 42 94 60 94 C78 94 94 103 98 126 Z' fill='#0e7490'/>
-                            <path d='M45 96 L60 112 L75 96 L70 126 L50 126 Z' fill='#e2e8f0'/>
-                            <path d='M31 57 C31 24 89 24 89 57 C89 73 80 88 60 88 C40 88 31 73 31 57 Z' fill='#f1c9a5'/>
-                            <path d='M28 58 C25 29 43 17 61 17 C81 17 95 31 92 59 C85 45 75 39 60 39 C45 39 35 45 28 58 Z' fill='#3b2417'/>
-                            <path d='M29 56 C25 64 26 78 31 86 C33 74 33 64 36 56 Z' fill='#3b2417'/>
-                            <path d='M91 56 C95 64 94 78 89 86 C87 74 87 64 84 56 Z' fill='#3b2417'/>
-                            <ellipse class='narra-olho' cx='48' cy='59' rx='3.2' ry='4.2' fill='#1f2937'/>
-                            <ellipse class='narra-olho' cx='72' cy='59' rx='3.2' ry='4.2' fill='#1f2937'/>
-                            <path d='M42 51 Q48 47 54 51' stroke='#3b2417' stroke-width='2' fill='none' stroke-linecap='round'/>
-                            <path d='M66 51 Q72 47 78 51' stroke='#3b2417' stroke-width='2' fill='none' stroke-linecap='round'/>
-                            <ellipse cx='60' cy='76' class='narra-boca' rx='9' ry='4.5' fill='#b45454'/>
-                            <path d='M34 44 C34 28 46 20 60 20' stroke='#22d3ee' stroke-width='3' fill='none'/>
-                            <path d='M86 44 C86 28 74 20 60 20' stroke='#22d3ee' stroke-width='3' fill='none'/>
-                            <circle cx='34' cy='48' r='5' fill='#22d3ee'/>
-                            <circle cx='86' cy='48' r='5' fill='#22d3ee'/>
-                            <path class='narra-onda' d='M101 62 Q109 70 101 78' stroke='#67e8f9' stroke-width='2' fill='none' stroke-linecap='round'/>
-                            <path class='narra-onda' d='M106 56 Q118 70 106 84' stroke='#67e8f9' stroke-width='2' fill='none' stroke-linecap='round'/>
-                        </svg>
+                        <img src="/slides/narradora/luma_neutra.png" alt="Luma, narradora virtual em 3D" />
                         <div class="narradora-texto">
-                            <strong>Rita</strong>
+                            <strong>Luma</strong>
                             <span id="narradora-status">Narradora virtual</span>
-                            <span>voz pt-BR · sotaque carioca aproximado</span>
+                            <span>voz pt-BR · IA de bordo</span>
+                            <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
                         </div>
                     </div>
                 </div>
