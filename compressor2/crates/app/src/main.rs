@@ -16,14 +16,17 @@ use serde::Deserialize;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
-use tower_http::{cors::{Any, CorsLayer}, services::ServeDir};
+use tower_http::{
+    cors::{Any, CorsLayer},
+    services::ServeDir,
+};
 
 use sim_core::{
-    avaliar_resposta, classificar_falha, classificar_falha_snapshot,
-    criar_frota_padrao_offshore, executar_ciclo_supervisorio_frota, executar_ekf_observacoes,
-    extrair_snapshot_pi, gerar_caso_cego, importar_pi, pso_otimizar, simular,
-    simular_ciclo_psa, simular_ekf, simular_laboratorio, simular_mpc, simular_transiente,
-    trilha_didatica, CasoCego, MaquinaFrota, Params, ResultadoSistema,
+    avaliar_resposta, classificar_falha, classificar_falha_snapshot, criar_frota_padrao_offshore,
+    executar_ciclo_supervisorio_frota, executar_ekf_observacoes, extrair_snapshot_pi,
+    gerar_caso_cego, importar_pi, pso_otimizar, simular, simular_ciclo_psa, simular_ekf,
+    simular_laboratorio, simular_mpc, simular_transiente, trilha_didatica, CasoCego, MaquinaFrota,
+    Params, ResultadoSistema,
 };
 
 #[derive(Clone)]
@@ -52,7 +55,10 @@ async fn main() {
 
     let app = Router::new()
         .route("/", get(index_handler))
-        .route("/favicon.ico", get(|| async { axum::http::StatusCode::NO_CONTENT }))
+        .route(
+            "/favicon.ico",
+            get(|| async { axum::http::StatusCode::NO_CONTENT }),
+        )
         .route("/api/health", get(health_handler))
         .route("/api/simular", post(simular_handler))
         .route("/api/frota", get(frota_handler))
@@ -69,13 +75,28 @@ async fn main() {
             get(frotas_salvas_obter_handler).delete(frotas_salvas_excluir_handler),
         )
         .route("/api/pi/snapshot", get(pi_snapshot_handler))
-        .route("/api/pi/importar/analisar", post(pi_importar_analisar_handler))
+        .route(
+            "/api/pi/importar/analisar",
+            post(pi_importar_analisar_handler),
+        )
         .route("/api/telemetria", post(telemetria_handler))
-        .route("/api/treinamento/catalogo", get(treinamento_catalogo_handler))
+        .route(
+            "/api/treinamento/catalogo",
+            get(treinamento_catalogo_handler),
+        )
         .route("/api/treinamento/caso", post(treinamento_caso_handler))
-        .route("/api/treinamento/avaliar", post(treinamento_avaliar_handler))
-        .route("/api/diagnostico/classificar", post(diagnostico_classificar_handler))
-        .route("/api/diagnostico/laboratorio", post(diagnostico_laboratorio_handler))
+        .route(
+            "/api/treinamento/avaliar",
+            post(treinamento_avaliar_handler),
+        )
+        .route(
+            "/api/diagnostico/classificar",
+            post(diagnostico_classificar_handler),
+        )
+        .route(
+            "/api/diagnostico/laboratorio",
+            post(diagnostico_laboratorio_handler),
+        )
         .route("/api/psa/simular", post(psa_simular_handler))
         .route("/api/dinamica/simular", post(dinamica_simular_handler))
         .route("/api/mpc/simular", post(mpc_simular_handler))
@@ -83,17 +104,40 @@ async fn main() {
         .route("/api/ekf/simular", post(ekf_simular_handler))
         .route("/api/trilha/modulos", get(trilha_modulos_handler))
         .route("/api/trilha/modulos/:id", get(trilha_modulo_handler))
-        .route("/api/trilha/modulos/:id/avaliar", post(trilha_avaliar_handler))
+        .route("/api/trilha/modulos/:id/slides", get(trilha_slides_handler))
+        .route(
+            "/api/trilha/modulos/:id/avaliar",
+            post(trilha_avaliar_handler),
+        )
         .route("/api/trilha/progresso", post(trilha_progresso_handler))
         .route("/api/curriculo", get(curriculo_handler))
-        .nest_service("/renders", ServeDir::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../figuras_blender/compressores")))
-        .nest_service("/vendor", ServeDir::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets")))
+        .nest_service(
+            "/renders",
+            ServeDir::new(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../../figuras_blender/compressores"
+            )),
+        )
+        .nest_service(
+            "/vendor",
+            ServeDir::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets")),
+        )
+        .nest_service(
+            "/slides",
+            ServeDir::new(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../../aplicativo/assets/slides"
+            )),
+        )
         .layer(cors)
         .with_state(state);
 
     let porta = std::env::var("COMPRESSOR2_PORT").unwrap_or_else(|_| "8080".to_string());
     let addr = format!("0.0.0.0:{porta}");
-    println!("🚀 Digital Twin Compressores (Rust 2.0) rodando em http://{}", addr);
+    println!(
+        "🚀 Digital Twin Compressores (Rust 2.0) rodando em http://{}",
+        addr
+    );
     let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();
 }
@@ -135,7 +179,9 @@ async fn frota_handler(
     if let Some(n) = query.n_compressores {
         let fad = query.fad_unitario.unwrap_or(10.0);
         let n_clamped = n.clamp(1, 16);
-        if frota.len() != n_clamped || (frota.len() > 0 && (frota[0].params.fad_m3_min - fad).abs() > 1e-3) {
+        if frota.len() != n_clamped
+            || (frota.len() > 0 && (frota[0].params.fad_m3_min - fad).abs() > 1e-3)
+        {
             *frota = sim_core::criar_frota_com_capacidade(n_clamped, fad);
         }
     }
@@ -170,9 +216,11 @@ async fn frota_modelos_handler(
 ) -> Json<serde_json::Value> {
     let modelos = match sim_core::modelos_por_ids(&selecao.ids) {
         Ok(modelos) => modelos,
-        Err(erro) => return Json(serde_json::json!({
-            "validacao": { "compativel": false, "erros": [erro], "avisos": [] }
-        })),
+        Err(erro) => {
+            return Json(serde_json::json!({
+                "validacao": { "compativel": false, "erros": [erro], "avisos": [] }
+            }))
+        }
     };
     let validacao = sim_core::validar_header(&modelos, &selecao.requisitos);
     if !validacao.compativel {
@@ -196,9 +244,11 @@ async fn frota_composicao_handler(
 ) -> Json<serde_json::Value> {
     let validada = match sim_core::validar_composicao(&composicao) {
         Ok(validada) => validada,
-        Err(erro) => return Json(serde_json::json!({
-            "validacao": { "compativel": false, "erros": [erro], "avisos": [] }
-        })),
+        Err(erro) => {
+            return Json(serde_json::json!({
+                "validacao": { "compativel": false, "erros": [erro], "avisos": [] }
+            }))
+        }
     };
     if !validada.validacao.compativel {
         return Json(serde_json::json!({
@@ -235,9 +285,11 @@ async fn layout_dxf_handler(
 ) -> Json<serde_json::Value> {
     let validada = match sim_core::validar_composicao(&composicao) {
         Ok(validada) => validada,
-        Err(erro) => return Json(serde_json::json!({
-            "validacao": { "compativel": false, "erros": [erro], "avisos": [] }
-        })),
+        Err(erro) => {
+            return Json(serde_json::json!({
+                "validacao": { "compativel": false, "erros": [erro], "avisos": [] }
+            }))
+        }
     };
     if !validada.validacao.compativel {
         return Json(serde_json::json!({ "validacao": validada.validacao }));
@@ -292,10 +344,12 @@ async fn frotas_salvas_salvar_handler(
 ) -> Json<serde_json::Value> {
     let validada = match sim_core::validar_composicao(&composicao) {
         Ok(validada) => validada,
-        Err(erro) => return Json(serde_json::json!({
-            "salva": false,
-            "validacao": { "compativel": false, "erros": [erro], "avisos": [] }
-        })),
+        Err(erro) => {
+            return Json(serde_json::json!({
+                "salva": false,
+                "validacao": { "compativel": false, "erros": [erro], "avisos": [] }
+            }))
+        }
     };
     if !validada.validacao.compativel {
         return Json(serde_json::json!({
@@ -316,7 +370,10 @@ async fn frotas_salvas_salvar_handler(
     }
 
     let mut candidatas = frotas.clone();
-    if let Some(existente) = candidatas.iter_mut().find(|frota| frota.id == composicao.id) {
+    if let Some(existente) = candidatas
+        .iter_mut()
+        .find(|frota| frota.id == composicao.id)
+    {
         *existente = composicao.clone();
     } else {
         candidatas.push(composicao.clone());
@@ -342,7 +399,9 @@ async fn frotas_salvas_excluir_handler(
     let tamanho_antes = candidatas.len();
     candidatas.retain(|frota| frota.id != id);
     if candidatas.len() == tamanho_antes {
-        return Json(serde_json::json!({ "excluida": false, "erro": "Frota salva não encontrada." }));
+        return Json(
+            serde_json::json!({ "excluida": false, "erro": "Frota salva não encontrada." }),
+        );
     }
     if let Err(erro) = frotas_salvas::salvar(&state.caminho_frotas, &candidatas) {
         return Json(serde_json::json!({ "excluida": false, "erro": erro }));
@@ -406,8 +465,15 @@ struct AvaliarReq {
     subsistema: String,
 }
 
-async fn treinamento_avaliar_handler(Json(req): Json<AvaliarReq>) -> Json<sim_core::treinamento::AvaliacaoResposta> {
-    let aval = avaliar_resposta(&req.caso, &req.mecanismo_id, req.severidade, &req.subsistema);
+async fn treinamento_avaliar_handler(
+    Json(req): Json<AvaliarReq>,
+) -> Json<sim_core::treinamento::AvaliacaoResposta> {
+    let aval = avaliar_resposta(
+        &req.caso,
+        &req.mecanismo_id,
+        req.severidade,
+        &req.subsistema,
+    );
     Json(aval)
 }
 
@@ -417,7 +483,9 @@ struct DiagnosticoReq {
     resultado_observado: ResultadoSistema,
 }
 
-async fn diagnostico_classificar_handler(Json(req): Json<DiagnosticoReq>) -> Json<serde_json::Value> {
+async fn diagnostico_classificar_handler(
+    Json(req): Json<DiagnosticoReq>,
+) -> Json<serde_json::Value> {
     let base = req.params_base.unwrap_or_default();
     let ranking = classificar_falha(&base, &req.resultado_observado);
     Json(serde_json::json!({ "ranking": ranking }))
@@ -430,7 +498,9 @@ struct LaboratorioReq {
     severidade: f64,
 }
 
-async fn diagnostico_laboratorio_handler(Json(req): Json<LaboratorioReq>) -> Json<serde_json::Value> {
+async fn diagnostico_laboratorio_handler(
+    Json(req): Json<LaboratorioReq>,
+) -> Json<serde_json::Value> {
     let base = req.params_base.unwrap_or_default();
     match simular_laboratorio(&base, &req.mecanismo_id, req.severidade) {
         Ok(resultado) => Json(serde_json::to_value(resultado).unwrap()),
@@ -450,7 +520,9 @@ struct PsaReq {
     t_resfriamento_min: Option<f64>,
 }
 
-async fn psa_simular_handler(Json(req): Json<PsaReq>) -> Json<sim_core::psa_ciclo::ResultadoPsaCiclo> {
+async fn psa_simular_handler(
+    Json(req): Json<PsaReq>,
+) -> Json<sim_core::psa_ciclo::ResultadoPsaCiclo> {
     let res = simular_ciclo_psa(
         req.horizonte_min.unwrap_or(180.0),
         req.m_dot_ar.unwrap_or(0.20),
@@ -482,7 +554,9 @@ struct DinamicaReq {
     v_vaso: Option<f64>,
 }
 
-async fn dinamica_simular_handler(Json(req): Json<DinamicaReq>) -> Json<sim_core::dinamica::ResultadoTransiente> {
+async fn dinamica_simular_handler(
+    Json(req): Json<DinamicaReq>,
+) -> Json<sim_core::dinamica::ResultadoTransiente> {
     let modo = req.modo.unwrap_or_else(|| "VSD".to_string());
     let dp_db = req.dp_db_bar.unwrap_or(0.5) * 1e5;
     let horiz = req.horizonte_min.unwrap_or(30.0).clamp(1.0, 300.0);
@@ -717,7 +791,9 @@ struct EkfReq {
 
 async fn ekf_simular_handler(Json(req): Json<EkfReq>) -> Json<sim_core::ekf::ResultadoEkf> {
     let n = req.n_passos.unwrap_or(50);
-    let folga_true: Vec<f64> = (0..n).map(|i| 0.002 + 0.007 * (i as f64 / (n - 1) as f64)).collect();
+    let folga_true: Vec<f64> = (0..n)
+        .map(|i| 0.002 + 0.007 * (i as f64 / (n - 1) as f64))
+        .collect();
     let rf_true = vec![0.0; n];
     let params = Params::default();
     let res = simular_ekf(
@@ -756,6 +832,70 @@ async fn trilha_modulo_handler(
     }
 }
 
+fn slides_root() -> PathBuf {
+    PathBuf::from(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../aplicativo/assets/slides"
+    ))
+}
+
+async fn trilha_slides_handler(
+    Path(id): Path<String>,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
+    let modulo = trilha_didatica::obter_modulo(&id).ok_or_else(|| {
+        (
+            StatusCode::NOT_FOUND,
+            Json(serde_json::json!({ "erro": format!("Módulo '{}' não encontrado.", id) })),
+        )
+    })?;
+    let dir = slides_root().join(&id);
+    let mut arquivos: Vec<String> = std::fs::read_dir(&dir)
+        .map_err(|erro| {
+            (
+                StatusCode::NOT_FOUND,
+                Json(serde_json::json!({
+                    "erro": format!("Slides não encontrados para '{}': {}", id, erro)
+                })),
+            )
+        })?
+        .filter_map(|entrada| entrada.ok())
+        .filter_map(|entrada| entrada.file_name().into_string().ok())
+        .filter(|nome| nome.ends_with(".png"))
+        .collect();
+    arquivos.sort();
+    if arquivos.is_empty() {
+        return Err((
+            StatusCode::NOT_FOUND,
+            Json(serde_json::json!({ "erro": format!("Nenhum slide para '{}'.", id) })),
+        ));
+    }
+    let slides: Vec<serde_json::Value> = arquivos
+        .iter()
+        .enumerate()
+        .map(|(indice, nome)| {
+            let base = nome.trim_end_matches(".png");
+            let audio_rel = format!("audio/{}/{}.mp3", id, base);
+            let audio_url = if slides_root().join(&audio_rel).is_file() {
+                Some(format!("/slides/{}", audio_rel))
+            } else {
+                None
+            };
+            serde_json::json!({
+                "pagina": indice + 1,
+                "arquivo": nome,
+                "url": format!("/slides/{}/{}", id, nome),
+                "audio_url": audio_url
+            })
+        })
+        .collect();
+    Ok(Json(serde_json::json!({
+        "modulo_id": id,
+        "titulo": modulo.titulo,
+        "total": slides.len(),
+        "slides": slides
+    })))
+}
+
 #[derive(Deserialize)]
 struct TrilhaAvaliarReq {
     respostas: std::collections::HashMap<usize, usize>,
@@ -776,10 +916,13 @@ async fn trilha_avaliar_handler(
 
 #[derive(Deserialize)]
 struct TrilhaProgressoReq {
-    respostas_por_modulo: std::collections::HashMap<String, std::collections::HashMap<usize, usize>>,
+    respostas_por_modulo:
+        std::collections::HashMap<String, std::collections::HashMap<usize, usize>>,
 }
 
-async fn trilha_progresso_handler(Json(req): Json<TrilhaProgressoReq>) -> Json<trilha_didatica::ProgressoTrilha> {
+async fn trilha_progresso_handler(
+    Json(req): Json<TrilhaProgressoReq>,
+) -> Json<trilha_didatica::ProgressoTrilha> {
     Json(trilha_didatica::progresso_geral(&req.respostas_por_modulo))
 }
 
@@ -802,17 +945,43 @@ mod tests {
         };
         Router::new()
             .route("/api/health", get(health_handler))
-            .route("/api/pi/importar/analisar", post(pi_importar_analisar_handler))
+            .route(
+                "/api/pi/importar/analisar",
+                post(pi_importar_analisar_handler),
+            )
             .route("/api/frota", get(frota_handler))
             .route("/api/frota/composicao", post(frota_composicao_handler))
-            .route("/api/diagnostico/laboratorio", post(diagnostico_laboratorio_handler))
+            .route(
+                "/api/diagnostico/laboratorio",
+                post(diagnostico_laboratorio_handler),
+            )
             .route("/api/trilha/modulos", get(trilha_modulos_handler))
             .route("/api/trilha/modulos/:id", get(trilha_modulo_handler))
-            .route("/api/trilha/modulos/:id/avaliar", post(trilha_avaliar_handler))
+            .route("/api/trilha/modulos/:id/slides", get(trilha_slides_handler))
+            .route(
+                "/api/trilha/modulos/:id/avaliar",
+                post(trilha_avaliar_handler),
+            )
             .route("/api/trilha/progresso", post(trilha_progresso_handler))
             .route("/api/curriculo", get(curriculo_handler))
-            .nest_service("/renders", ServeDir::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../figuras_blender/compressores")))
-            .nest_service("/vendor", ServeDir::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets")))
+            .nest_service(
+                "/renders",
+                ServeDir::new(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../../figuras_blender/compressores"
+                )),
+            )
+            .nest_service(
+                "/vendor",
+                ServeDir::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets")),
+            )
+            .nest_service(
+                "/slides",
+                ServeDir::new(concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../../../aplicativo/assets/slides"
+                )),
+            )
             .with_state(state)
     }
 
@@ -912,8 +1081,14 @@ mod tests {
         let json = res.json::<serde_json::Value>();
         assert_eq!(json["resumo"]["registros_validos"], 4);
         assert_eq!(json["diagnostico"]["disponivel"], true);
-        assert!(!json["diagnostico"]["hipoteses"].as_array().unwrap().is_empty());
-        assert_eq!(json["diagnostico"]["tags_utilizadas"][0], "IMPORTADO:LP_PSUC");
+        assert!(!json["diagnostico"]["hipoteses"]
+            .as_array()
+            .unwrap()
+            .is_empty());
+        assert_eq!(
+            json["diagnostico"]["tags_utilizadas"][0],
+            "IMPORTADO:LP_PSUC"
+        );
     }
 
     #[tokio::test]
@@ -932,7 +1107,10 @@ mod tests {
         res.assert_status_ok();
         let json = res.json::<serde_json::Value>();
         assert_eq!(json["diagnostico"]["disponivel"], false);
-        assert!(json["diagnostico"]["motivo"].as_str().unwrap().contains("não discriminatório"));
+        assert!(json["diagnostico"]["motivo"]
+            .as_str()
+            .unwrap()
+            .contains("não discriminatório"));
     }
 
     #[tokio::test]
@@ -1003,7 +1181,13 @@ mod tests {
         assert_eq!(leve["mecanismo"]["id"], "filtro_admissao");
         assert!(severa["kpi_falha"].as_f64().unwrap() > leve["kpi_falha"].as_f64().unwrap());
         assert!(!leve["hipoteses"].as_array().unwrap().is_empty());
-        assert!(leve["hipoteses"][0]["contribuicoes"].as_array().unwrap().len() >= 8);
+        assert!(
+            leve["hipoteses"][0]["contribuicoes"]
+                .as_array()
+                .unwrap()
+                .len()
+                >= 8
+        );
     }
 
     #[tokio::test]
@@ -1054,6 +1238,64 @@ mod tests {
         let m = res.json::<trilha_didatica::ModuloDidatico>();
         assert_eq!(m.id, "anatomia_rotores");
         assert_eq!(m.quiz.len(), 2);
+    }
+
+    #[tokio::test]
+    async fn test_trilha_slides_modulo_existente() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server
+            .get("/api/trilha/modulos/anatomia_rotores/slides")
+            .await;
+        res.assert_status_ok();
+        let json = res.json::<serde_json::Value>();
+        assert!(json["total"].as_u64().unwrap() > 0);
+        assert_eq!(json["modulo_id"], "anatomia_rotores");
+        let url = json["slides"][0]["url"].as_str().unwrap();
+        assert!(url.starts_with("/slides/anatomia_rotores/"));
+        assert!(url.ends_with(".png"));
+        let audio = json["slides"][0]["audio_url"].as_str().unwrap();
+        assert!(audio.starts_with("/slides/audio/anatomia_rotores/"));
+        assert!(audio.ends_with(".mp3"));
+    }
+
+    #[tokio::test]
+    async fn test_trilha_slides_modulo_inexistente() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server.get("/api/trilha/modulos/nao_existe/slides").await;
+        res.assert_status_not_found();
+    }
+
+    #[tokio::test]
+    async fn test_slide_estatico_e_servido() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server.get("/slides/anatomia_rotores/slide-007.png").await;
+        res.assert_status_ok();
+        assert!(res.headers().get("content-type").is_some());
+    }
+
+    #[tokio::test]
+    async fn test_audio_narracao_estatico() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server
+            .get("/slides/audio/anatomia_rotores/slide-007.mp3")
+            .await;
+        res.assert_status_ok();
+        assert!(res.headers().get("content-type").is_some());
+    }
+
+    #[tokio::test]
+    async fn test_narracao_estatica_cobre_cinco_modulos() {
+        let server = TestServer::new(app()).unwrap();
+        let res = server.get("/slides/narracao.json").await;
+        res.assert_status_ok();
+        let json = res.json::<serde_json::Value>();
+        let mapa = json.as_object().unwrap();
+        assert_eq!(mapa.len(), 5);
+        let total: usize = mapa
+            .values()
+            .map(|lista| lista.as_array().map(|a| a.len()).unwrap_or(0))
+            .sum();
+        assert_eq!(total, 54);
     }
 
     #[tokio::test]
@@ -1115,7 +1357,8 @@ mod tests {
 }
 
 async fn index_handler() -> Html<&'static str> {
-    Html(r#"<!DOCTYPE html>
+    Html(
+        r#"<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -2738,6 +2981,81 @@ async fn index_handler() -> Html<&'static str> {
                     <div id="trilha-quiz-conteudo" class="space-y-4"></div>
                     <button onclick="submeterQuizTrilha()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2.5 rounded-lg text-white shadow">🏁 Submeter Respostas</button>
                     <div id="trilha-quiz-resultado" class="hidden p-4 rounded-lg text-sm border space-y-2"></div>
+                </div>
+
+                <div id="trilha-slides-painel" class="hidden mt-6 p-5 bg-slate-900/70 rounded border border-slate-800 space-y-3">
+                    <div class="flex justify-between items-start gap-3">
+                        <h3 id="trilha-slides-titulo" class="text-base font-bold text-white">Apresentação</h3>
+                        <button onclick="fecharSlidesTrilha()" class="text-xs bg-slate-700 hover:bg-slate-600 text-white px-2 py-1 rounded">✕ Fechar</button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-700">
+                        <button id="btn-narrar" onclick="alternarNarracao()" class="bg-cyan-600 hover:bg-cyan-500 text-white px-3 py-1.5 rounded font-bold text-xs shadow">▶ Ouvir narração</button>
+                        <button onclick="pararNarracao()" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded text-xs">⏹ Parar</button>
+                        <label class="flex items-center gap-1.5 text-xs text-slate-300">
+                            <input type="checkbox" id="narracao-auto" checked class="accent-emerald-500"> Avançar sozinho
+                        </label>
+                        <label class="flex items-center gap-1.5 text-xs text-slate-300">
+                            Voz:
+                            <select id="narradora-voz" onchange="selecionarVoz(this.value)" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-white max-w-[220px]">
+                                <option value="">Carregando vozes…</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div id="trilha-narracao-texto" class="text-xs text-slate-300 leading-relaxed bg-slate-950/60 p-3 rounded border border-slate-800" aria-live="polite">A narração aparece aqui, slide a slide.</div>
+                    <p class="text-[10px] text-slate-500">Áudio neural pt-BR gravado por slide; se o arquivo não tocar, o navegador usa a voz pt-BR instalada. Sotaque carioca aproximado.</p>
+
+                    <div class="flex items-center gap-2">
+                        <button id="trilha-slide-prev" onclick="slideTrilhaAnterior()" class="shrink-0 bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-white px-3 py-2 rounded" aria-label="Slide anterior">◀</button>
+                        <img id="trilha-slide-img" alt="Slide da apresentação de treinamento" class="w-full max-h-[70vh] object-contain rounded border border-slate-700 bg-white" />
+                        <button id="trilha-slide-next" onclick="slideTrilhaProximo()" class="shrink-0 bg-slate-700 hover:bg-slate-600 disabled:opacity-40 text-white px-3 py-2 rounded" aria-label="Próximo slide">▶</button>
+                    </div>
+                    <div class="flex justify-between items-center text-xs text-slate-400">
+                        <span id="trilha-slide-contador">--</span>
+                        <a id="trilha-slide-link" href='#' target="_blank" rel="noopener" class="underline hover:text-white">Abrir imagem</a>
+                    </div>
+                    <div id="narradora" class="narradora oculta" role="status" aria-live="polite">
+                        <style>
+                            .narradora { position: fixed; right: 18px; bottom: 18px; z-index: 90; display: flex; align-items: flex-end; gap: 10px; width: 270px; padding: 10px 12px; background: rgba(15,23,42,.96); border: 1px solid #334155; border-radius: 16px; box-shadow: 0 12px 34px rgba(0,0,0,.42); }
+                            .narradora.oculta { display: none; }
+                            .narradora svg { width: 86px; height: 96px; flex: 0 0 auto; }
+                            .narradora .narra-boca { transform-box: fill-box; transform-origin: center; }
+                            .narradora .narra-olho { transform-box: fill-box; transform-origin: center; animation: narra-piscar 5.5s infinite; }
+                            .narradora .narra-onda { opacity: 0; }
+                            .narradora.falando .narra-boca { animation: narra-fala .18s infinite alternate; }
+                            .narradora.falando .narra-onda { animation: narra-onda 1s infinite ease-out; }
+                            .narradora-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+                            .narradora-texto strong { color: #f8fafc; font-size: 13px; }
+                            .narradora-texto span { color: #94a3b8; font-size: 10px; line-height: 1.3; }
+                            @keyframes narra-fala { from { transform: scaleY(.35); } to { transform: scaleY(1.15); } }
+                            @keyframes narra-onda { 0% { opacity: .55; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.5); } }
+                            @keyframes narra-piscar { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+                        </style>
+                        <svg viewBox='0 0 120 140' role='img' aria-label='Rita, narradora virtual'>
+                            <circle cx='60' cy='70' r='54' fill='#0b1220' stroke='#22d3ee' stroke-width='1.5'/>
+                            <path d='M22 126 C26 103 42 94 60 94 C78 94 94 103 98 126 Z' fill='#0e7490'/>
+                            <path d='M45 96 L60 112 L75 96 L70 126 L50 126 Z' fill='#e2e8f0'/>
+                            <path d='M31 57 C31 24 89 24 89 57 C89 73 80 88 60 88 C40 88 31 73 31 57 Z' fill='#f1c9a5'/>
+                            <path d='M28 58 C25 29 43 17 61 17 C81 17 95 31 92 59 C85 45 75 39 60 39 C45 39 35 45 28 58 Z' fill='#3b2417'/>
+                            <path d='M29 56 C25 64 26 78 31 86 C33 74 33 64 36 56 Z' fill='#3b2417'/>
+                            <path d='M91 56 C95 64 94 78 89 86 C87 74 87 64 84 56 Z' fill='#3b2417'/>
+                            <ellipse class='narra-olho' cx='48' cy='59' rx='3.2' ry='4.2' fill='#1f2937'/>
+                            <ellipse class='narra-olho' cx='72' cy='59' rx='3.2' ry='4.2' fill='#1f2937'/>
+                            <path d='M42 51 Q48 47 54 51' stroke='#3b2417' stroke-width='2' fill='none' stroke-linecap='round'/>
+                            <path d='M66 51 Q72 47 78 51' stroke='#3b2417' stroke-width='2' fill='none' stroke-linecap='round'/>
+                            <ellipse cx='60' cy='76' class='narra-boca' rx='9' ry='4.5' fill='#b45454'/>
+                            <path d='M34 44 C34 28 46 20 60 20' stroke='#22d3ee' stroke-width='3' fill='none'/>
+                            <path d='M86 44 C86 28 74 20 60 20' stroke='#22d3ee' stroke-width='3' fill='none'/>
+                            <circle cx='34' cy='48' r='5' fill='#22d3ee'/>
+                            <circle cx='86' cy='48' r='5' fill='#22d3ee'/>
+                            <path class='narra-onda' d='M101 62 Q109 70 101 78' stroke='#67e8f9' stroke-width='2' fill='none' stroke-linecap='round'/>
+                            <path class='narra-onda' d='M106 56 Q118 70 106 84' stroke='#67e8f9' stroke-width='2' fill='none' stroke-linecap='round'/>
+                        </svg>
+                        <div class="narradora-texto">
+                            <strong>Rita</strong>
+                            <span id="narradora-status">Narradora virtual</span>
+                            <span>voz pt-BR · sotaque carioca aproximado</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -6050,7 +6368,10 @@ async fn index_handler() -> Html<&'static str> {
                             <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">${m.topico}</div>
                             <h4 class="text-sm font-bold text-white">${m.titulo}</h4>
                         </div>
-                        <button onclick="abrirQuizTrilha('${m.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded font-bold text-xs shadow">Iniciar Quiz</button>
+                        <div class="flex gap-2">
+                            <button onclick="abrirSlidesTrilha('${m.id}')" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded font-bold text-xs shadow">📽️ Apresentação</button>
+                            <button onclick="abrirQuizTrilha('${m.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded font-bold text-xs shadow">Iniciar Quiz</button>
+                        </div>
                     </div>
                     <p class="text-slate-300 mb-2">${m.objetivo}</p>
                     <div class="text-[11px] text-slate-400 mb-2">${m.conceitos.length} conceitos · ${m.quiz.length} perguntas ${cenario ? '· ' + cenario : ''}</div>
@@ -6063,9 +6384,301 @@ async fn index_handler() -> Html<&'static str> {
             });
         }
 
+        let trilhaSlides = [];
+        let trilhaSlideIdx = 0;
+        let trilhaSlidesModuloId = null;
+        let narracaoTrilha = null;
+        let narracaoAtiva = false;
+        let audioNarracao = null;
+        let narracaoToken = 0;
+        let vozesPtBr = [];
+        let vozEscolhida = null;
+
+        function suportaNarracao() {
+            return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+        }
+
+        async function carregarNarracao() {
+            if (narracaoTrilha) return narracaoTrilha;
+            try {
+                const r = await fetch('/slides/narracao.json');
+                narracaoTrilha = r.ok ? await r.json() : {};
+            } catch (erro) {
+                narracaoTrilha = {};
+            }
+            return narracaoTrilha;
+        }
+
+        function textoNarracaoAtual() {
+            const lista = narracaoTrilha && narracaoTrilha[trilhaSlidesModuloId];
+            return (lista && lista[trilhaSlideIdx]) || `Slide ${trilhaSlideIdx + 1} da apresentação.`;
+        }
+
+        function atualizarTextoNarracao() {
+            const el = document.getElementById('trilha-narracao-texto');
+            if (el) el.innerText = textoNarracaoAtual();
+        }
+
+        function popularVozes() {
+            if (!suportaNarracao()) return;
+            const todas = speechSynthesis.getVoices().filter(v => (v.lang || '').toLowerCase().startsWith('pt'));
+            const peso = (v) => {
+                const nome = (v.name || '').toLowerCase();
+                if (nome.includes('google')) return 0;
+                if (nome.includes('luciana') || nome.includes('joana') || nome.includes('francisca')) return 1;
+                if ((v.lang || '').toLowerCase() === 'pt-br') return 2;
+                return 3;
+            };
+            vozesPtBr = todas.sort((a, b) => peso(a) - peso(b));
+            const sel = document.getElementById('narradora-voz');
+            if (!sel) return;
+            sel.innerHTML = '';
+            if (!vozesPtBr.length) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = 'Voz padrão do navegador';
+                sel.appendChild(opt);
+                vozEscolhida = null;
+                return;
+            }
+            vozesPtBr.forEach((v, i) => {
+                const opt = document.createElement('option');
+                opt.value = String(i);
+                opt.textContent = `${v.name} (${v.lang})`;
+                sel.appendChild(opt);
+            });
+            vozEscolhida = vozesPtBr[0];
+        }
+
+        function selecionarVoz(indice) {
+            const i = Number(indice);
+            vozEscolhida = Number.isInteger(i) && vozesPtBr[i] ? vozesPtBr[i] : null;
+        }
+
+        function definirStatusNarradora(texto, falando) {
+            const status = document.getElementById('narradora-status');
+            const avatar = document.getElementById('narradora');
+            if (status) status.innerText = texto;
+            if (avatar) avatar.classList.toggle('falando', !!falando);
+        }
+
+        function botaoNarracao(texto) {
+            const botao = document.getElementById('btn-narrar');
+            if (botao) botao.innerText = texto;
+        }
+
+        function pararAudioNarracao() {
+            if (audioNarracao) {
+                audioNarracao.pause();
+                audioNarracao.currentTime = 0;
+                audioNarracao = null;
+                window.__audioNarradora = null;
+            }
+        }
+
+        function concluirNarracao() {
+            definirStatusNarradora('Narradora virtual', false);
+            if (!narracaoAtiva) return;
+            const automatico = document.getElementById('narracao-auto')?.checked;
+            if (automatico && trilhaSlideIdx < trilhaSlides.length - 1) {
+                trilhaSlideIdx += 1;
+                renderizarSlideTrilha();
+                setTimeout(() => { if (narracaoAtiva) narrarSlideAtual(); }, 450);
+            } else {
+                narracaoAtiva = false;
+                pararAudioNarracao();
+                botaoNarracao('▶ Ouvir narração');
+                definirStatusNarradora('Fim da narração', false);
+            }
+        }
+
+        function narrarComVozSintetica(token) {
+            if (!suportaNarracao()) {
+                definirStatusNarradora('Sem áudio disponível; leia o texto abaixo', false);
+                narracaoAtiva = false;
+                botaoNarracao('▶ Ouvir narração');
+                return;
+            }
+            if (speechSynthesis.paused) speechSynthesis.resume();
+            speechSynthesis.cancel();
+            const fala = new SpeechSynthesisUtterance(textoNarracaoAtual());
+            fala.lang = 'pt-BR';
+            fala.rate = 0.98;
+            fala.pitch = 1.06;
+            fala.volume = 1.0;
+            if (vozEscolhida) fala.voice = vozEscolhida;
+            fala.onstart = () => {
+                if (token !== narracaoToken) return;
+                narracaoAtiva = true;
+                definirStatusNarradora('Narrando…', true);
+                botaoNarracao('⏸ Pausar');
+            };
+            fala.onend = () => {
+                if (token !== narracaoToken) return;
+                concluirNarracao();
+            };
+            fala.onerror = () => {
+                if (token !== narracaoToken) return;
+                definirStatusNarradora('Voz do navegador indisponível; use o texto abaixo', false);
+                narracaoAtiva = false;
+                botaoNarracao('▶ Ouvir narração');
+            };
+            window.__falaNarradora = fala;
+            speechSynthesis.speak(fala);
+        }
+
+        function narrarSlideAtual() {
+            if (!trilhaSlides.length) return;
+            const token = ++narracaoToken;
+            pararAudioNarracao();
+            if (suportaNarracao()) speechSynthesis.cancel();
+            atualizarTextoNarracao();
+            const slide = trilhaSlides[trilhaSlideIdx];
+            if (slide && slide.audio_url) {
+                const audio = new Audio(slide.audio_url);
+                audioNarracao = audio;
+                window.__audioNarradora = audio;
+                audio.preload = 'auto';
+                audio.onplay = () => {
+                    if (token !== narracaoToken) return;
+                    narracaoAtiva = true;
+                    definirStatusNarradora('Narrando…', true);
+                    botaoNarracao('⏸ Pausar');
+                };
+                audio.onended = () => {
+                    if (token !== narracaoToken) return;
+                    concluirNarracao();
+                };
+                audio.onerror = () => {
+                    if (token !== narracaoToken) return;
+                    audioNarracao = null;
+                    narrarComVozSintetica(token);
+                };
+                audio.play().catch(() => {
+                    if (token !== narracaoToken) return;
+                    audioNarracao = null;
+                    narrarComVozSintetica(token);
+                });
+                return;
+            }
+            narrarComVozSintetica(token);
+        }
+
+        function alternarNarracao() {
+            if (audioNarracao) {
+                if (audioNarracao.paused) {
+                    audioNarracao.play().then(() => {
+                        definirStatusNarradora('Narrando…', true);
+                        botaoNarracao('⏸ Pausar');
+                    }).catch(() => narrarSlideAtual());
+                } else {
+                    audioNarracao.pause();
+                    botaoNarracao('▶ Continuar');
+                    definirStatusNarradora('Narração pausada', false);
+                }
+                return;
+            }
+            if (!suportaNarracao() && !(trilhaSlides[trilhaSlideIdx] && trilhaSlides[trilhaSlideIdx].audio_url)) {
+                definirStatusNarradora('Navegador sem suporte a voz', false);
+                return;
+            }
+            if (suportaNarracao() && speechSynthesis.paused) {
+                speechSynthesis.resume();
+                botaoNarracao('⏸ Pausar');
+                definirStatusNarradora('Narrando…', true);
+                return;
+            }
+            if (suportaNarracao() && speechSynthesis.speaking) {
+                speechSynthesis.pause();
+                botaoNarracao('▶ Continuar');
+                definirStatusNarradora('Narração pausada', false);
+                return;
+            }
+            narracaoAtiva = true;
+            narrarSlideAtual();
+        }
+
+        function pararNarracao() {
+            narracaoToken += 1;
+            narracaoAtiva = false;
+            pararAudioNarracao();
+            if (suportaNarracao()) speechSynthesis.cancel();
+            botaoNarracao('▶ Ouvir narração');
+            definirStatusNarradora('Narradora virtual', false);
+        }
+
+        async function abrirSlidesTrilha(moduloId) {
+            const r = await fetch(`/api/trilha/modulos/${moduloId}/slides`);
+            if (!r.ok) {
+                alert('Não foi possível carregar a apresentação deste módulo.');
+                return;
+            }
+            const data = await r.json();
+            trilhaSlides = data.slides || [];
+            trilhaSlideIdx = 0;
+            trilhaSlidesModuloId = moduloId;
+            await carregarNarracao();
+            document.getElementById('trilha-slides-titulo').innerText = `📽️ ${data.titulo} — apresentação`;
+            document.getElementById('trilha-slides-painel').classList.remove('hidden');
+            document.getElementById('narradora').classList.remove('oculta');
+            fecharQuizTrilha();
+            renderizarSlideTrilha();
+            document.getElementById('trilha-slides-painel').scrollIntoView({ behavior: 'smooth' });
+            if (suportaNarracao()) {
+                popularVozes();
+            }
+            definirStatusNarradora('Pronta para narrar', false);
+            botaoNarracao('▶ Ouvir narração');
+        }
+
+        function renderizarSlideTrilha() {
+            if (!trilhaSlides.length) return;
+            const slide = trilhaSlides[trilhaSlideIdx];
+            const img = document.getElementById('trilha-slide-img');
+            img.src = slide.url;
+            img.alt = `Slide ${slide.pagina} de ${trilhaSlides.length}`;
+            document.getElementById('trilha-slide-contador').innerText = `Slide ${slide.pagina} de ${trilhaSlides.length}`;
+            document.getElementById('trilha-slide-link').href = slide.url;
+            document.getElementById('trilha-slide-prev').disabled = trilhaSlideIdx === 0;
+            document.getElementById('trilha-slide-next').disabled = trilhaSlideIdx === trilhaSlides.length - 1;
+            atualizarTextoNarracao();
+        }
+
+        function slideTrilhaAnterior() {
+            if (trilhaSlideIdx > 0) {
+                trilhaSlideIdx -= 1;
+                renderizarSlideTrilha();
+                if (narracaoAtiva) narrarSlideAtual();
+            }
+        }
+
+        function slideTrilhaProximo() {
+            if (trilhaSlideIdx < trilhaSlides.length - 1) {
+                trilhaSlideIdx += 1;
+                renderizarSlideTrilha();
+                if (narracaoAtiva) narrarSlideAtual();
+            }
+        }
+
+        function fecharSlidesTrilha() {
+            pararNarracao();
+            document.getElementById('trilha-slides-painel').classList.add('hidden');
+            document.getElementById('narradora').classList.add('oculta');
+            document.getElementById('trilha-slide-img').src = '';
+            trilhaSlides = [];
+            trilhaSlideIdx = 0;
+            trilhaSlidesModuloId = null;
+        }
+
+        if (suportaNarracao()) {
+            speechSynthesis.onvoiceschanged = popularVozes;
+            popularVozes();
+        }
+
         function abrirQuizTrilha(moduloId) {
             const m = trilhaModulosCache.find(x => x.id === moduloId);
             if (!m) return;
+            fecharSlidesTrilha();
             trilhaModuloAtual = m;
             trilhaRespostasAtuais = { ...(trilhaRespostasPorModulo[moduloId] || {}) };
 
@@ -6303,5 +6916,6 @@ async fn index_handler() -> Html<&'static str> {
     </script>
 </body>
 </html>
-"#)
+"#,
+    )
 }
